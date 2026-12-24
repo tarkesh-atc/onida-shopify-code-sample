@@ -1,0 +1,48 @@
+{%- comment -%}Prints a CSS background (metallic gradient or flat colour) for a finish name. Theme settings > Finish colour map (name:#hex per line) overrides with a flat colour.{%- endcomment -%}
+{%- liquid
+  assign key = name | downcase | strip
+  assign bg = ''
+  assign lines = settings.finish_colours | newline_to_br | split: '<br />'
+  for line in lines
+    assign pair = line | split: ':'
+    assign k = pair[0] | downcase | strip
+    if k == key and pair[1] != blank
+      assign bg = pair[1] | strip
+      break
+    endif
+  endfor
+  if bg == ''
+    if key contains 'rose gold' and key contains 'matt'
+      assign bg = 'linear-gradient(135deg,#d3ab9c,#b2887a 50%,#97705f)'
+    elsif key contains 'rose gold'
+      assign bg = 'linear-gradient(135deg,#f8d9cc,#d99a85 38%,#a9674f 58%,#efbfae)'
+    elsif key contains 'gold' and key contains 'matt'
+      assign bg = 'linear-gradient(135deg,#c9b07e,#b39761 50%,#9a8049)'
+    elsif key contains 'gold'
+      assign bg = 'linear-gradient(135deg,#fbe9ad,#d8b340 38%,#a57c1a 58%,#f2d77f)'
+    elsif key contains 'bronze'
+      assign bg = 'linear-gradient(135deg,#917058,#6c5241 55%,#4f382a)'
+    elsif key contains 'black chrome' or key contains 'gunmetal'
+      assign bg = 'linear-gradient(135deg,#767b83,#2d3035 42%,#0f1011 60%,#555a62)'
+    elsif key contains 'black'
+      assign bg = 'linear-gradient(135deg,#46474a,#232426 55%,#141516)'
+    elsif key contains 'white'
+      assign bg = 'linear-gradient(135deg,#ffffff,#ecece8)'
+    elsif key contains 'copper'
+      assign bg = 'linear-gradient(135deg,#f0b595,#c3703f 45%,#8d4a25 60%,#dd9a73)'
+    elsif key contains 'brass'
+      assign bg = 'linear-gradient(135deg,#efd78f,#c9a24a 45%,#8d6e22 60%,#e0c26f)'
+    elsif key contains 'nickel'
+      assign bg = 'linear-gradient(135deg,#e3e5e7,#b8bcc0 50%,#979ca1)'
+    elsif key contains 'stainless' or key contains 'steel'
+      assign bg = 'linear-gradient(135deg,#f0f2f3,#b4b9be 45%,#8a9096 58%,#d6dadd)'
+    elsif key contains 'matt' or key contains 'matte'
+      assign bg = 'linear-gradient(135deg,#dcdcd8,#c5c5c1)'
+    elsif key contains 'chrome' or key == 'cp'
+      assign bg = 'linear-gradient(135deg,#ffffff,#cdd2d7 32%,#868d95 52%,#eceff1 72%,#aab0b6)'
+    else
+      assign bg = 'linear-gradient(135deg,#e6e1d6,#cfc7b8)'
+    endif
+  endif
+-%}
+{{- bg -}}

@@ -1,0 +1,4 @@
+{%- capture u -%}{%- render 'onida-mega-tri', collection: collection -%}{%- endcapture -%}{%- assign p = u | strip | split: '|' -%}<span data-url="{{ p[0] }}" data-url2="{{ p[1] }}" data-url3="{{ p[2] }}"></span>
+{% schema %}
+{ "name": "Mega menu sub image", "settings": [] }
+{% endschema %}

@@ -1,0 +1,18 @@
+{%- comment -%}
+  Output: large|thumb
+  large: collection image, else the first product photo (used for the bigger previews).
+  thumb: the collection's "Menu image" metafield when set (left navigation), else the same as large.
+{%- endcomment -%}
+{%- liquid
+  assign img = collection.image
+  if img == blank
+    for p in collection.products limit: 100
+      if p.featured_image != blank
+        assign img = p.featured_image
+        break
+      endif
+    endfor
+  endif
+  assign thumb = collection.metafields.custom.menu_image.value | default: img
+-%}
+{%- if img != blank or thumb != blank -%}{% if img != blank %}{{ img | image_url: width: 700 }}{% endif %}|{{ thumb | image_url: width: 112 }}{%- endif -%}

@@ -1,0 +1,207 @@
+{% doc %}
+  Variant table for the product page. Every column whose value is the same for all
+  variants (options, finish, surface, material) is shown once above the table instead.
+  Finish comes from the option or product onida.finish_name; surface from variant
+  onida.surface; material from variant or product onida.body_material.
+
+  @param {product} product - The product.
+  @param {section} section - The OnidaIbibo PDP main section.
+  @param {variant} current_variant - The selected variant.
+  @param {string} [finish_name] - Finish name for products without a finish option.
+  @param {string} mode - 'table' or 'hybrid'.
+{% enddoc %}
+{%- liquid
+  assign finish_index = -1
+  assign filter_index = -1
+  assign multi_count = 0
+  unless product.has_only_default_variant
+    for option in product.options_with_values
+      assign oname = option.name | downcase
+      if oname contains 'finish' or oname contains 'colour' or oname contains 'color'
+        assign finish_index = forloop.index0
+      endif
+      if option.values.size > 1
+        assign multi_count = multi_count | plus: 1
+      endif
+    endfor
+  endunless
+  if mode == 'hybrid' and finish_index > -1 and multi_count > 1
+    assign filter_index = finish_index
+  endif
+  assign product_finish = product.metafields.onida.finish_name.value | default: finish_name
+  assign product_material = product.metafields.onida.body_material.value
+
+  assign finish_varies = false
+  assign fixed_finish = product_finish
+  if finish_index > -1
+    if product.options_with_values[finish_index].values.size > 1
+      assign finish_varies = true
+    else
+      assign fixed_finish = product.options_with_values[finish_index].values.first
+    endif
+  endif
+
+  assign material_varies = false
+  assign fixed_material = ''
+  for v in product.variants
+    assign m = v.metafields.onida.body_material.value | default: product_material | default: ''
+    if forloop.first
+      assign fixed_material = m
+    elsif m != fixed_material
+      assign material_varies = true
+    endif
+  endfor
+
+  assign surface_option = false
+  for option in product.options_with_values
+    assign oname = option.name | downcase
+    if oname contains 'surface'
+      assign surface_option = true
+    endif
+  endfor
+  assign surface_varies = false
+  assign any_surface = false
+  assign fixed_surface = ''
+  for v in product.variants
+    assign s = v.metafields.onida.surface.value | default: ''
+    if surface_option
+      assign s = ''
+    endif
+    if s != blank
+      assign any_surface = true
+    endif
+    if forloop.first
+      assign fixed_surface = s
+    elsif s != fixed_surface
+      assign surface_varies = true
+    endif
+  endfor
+
+  assign show_price = section.settings.show_mrp
+  assign variant_word = 'variants'
+  if product.variants.size == 1
+    assign variant_word = 'variant'
+  endif
+-%}
+<div class="onida-vt" id="VariantTable-{{ section.id }}" data-pdp-vtable data-filter-index="{{ filter_index }}">
+  <div class="onida-vt__head">
+    <p class="onida-vt__count">
+      <strong>{{ product.variants.size }} {{ variant_word }}</strong>
+      {%- if show_price and product.price_min > 0 %}<span> · {{ section.settings.mrp_label }} {% if product.price_varies %}from {% endif %}₹{{ product.price_min | money_without_currency }}</span>{% endif -%}
+    </p>
+  </div>
+  {%- capture fixed_specs -%}
+    {%- unless product.has_only_default_variant -%}
+      {%- for option in product.options_with_values -%}
+        {%- if forloop.index0 != finish_index and option.values.size == 1 -%}
+          <div><dt>{{ option.name }}</dt><dd>{{ option.values.first }}</dd></div>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endunless -%}
+    {%- if finish_varies == false and fixed_finish != blank -%}
+      <div><dt>Finish</dt><dd><i style="background:{% render 'onida-finish-bg', name: fixed_finish %}"></i>{{ fixed_finish }}</dd></div>
+    {%- endif -%}
+    {%- if material_varies == false and fixed_material != blank -%}
+      <div><dt>Material</dt><dd>{{ fixed_material }}</dd></div>
+    {%- endif -%}
+    {%- if any_surface and surface_varies == false and fixed_surface != blank -%}
+      <div><dt>Surface</dt><dd>{{ fixed_surface }}</dd></div>
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- if fixed_specs != blank -%}
+    <dl class="onida-vt__specs" aria-label="Same for all variants">{{ fixed_specs }}</dl>
+  {%- endif -%}
+  <p class="onida-vt__filter" data-vt-filter hidden><span data-vt-filter-text></span> <button type="button" data-vt-showall aria-pressed="false">Show all finishes</button></p>
+
+  <div class="onida-vt__scroll">
+    <table class="onida-vt__table">
+      <caption class="visually-hidden">{{ product.title }}: variants{% if show_price %} and MRP{% endif %}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Cat. No.</th>
+          {%- unless product.has_only_default_variant -%}
+            {%- for option in product.options_with_values -%}
+              {%- if forloop.index0 != finish_index and option.values.size > 1 -%}<th scope="col">{{ option.name }}</th>{%- endif -%}
+            {%- endfor -%}
+          {%- endunless -%}
+          {%- if finish_varies -%}<th scope="col">Finish</th>{%- endif -%}
+          {%- if surface_varies -%}<th scope="col">Surface</th>{%- endif -%}
+          {%- if material_varies -%}<th scope="col">Material</th>{%- endif -%}
+          {%- if show_price -%}<th scope="col" class="is-num">{{ section.settings.mrp_label }}</th>{%- endif -%}
+          <th scope="col" class="is-act"><span class="visually-hidden">Enquiry list</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {%- for v in product.variants -%}
+          {%- liquid
+            if product.has_only_default_variant
+              assign item_id = product.id | append: ''
+              assign item_finish = product_finish
+            else
+              assign item_id = product.id | append: ':' | append: v.id
+              assign item_finish = v.options | join: ' · '
+            endif
+            if finish_index > -1
+              assign row_finish = v.options[finish_index]
+            else
+              assign row_finish = product_finish
+            endif
+            assign row_material = v.metafields.onida.body_material.value | default: product_material
+            if v.featured_media != blank
+              assign item_image = v.featured_media.preview_image | image_url: width: 240
+            else
+              assign item_image = product.featured_image | image_url: width: 240
+            endif
+            assign row_sku = v.sku | default: '—'
+          -%}
+          {%- capture item_json -%}{"id":{{ item_id | json }},"variantId":{{ v.id | json }},"handle":{{ product.handle | json }},"title":{{ product.title | json }},"sku":{{ v.sku | json }},"image":{{ item_image | json }},"url":{{ v.url | json }},"finish":{{ item_finish | json }},"price":{{ v.price | json }},"currency":{{ cart.currency.iso_code | json }},"qty":1}{%- endcapture -%}
+          <tr
+            class="onida-vt__row{% if v.id == current_variant.id %} is-current{% endif %}"
+            data-vt-row
+            data-item-id="{{ item_id }}"
+            data-options="{{ v.options | json | escape }}"
+            data-item="{{ item_json | escape }}"
+          >
+            <td data-label="Cat. No."><span class="onida-vt__sku">{{ row_sku }}</span></td>
+            {%- unless product.has_only_default_variant -%}
+              {%- for option in product.options_with_values -%}
+                {%- if forloop.index0 != finish_index and option.values.size > 1 -%}
+                  <td data-label="{{ option.name | escape }}"><span class="onida-vt__opt">{{ v.options[forloop.index0] }}</span></td>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endunless -%}
+            {%- if finish_varies -%}
+              <td data-label="Finish"><span class="onida-vt__finish"><i style="background:{% render 'onida-finish-bg', name: row_finish %}"></i>{{ row_finish }}</span></td>
+            {%- endif -%}
+            {%- if surface_varies -%}
+              {%- assign row_surface = v.metafields.onida.surface.value -%}
+              <td data-label="Surface">{%- if row_surface != blank -%}<span class="onida-vt__opt">{{ row_surface }}</span>{%- else -%}<span class="onida-vt__empty">—</span>{%- endif -%}</td>
+            {%- endif -%}
+            {%- if material_varies -%}
+              <td data-label="Material">{%- if row_material != blank -%}<span class="onida-vt__opt">{{ row_material }}</span>{%- else -%}<span class="onida-vt__empty">—</span>{%- endif -%}</td>
+            {%- endif -%}
+            {%- if show_price -%}<td class="is-num" data-label="{{ section.settings.mrp_label | escape }}"><span class="onida-vt__price">₹{{ v.price | money_without_currency }}</span></td>{%- endif -%}
+            <td class="is-act">
+              <div class="onida-vt__act">
+                <button type="button" class="onida-vt__add" data-vt-add aria-label="Add Cat. No. {{ row_sku | escape }} to enquiry list" title="Add to enquiry list">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h11v16H5z"/><path d="M8 9h5M8 13h3"/><path d="M19 13v6M16 16h6"/></svg><span>Add</span>
+                </button>
+                <div class="onida-vt__qty" data-vt-qty role="group" aria-label="Quantity for Cat. No. {{ row_sku | escape }}" hidden>
+                  <button type="button" data-vt-step="-1" aria-label="One less">−</button>
+                  <input type="number" inputmode="numeric" min="0" max="9999" value="1" data-vt-input aria-label="Quantity">
+                  <button type="button" data-vt-step="1" aria-label="One more">+</button>
+                </div>
+              </div>
+            </td>
+          </tr>
+        {%- endfor -%}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="onida-vt__foot" data-vt-foot hidden>
+    <p data-vt-summary aria-live="polite"></p>
+    <button type="button" class="onida-pdp-direct" data-enquiry-open data-enquiry-topic="Enquiry list">Review enquiry list <span aria-hidden="true">→</span></button>
+  </div>
+</div>
+

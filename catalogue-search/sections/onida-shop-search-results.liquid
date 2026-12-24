@@ -1,0 +1,90 @@
+{{ 'onida-shop.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'onida-shop.js' | asset_url }}" defer></script>
+<section class="onida-shop-search-fragment" data-global-search-fragment data-section-id="{{ section.id }}" data-query="{{ search.terms | escape }}">
+  {%- liquid
+    assign sq = search.terms | downcase | strip
+    assign sq_words = sq | split: ' '
+    assign sc_count = 0
+    assign sc_seen = ','
+  -%}
+  <div class="onida-shop-search-collections" data-global-collections hidden>
+    {%- if sq.size > 1 -%}
+      {%- for top in settings.nav_menu.links -%}
+        {%- if top.links.size == 0 -%}{%- continue -%}{%- endif -%}
+        {%- for cat in top.links -%}
+          {%- liquid
+            assign t = cat.title | downcase
+            assign ok = true
+            for w in sq_words
+              unless t contains w
+                assign ok = false
+              endunless
+            endfor
+            assign key = ',' | append: cat.url | append: ','
+            if cat.url contains '#'
+              assign ok = false
+            endif
+            if sc_seen contains key
+              assign ok = false
+            endif
+          -%}
+          {%- if ok and sc_count < 12 -%}
+            {%- assign sc_count = sc_count | plus: 1 -%}{%- assign sc_seen = sc_seen | append: cat.url | append: ',' -%}
+            {%- render 'onida-search-collection-tile', link: cat, parent_title: '' -%}
+          {%- endif -%}
+          {%- for sub in cat.links -%}
+            {%- liquid
+              assign t = sub.title | downcase
+              assign ok = true
+              for w in sq_words
+                unless t contains w
+                  assign ok = false
+                endunless
+              endfor
+              assign key = ',' | append: sub.url | append: ','
+              if sub.url contains '#'
+                assign ok = false
+              endif
+              if sc_seen contains key
+                assign ok = false
+              endif
+            -%}
+            {%- if ok and sc_count < 12 -%}
+              {%- assign sc_count = sc_count | plus: 1 -%}{%- assign sc_seen = sc_seen | append: sub.url | append: ',' -%}
+              {%- render 'onida-search-collection-tile', link: sub, parent_title: cat.title -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+  {% paginate search.results by section.settings.result_limit %}
+    <div class="onida-shop-product-grid" data-global-product-grid>
+      {% assign product_index = 0 %}
+      {% for item in search.results %}
+        {% if item.object_type == 'product' %}{% assign product_index = product_index | plus: 1 %}{% render 'onida-shop-product-card', product: item, collection: item.collections.first, section: section, index: product_index, search_term: search.terms %}{% endif %}
+      {% endfor %}
+    </div>
+    <p class="onida-shop-search-fragment__count" data-global-count>{{ product_index }}</p>
+  {% endpaginate %}
+</section>
+{% schema %}
+{
+  "name": "OnidaIbibo search results",
+  "enabled_on": { "templates": ["search"] },
+  "settings": [
+    {"type":"range","id":"result_limit","min":8,"max":48,"step":4,"label":"Result limit","default":24},
+    {"type":"checkbox","id":"show_badge","label":"Show series badge","default":true},
+    {"type":"checkbox","id":"show_sold_out","label":"Show sold-out badge","default":true},
+    {"type":"checkbox","id":"show_sku","label":"Show Cat. No.","default":true},
+    {"type":"text","id":"sku_label","label":"SKU label","default":"Cat. No."},
+    {"type":"checkbox","id":"show_compare_at","label":"Show compare-at price","default":true},
+    {"type":"checkbox","id":"show_swatches","label":"Show finish swatches","default":true},
+    {"type":"text","id":"swatch_option_names","label":"Swatch option names","default":"Finish, Colour, Color"},
+    {"type":"range","id":"max_swatches","min":1,"max":8,"step":1,"label":"Maximum swatches","default":4},
+    {"type":"checkbox","id":"show_quick_add","label":"Show quick add","default":true}
+  ],
+  "presets": [{"name":"OnidaIbibo search results"}]
+}
+{% endschema %}
+

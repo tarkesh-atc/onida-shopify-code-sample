@@ -1,0 +1,104 @@
+{% doc %}
+  Renders an enquiry-ready product card with variant swatches.
+
+  @param {product} product - Product to render.
+  @param {collection} collection - Current collection.
+  @param {section} section - Parent section settings.
+  @param {number} index - One-based index for loading and entrance motion.
+  @param {string} search_term - Optional term to highlight client-side.
+{% enddoc %}
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign series = product.metafields.custom.series.value
+  assign series_label = series.title | default: series.name | default: series
+  if series_label == blank
+    assign series_key = product.metafields.custom.catalog_series_key.value
+    assign series_label = series_key | replace: '-', ' ' | capitalize
+  endif
+  if series_label == blank
+    assign series_label = product.type
+  endif
+  if series_label == blank
+    for tag in product.tags
+      assign tag_start = tag | slice: 0, 7 | downcase
+      if tag_start == 'series:'
+        assign series_label = tag | remove_first: 'series:' | strip
+        break
+      endif
+    endfor
+  endif
+  assign request_price = false
+  if product.price == 0 or product.tags contains 'price-on-request'
+    assign request_price = true
+  endif
+  assign loading = 'lazy'
+  assign fetch_priority = 'auto'
+  if index <= 3
+    assign loading = 'eager'
+  endif
+  if index == 1
+    assign fetch_priority = 'high'
+  endif
+  assign swatch_index = nil
+  assign swatch_names = section.settings.swatch_option_names | downcase | split: ','
+  for option in product.options_with_values
+    assign option_down = option.name | downcase | strip
+    for swatch_name in swatch_names
+      assign match_name = swatch_name | strip
+      if option_down == match_name and option.values.size > 1
+        assign swatch_index = option.position | minus: 1
+        assign swatch_option = option
+        break
+      endif
+    endfor
+    if swatch_index != nil
+      break
+    endif
+  endfor
+  assign selected_finish = product.metafields.onida.finish_name.value
+  if swatch_option != blank
+    assign selected_finish = swatch_option.selected_value | default: selected_finish
+  endif
+-%}
+<article class="onida-shop-product-card" data-product-card data-enquiry-product-scope data-product-id="{{ product.id }}" data-selected-variant="{{ variant.id }}" data-card-index="{{ index }}" data-price="{{ variant.price }}" data-colours="{% if swatch_option != blank %}{{ swatch_option.values | join: '|' | escape }}{% elsif selected_finish != blank %}{{ selected_finish | escape }}{% endif %}" data-collections="{{ product.collections | map: 'handle' | join: ',' | escape }}" data-sku="{{ variant.sku | downcase | escape }}" data-search-term="{{ search_term | escape }}" style="--shop-i:{{ index | minus: 1 }}">
+  <script type="application/json" data-variant-json>{"variants":[{% for item in product.variants %}{"id":{{ item.id | json }},"options":{{ item.options | json }},"price":{{ item.price | json }},"compare_at_price":{{ item.compare_at_price | json }},"sku":{{ item.sku | json }},"available":{{ item.available | json }},"url":{{ item.url | json }},"image":{% if item.featured_media != blank %}{{ item.featured_media.preview_image | image_url: width: 960 | json }}{% else %}null{% endif %}}{% unless forloop.last %},{% endunless %}{% endfor %}]}</script>
+  <script type="application/json" data-enquiry-product>{"id":{{ product.id | json }},"variantId":{{ variant.id | json }},"handle":{{ product.handle | json }},"title":{{ product.title | json }},"sku":{{ variant.sku | json }},"image":{{ product.featured_image | image_url: width: 480 | json }},"url":{{ product.url | json }},"finish":{{ selected_finish | json }},"price":{{ variant.price | json }},"currency":"INR","qty":1}</script>
+
+  <div class="onida-shop-product-card__visual">
+    <a class="onida-shop-product-card__media" href="{{ product.url | within: collection }}?variant={{ variant.id }}" data-card-link aria-label="{{ product.title | escape }}">
+      {% if product.featured_media != blank %}
+        {{ product.featured_media.preview_image | image_url: width: 960 | image_tag: class: 'onida-shop-product-card__image onida-shop-product-card__image--primary', widths: '240, 360, 480, 640, 800, 960', sizes: '(max-width: 989px) 46vw, (max-width: 1399px) 30vw, 390px', loading: loading, fetchpriority: fetch_priority, alt: product.featured_media.preview_image.alt | default: product.title }}
+      {% else %}<span class="onida-shop-product-card__placeholder">{{ 'product-1' | placeholder_svg_tag }}</span>{% endif %}
+      {% if section.settings.show_badge and series_label != blank %}<span class="onida-shop-product-card__badge">{{ series_label }}</span>{% endif %}
+      {% if section.settings.show_sold_out and product.available == false %}<span class="onida-shop-product-card__sold">Sold out</span>{% endif %}
+    </a>
+    {% if section.settings.show_quick_add %}
+      <div class="onida-shop-product-card__cart" data-card-cart>
+        <button type="button" class="onida-shop-product-card__add" data-enquiry-card-add aria-label="Add {{ product.title | escape }} to enquiry list"{% unless variant.available %} disabled{% endunless %}><span aria-hidden="true">+</span></button>
+        <div class="onida-shop-product-card__stepper" data-enquiry-card-stepper hidden><button type="button" data-enquiry-card-decrease aria-label="Decrease quantity">−</button><span data-enquiry-card-quantity>0</span><button type="button" data-enquiry-card-increase aria-label="Increase quantity">+</button></div>
+      </div>
+    {% endif %}
+  </div>
+
+  <a class="onida-shop-product-card__link onida-shop-product-card__link--copy" href="{{ product.url | within: collection }}?variant={{ variant.id }}" data-card-link>
+    <div class="onida-shop-product-card__body">
+      {% if section.settings.show_sku and variant.sku != blank %}<p class="onida-shop-product-card__sku" data-card-sku data-label="{{ section.settings.sku_label | escape }}">{{ section.settings.sku_label }} {{ variant.sku }}</p>{% endif %}
+      <h2 class="onida-shop-product-card__title" data-card-title>{{ product.title }}</h2>
+    </div>
+  </a>
+  <div class="onida-shop-product-card__price-row">
+    <p class="onida-shop-product-card__price" data-card-price data-request-price="{{ request_price }}">
+      {% if request_price %}Price on request{% elsif product.price_varies %}<span>from ₹{{ product.price_min | money_without_currency }}</span>{% else %}<span>₹{{ product.price | money_without_currency }}</span>{% endif %}
+      {% if section.settings.show_compare_at and product.compare_at_price_max > product.price %}<s>₹{{ product.compare_at_price_max | money_without_currency }}</s>{% endif %}
+    </p>
+    {% if section.settings.show_swatches and swatch_option != blank %}
+      <div class="onida-shop-product-card__swatches" role="radiogroup" aria-label="{{ swatch_option.name }}" data-swatch-group data-option-index="{{ swatch_index }}">
+        {% for value in swatch_option.values limit: section.settings.max_swatches %}
+          {% assign swatch_color = value.swatch.color | default: '#CFC7B8' %}
+          <button type="button" role="radio" aria-checked="{% if value.selected %}true{% else %}false{% endif %}" title="{{ value | escape }}" data-swatch-value="{{ value | escape }}" data-swatch-label="{{ value | escape }}" style="--swatch:{{ swatch_color }}"><i></i></button>
+        {% endfor %}
+        {% if swatch_option.values.size > section.settings.max_swatches %}<a href="{{ product.url | within: collection }}">+{{ swatch_option.values.size | minus: section.settings.max_swatches }}</a>{% endif %}
+      </div>
+    {% endif %}
+  </div>
+</article>

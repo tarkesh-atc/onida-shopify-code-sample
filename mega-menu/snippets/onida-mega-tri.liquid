@@ -1,0 +1,34 @@
+{%- comment -%}
+  Image set for a collection's mega menu hero.
+  - Collection has its own image (Products > Collections > Image): that image only, no product previews.
+  - No collection image: 3-image set (first product photo + two preview photos of other products in it).
+  Output: main|preview1|preview2 (image URLs; empty when not available).
+  Scans up to 100 products because products without photos (not uploaded yet) can come first.
+{%- endcomment -%}
+{%- liquid
+  assign main_url = ''
+  assign p1 = ''
+  assign p2 = ''
+  if collection.image != blank
+    assign main_url = collection.image | image_url: width: 900
+  else
+    for p in collection.products limit: 100
+      if p.featured_image == blank
+        continue
+      endif
+      if main_url == blank
+        assign main_url = p.featured_image | image_url: width: 700
+        continue
+      endif
+      if p1 == blank
+        assign p1 = p.featured_image | image_url: width: 400
+      elsif p2 == blank
+        assign p2 = p.featured_image | image_url: width: 400
+      endif
+      if p2 != blank
+        break
+      endif
+    endfor
+  endif
+-%}
+{{- main_url -}}|{{- p1 -}}|{{- p2 -}}

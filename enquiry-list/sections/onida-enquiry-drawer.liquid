@@ -1,0 +1,88 @@
+{%- assign roles = settings.enquiry_roles | split: ',' -%}
+<div
+  class="onida-enquiry-host{% if section.settings.page_mode %} onida-enquiry-host--page{% endif %}"
+  data-enquiry-host
+  data-page-mode="{{ section.settings.page_mode }}"
+  data-webhook="{{ settings.enquiry_webhook_url | escape }}"
+  data-whatsapp="{% render 'onida-wa-number' %}"
+  data-catalogue="{{ settings.catalogue_file }}"
+  data-catalogue-gate="{{ settings.catalogue_gate }}"
+  data-catalogue-mobile-download="{{ settings.catalogue_mobile_download }}"
+>
+  {% unless section.settings.page_mode %}<button class="onida-enquiry-backdrop" type="button" data-enquiry-close tabindex="-1" aria-label="Close enquiry"></button>{% endunless %}
+  <section class="onida-enquiry-panel" role="dialog" aria-modal="{% unless section.settings.page_mode %}true{% else %}false{% endunless %}" aria-labelledby="EnquiryTitle-{{ section.id }}"{% unless section.settings.page_mode %} aria-hidden="true"{% endunless %}>
+    <header>
+      <div>
+        <h2 id="EnquiryTitle-{{ section.id }}">Your enquiry list</h2>
+        <p data-enquiry-step-label>Step 1 of 2 · Products and quantities</p>
+      </div>
+      {% unless section.settings.page_mode %}<button type="button" data-enquiry-close aria-label="Close enquiry">{% render 'onida-icon', name: 'close' %}</button>{% endunless %}
+    </header>
+
+    {% form 'contact', id: 'onida-enquiry-form', class: 'onida-enquiry-form', data-enquiry-form: '' %}
+      <div class="onida-enquiry-step" data-enquiry-step="list">
+        <div class="onida-enquiry-form__body">
+          <div data-enquiry-products></div>
+          <div class="onida-enquiry-empty" data-enquiry-empty>Your enquiry list is empty. Add products as you browse, or continue with a general project enquiry.</div>
+          <aside class="onida-enquiry-estimate" data-enquiry-estimate hidden>
+            <div><span>Estimated MRP</span><strong data-enquiry-total>₹0</strong></div>
+            <p data-enquiry-units></p>
+            <p>Send your enquiry for special, project-volume or custom pricing. Final pricing is confirmed by our sales team.</p>
+          </aside>
+        </div>
+        <footer>
+          <button type="button" class="onida-btn onida-btn--primary" data-enquiry-next>Continue to contact details <span aria-hidden="true">→</span></button>
+          <p>Review quantities before continuing.</p>
+        </footer>
+      </div>
+
+      <div class="onida-enquiry-step" data-enquiry-step="contact" hidden>
+        <div class="onida-enquiry-form__body">
+          <button class="onida-enquiry-back" type="button" data-enquiry-back>{% render 'onida-icon', name: 'arrow-left' %} Back to products</button>
+          <fieldset class="onida-role"><legend>I am a <span aria-hidden="true">*</span></legend><div>
+            {% for role in roles %}{% assign clean_role = role | strip %}<label><input type="radio" name="contact[Role]" value="{{ clean_role | escape }}"{% if forloop.first %} required{% endif %}><span>{{ clean_role }}</span></label>{% endfor %}
+          </div></fieldset>
+          <div class="onida-enquiry-fields">
+            <label>Name *<input name="contact[name]" autocomplete="name" value="{{ customer.name | escape }}" maxlength="120" required></label>
+            <label>Company<input name="contact[Company]" autocomplete="organization" maxlength="160"></label>
+            <label>Phone *<input type="tel" name="contact[phone]" autocomplete="tel" inputmode="tel" value="{{ customer.phone | escape }}" pattern="[+0-9 ()-]{10,18}" required></label>
+            <label>Email *<input type="email" name="contact[email]" autocomplete="email" value="{{ customer.email | escape }}" maxlength="160" required></label>
+            <label>City or pincode *<input name="contact[City]" autocomplete="postal-code" maxlength="100" required></label>
+          </div>
+          <label class="onida-enquiry-message"><span data-enquiry-message-label>Project details or message</span><textarea name="contact[body]" rows="4" maxlength="2000" placeholder="Finish, project timeline or any custom requirements — optional"></textarea></label>
+          {% if settings.catalogue_file != blank %}<label class="onida-catalogue-check"><input type="checkbox" name="contact[Catalogue]" value="Requested" checked><span>Also send me the full product catalogue</span></label>{% endif %}
+          <input type="hidden" name="contact[Topic]" value="General" data-enquiry-topic-input>
+          <input type="hidden" name="contact[Products]" value="" data-enquiry-products-input>
+          <input type="hidden" name="contact[Estimated MRP]" value="" data-enquiry-total-input>
+          <input type="hidden" name="contact[Reference]" value="" data-enquiry-reference>
+          <input type="hidden" name="contact[tags]" value="enquiry" data-enquiry-tags>
+          <input type="hidden" name="contact[Role]" value="" data-enquiry-role-input disabled>
+          <input type="hidden" name="contact[Request]" value="" data-enquiry-request-field="type" disabled>
+          <input type="hidden" name="contact[Request key]" value="" data-enquiry-request-field="key" disabled>
+          <input type="hidden" name="contact[Audience]" value="" data-enquiry-request-field="audience" disabled>
+          <label class="onida-honeypot" aria-hidden="true">Website<input name="contact[website]" tabindex="-1" autocomplete="off"></label>
+          <div class="onida-enquiry-error" data-enquiry-error role="alert" hidden>We couldn’t send that enquiry. Check your connection and details, then try again.</div>
+        </div>
+        <footer>
+          <button type="submit" class="onida-btn onida-btn--primary" data-enquiry-submit>Send enquiry <span aria-hidden="true">→</span></button>
+          <p>{{ section.settings.response_text }}</p>
+        </footer>
+      </div>
+    {% endform %}
+
+    <div class="onida-enquiry-success" data-enquiry-success hidden>
+      <span class="onida-enquiry-success__icon">{% render 'onida-icon', name: 'check' %}</span>
+      <h3>Enquiry sent.</h3>
+      <p data-enquiry-success-copy>{{ settings.enquiry_success_text }}</p>
+      {% if settings.catalogue_file != blank %}<a href="{{ settings.catalogue_file }}" data-enquiry-catalogue hidden>Download the product catalogue</a>{% endif %}
+      {%- capture drawer_wa -%}{% render 'onida-wa-number' %}{%- endcapture -%}
+      {% if drawer_wa != blank %}<a href="#" data-enquiry-whatsapp target="_blank" rel="noopener">Also send on WhatsApp</a>{% endif %}
+      <button type="button" class="onida-btn onida-btn--primary" data-enquiry-new>Create a new enquiry list</button>
+      <button type="button" class="onida-enquiry-done" data-enquiry-done>Done</button>
+    </div>
+  </section>
+</div>
+{% schema %}
+{"name":"OnidaIbibo enquiry","settings":[{"type":"checkbox","id":"page_mode","label":"Full-page mode","default":false},{"type":"text","id":"response_text","label":"Response note","default":"Our team replies within one working day."}],"presets":[{"name":"OnidaIbibo enquiry"}]}
+{% endschema %}
+

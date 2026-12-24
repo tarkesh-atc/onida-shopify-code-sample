@@ -1,0 +1,8 @@
+{%- comment -%} One matching category / collection in search results. Params: link (menu link to a collection), parent_title {%- endcomment -%}
+{%- assign c = link.object -%}
+{%- assign img = c.image | default: c.products.first.featured_image -%}
+<a class="onida-search-coll" href="{{ link.url }}" data-search-collection>
+  <span class="onida-search-coll__thumb">{% if img %}{{ img | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}{% endif %}</span>
+  <span class="onida-search-coll__text"><strong data-highlight>{{ link.title }}</strong><small>{% if parent_title != blank %}{{ parent_title }}{% else %}Category{% endif %}{% if c.all_products_count %} · {{ c.all_products_count }} products{% endif %}</small></span>
+  <svg class="onida-search-coll__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+</a>

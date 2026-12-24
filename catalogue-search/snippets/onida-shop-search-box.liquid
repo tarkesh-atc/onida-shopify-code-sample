@@ -1,0 +1,15 @@
+{% doc %}
+  Renders the progressively enhanced shop search control.
+
+  @param {section} section - Parent section.
+  @param {string} placeholder - Input placeholder.
+  @param {string} scope - Current collection handle.
+{% enddoc %}
+<form class="onida-shop-search" action="{{ routes.search_url }}" method="get" role="search" data-shop-search-form>
+  <input type="hidden" name="type" value="product">
+  <input type="hidden" name="options[prefix]" value="last">
+  <span class="onida-shop-search__icon" aria-hidden="true"></span>
+  <label class="visually-hidden" for="ShopSearch-{{ section.id }}">{{ placeholder | escape }}</label>
+  <input id="ShopSearch-{{ section.id }}" type="search" name="q" autocomplete="off" placeholder="{{ placeholder | escape }}" data-shop-search data-scope="{{ scope | escape }}">
+  <button type="button" class="onida-shop-search__clear" data-search-clear aria-label="Clear search" hidden>×</button>
+</form>

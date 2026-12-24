@@ -1,0 +1,16 @@
+{%- doc -%}
+  Outputs the main phone number as typed: Theme settings > Main phone, or the first Unit 1 number when that is empty.
+{%- enddoc -%}
+{%- liquid
+  assign p = settings.sales_phone | strip
+  if p == blank
+    assign lines = settings.unit_1_phones | newline_to_br | split: '<br />'
+    for line in lines
+      assign p = line | strip
+      if p != blank
+        break
+      endif
+    endfor
+  endif
+  echo p
+-%}
