@@ -1,0 +1,103 @@
+{{ 'onida-home.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'onida-motion.js' | asset_url }}" defer></script>
+<script src="{{ 'onida-home.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign product_list = blank
+  if section.settings.source == 'manual'
+    assign product_list = section.settings.products
+  elsif section.settings.source == 'metafield'
+    assign product_list = shop.metafields.custom.home_new_products.value
+  else
+    assign source_collection = section.settings.collection
+    if source_collection == blank
+      assign source_collection = collections.all
+    endif
+    assign product_list = source_collection.products | sort: 'created_at' | reverse
+  endif
+  assign visible_count = 0
+  for card_product in product_list limit: section.settings.products_limit
+    if card_product != blank
+      assign visible_count = visible_count | plus: 1
+    endif
+  endfor
+-%}
+
+{% if visible_count > 0 %}
+  <section
+    class="onida-home-products"
+    data-section-id="{{ section.id }}"
+    style="--product-image-h:{{ section.settings.image_height }}px;--product-image-h-m:{{ section.settings.image_height_mobile }}px;--product-stagger:{{ section.settings.stagger_offset }}px;--product-cols:{{ section.settings.columns }};"
+  >
+    <div class="onida-home-container onida-home-products__layout">
+      <aside class="onida-home-products__head" data-reveal="up">
+        {% if section.settings.eyebrow != blank %}<p class="onida-home-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+        <h2>{{ section.settings.heading | escape }}</h2>
+        {% if section.settings.button_label != blank %}<a href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">{{ section.settings.button_label | escape }}</a>{% endif %}
+      </aside>
+      <div class="onida-home-products__grid" data-stagger="0.1">
+        {% for card_product in product_list limit: section.settings.products_limit %}
+          {% if card_product != blank %}
+            {%- liquid
+              assign variant = card_product.selected_or_first_available_variant
+              assign series_value = card_product.metafields.custom.series.value | default: card_product.metafields.onida.series.value
+              assign series_label = series_value.title | default: series_value.name | default: card_product.metafields.custom.catalog_series_key.value
+              if series_label == blank
+                for tag in card_product.tags
+                  if tag contains 'series:'
+                    assign series_label = tag | remove_first: 'series:' | strip
+                    break
+                  endif
+                endfor
+              endif
+            -%}
+            <article class="onida-home-product" data-enquiry-product-scope data-reveal="up">
+              <script type="application/json" data-enquiry-product>{"id":{{ card_product.id | json }},"handle":{{ card_product.handle | json }},"title":{{ card_product.title | json }},"sku":{{ variant.sku | json }},"image":{{ card_product.featured_image | image_url: width: 360 | json }},"url":{{ card_product.url | json }},"finish":{{ card_product.metafields.onida.finish_name.value | json }},"price":{{ variant.price | json }},"currency":"INR","qty":1}</script>
+              <a class="onida-home-product__link" href="{{ card_product.url }}" aria-label="{{ card_product.title | escape }}"></a>
+              <div class="onida-home-product__media">
+                {% if card_product.featured_image != blank %}
+                  {{ card_product.featured_image | image_url: width: 1100 | image_tag: widths: '300,450,600,800,1100', sizes: '(max-width:767px) 64vw, 34vw', loading: 'lazy', class: 'onida-home-product__image', alt: card_product.featured_image.alt | default: card_product.title }}
+                {% endif %}
+                {% if section.settings.show_series and series_label != blank %}<span class="onida-home-product__series">{{ series_label | escape }}</span>{% endif %}
+                <button class="onida-home-product__enquiry" type="button" data-enquiry-add data-enquiry-toggle aria-label="Add {{ card_product.title | escape }} to enquiry list">
+                  <span class="onida-home-product__plus" aria-hidden="true">+</span>
+                  <span class="onida-home-product__check" aria-hidden="true">✓</span>
+                  <span data-enquiry-label>Add to enquiry</span>
+                </button>
+              </div>
+              <div class="onida-home-product__meta">
+                <h3>{{ card_product.title | escape }}</h3>
+                {% if section.settings.show_sku and variant.sku != blank %}<p><span>Cat. No.</span> {{ variant.sku | escape }}</p>{% endif %}
+              </div>
+            </article>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Home — Recently added",
+  "tag": "section",
+  "class": "onida-home-products-section",
+  "settings": [
+    { "type": "select", "id": "source", "label": "Source", "options": [{ "value": "collection", "label": "Collection" }, { "value": "manual", "label": "Manual products" }, { "value": "metafield", "label": "Shop metafield" }], "default": "collection" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "product_list", "id": "products", "label": "Products", "limit": 8 },
+    { "type": "range", "id": "products_limit", "min": 2, "max": 8, "step": 1, "label": "Products", "default": 4 },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "New in the catalogue" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Recently added" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Browse all products" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "range", "id": "image_height", "min": 300, "max": 600, "step": 10, "unit": "px", "label": "Desktop image height", "default": 440 },
+    { "type": "range", "id": "image_height_mobile", "min": 180, "max": 320, "step": 10, "unit": "px", "label": "Mobile image height", "default": 220 },
+    { "type": "range", "id": "stagger_offset", "min": 0, "max": 160, "step": 10, "unit": "px", "label": "Alternating card offset", "default": 110 },
+    { "type": "checkbox", "id": "show_sku", "label": "Show Cat. No.", "default": true },
+    { "type": "checkbox", "id": "show_series", "label": "Show series", "default": true },
+    { "type": "select", "id": "columns", "label": "Desktop columns", "options": [{ "value": "2", "label": "2" }, { "value": "3", "label": "3" }], "default": "2" }
+  ],
+  "presets": [{ "name": "Home — Recently added" }]
+}
+{% endschema %}

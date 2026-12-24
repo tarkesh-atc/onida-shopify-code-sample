@@ -1,0 +1,213 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "onida-pdp-main",
+      "blocks": {
+        "meta": {
+          "type": "meta",
+          "settings": {}
+        },
+        "title": {
+          "type": "title",
+          "settings": {}
+        },
+        "finish": {
+          "type": "finish",
+          "settings": {}
+        },
+        "actions": {
+          "type": "actions",
+          "settings": {}
+        },
+        "highlights": {
+          "type": "highlights",
+          "settings": {
+            "key_1": "operation",
+            "label_1": "Operation",
+            "key_2": "cartridge",
+            "label_2": "Cartridge",
+            "key_3": "body_material",
+            "label_3": "Body material",
+            "key_4": "mounting",
+            "label_4": "Mounting"
+          }
+        },
+        "help": {
+          "type": "help",
+          "disabled": true,
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "meta",
+        "title",
+        "finish",
+        "actions",
+        "highlights",
+        "help"
+      ],
+      "settings": {
+        "pdp_layout": "table",
+        "gallery_height_desktop": 680,
+        "gallery_height_mobile": 420,
+        "enable_zoom": true,
+        "zoom_level": 220,
+        "thumb_size": 76,
+        "info_sticky": true,
+        "show_prev_next": true,
+        "show_breadcrumbs_mobile": false,
+        "show_mrp": true,
+        "mrp_label": "MRP",
+        "price_position": "above_actions",
+        "price_note": "Trade and project pricing on request",
+        "sticky_bar": true,
+        "title_size_d": 40,
+        "title_size_m": 28,
+        "padding_top_desktop": 0,
+        "padding_bottom_desktop": 56,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 36,
+        "navy": "#09304c",
+        "paper": "#f7f5f0",
+        "card": "#efece6",
+        "line": "#e3ddd2",
+        "muted": "#6b7f8e"
+      }
+    },
+    "details": {
+      "type": "onida-pdp-details",
+      "blocks": {
+        "overview": {
+          "type": "overview",
+          "settings": {
+            "title": "Overview"
+          }
+        },
+        "specifications": {
+          "type": "specifications",
+          "settings": {
+            "title": "Specifications"
+          }
+        },
+        "dimensions": {
+          "type": "dimensions",
+          "settings": {
+            "title": "Dimensions"
+          }
+        },
+        "installation": {
+          "type": "installation",
+          "settings": {
+            "title": "Installation & care"
+          }
+        },
+        "warranty": {
+          "type": "warranty",
+          "settings": {
+            "title": "Warranty"
+          }
+        },
+        "spares": {
+          "type": "spares",
+          "settings": {
+            "title": "Compatible spares"
+          }
+        }
+      },
+      "block_order": [
+        "overview",
+        "specifications",
+        "dimensions",
+        "installation",
+        "warranty",
+        "spares"
+      ],
+      "settings": {
+        "eyebrow": "Resources",
+        "heading": "Specs and downloads",
+        "text": "For the site, the architect and the counter.",
+        "first_open": "overview",
+        "hide_empty_left": true,
+        "padding_top_desktop": 130,
+        "padding_bottom_desktop": 100,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
+      }
+    },
+    "series": {
+      "type": "onida-pdp-related",
+      "settings": {
+        "source": "series",
+        "metafield_key": "compatible_spares",
+        "limit": 4,
+        "eyebrow": "[series] series",
+        "title": "More from the [series] series",
+        "link_text": "All [series]",
+        "show_price": false,
+        "image_height": 260,
+        "padding_top_desktop": 90,
+        "padding_bottom_desktop": 90,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
+      }
+    },
+    "similar": {
+      "type": "onida-pdp-related",
+      "settings": {
+        "source": "similar",
+        "metafield_key": "compatible_spares",
+        "limit": 4,
+        "eyebrow": "Similar products",
+        "title": "Other [type]",
+        "link_text": "View all [type_count]",
+        "show_price": false,
+        "image_height": 260,
+        "padding_top_desktop": 90,
+        "padding_bottom_desktop": 90,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
+      }
+    },
+    "dealers": {
+      "type": "onida-pdp-dealers",
+      "settings": {
+        "eyebrow": "Locate us",
+        "heading": "See it, touch it, buy it locally.",
+        "text": "Find an authorised OnidaIbibo partner for product guidance, availability and trade enquiries.",
+        "limit": 3,
+        "show_location": true,
+        "padding_top_desktop": 110,
+        "padding_bottom_desktop": 120,
+        "padding_top_mobile": 44,
+        "padding_bottom_mobile": 44
+      }
+    },
+    "explore": {
+      "type": "onida-pdp-explore",
+      "settings": {
+        "eyebrow": "Keep exploring",
+        "heading": "More in [category]",
+        "padding_top_desktop": 80,
+        "padding_bottom_desktop": 100
+      }
+    }
+  },
+  "order": [
+    "main",
+    "details",
+    "series",
+    "similar",
+    "dealers",
+    "explore"
+  ]
+}
+

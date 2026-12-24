@@ -1,0 +1,30 @@
+{% doc %}
+  Resolves and renders a responsive collection image with a stable fallback chain.
+
+  @param {collection} [collection] - Collection whose image should be resolved.
+  @param {image} [image] - Optional merchant-selected override.
+  @param {string} class - CSS class for the image.
+  @param {string} sizes - Responsive sizes attribute.
+  @param {string} loading - Loading strategy.
+  @param {string} fetchpriority - Fetch priority.
+{% enddoc %}
+{%- liquid
+  assign resolved = image | default: collection.image
+  if resolved == blank
+    assign resolved = collection.metafields.custom.image.value
+  endif
+  if resolved == blank and collection != blank
+    for fallback_product in collection.products limit: 20
+      if fallback_product.featured_image != blank
+        assign resolved = fallback_product.featured_image
+        break
+      endif
+    endfor
+  endif
+  assign image_alt = resolved.alt | default: collection.title
+-%}
+{% if resolved != blank %}
+  {{ resolved | image_url: width: 1400 | image_tag: class: class, widths: '112, 224, 360, 480, 720, 960, 1200, 1400', sizes: sizes, loading: loading, fetchpriority: fetchpriority, alt: image_alt }}
+{% else %}
+  <span class="onida-shop-image-placeholder {{ class }}" aria-hidden="true">{{ 'collection-1' | placeholder_svg_tag }}</span>
+{% endif %}

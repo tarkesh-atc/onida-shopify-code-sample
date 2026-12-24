@@ -1,0 +1,30 @@
+{% doc %}
+  Renders a responsive below-fold image with an optional collection fallback.
+
+  @param {image} [image] - Preferred image.
+  @param {collection} [collection] - Collection used to resolve a fallback image.
+  @param {string} [class] - Image class.
+  @param {string} [sizes] - Responsive sizes attribute.
+  @param {string} [alt] - Accessible alternative text.
+  @param {string} [loading] - Image loading mode.
+{% enddoc %}
+
+{%- liquid
+  assign resolved_image = image
+  if resolved_image == blank and collection != blank
+    assign resolved_image = collection.image | default: collection.featured_image | default: collection.products.first.featured_media.preview_image
+  endif
+  assign resolved_sizes = sizes | default: '(max-width: 767px) 100vw, 50vw'
+  assign resolved_alt = alt | default: resolved_image.alt | default: collection.title
+  assign resolved_loading = loading | default: 'lazy'
+-%}
+
+{% if resolved_image != blank %}
+  {{ resolved_image | image_url: width: 2000 | image_tag:
+    class: class,
+    widths: '360,540,720,900,1200,1600,2000',
+    sizes: resolved_sizes,
+    loading: resolved_loading,
+    alt: resolved_alt
+  }}
+{% endif %}

@@ -1,0 +1,77 @@
+{{ 'onida-pdp.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'onida-pdp.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign dealers = shop.metaobjects.onida_dealer.values
+  assign catalogue_url = blank
+  assign catalogue_block = blank
+  for block in section.blocks
+    if block.type == 'catalogue'
+      assign catalogue_block = block
+      assign catalogue_url = block.settings.file_url | default: settings.catalogue_file
+    endif
+  endfor
+-%}
+<span id="onida-dealers" class="onida-anchor" aria-hidden="true"></span>
+{% if dealers != blank or catalogue_url != blank %}
+  <section
+    class="onida-pdp-dealers"
+    data-pdp-dealers
+    data-section-id="{{ section.id }}"
+    style="--dealer-pt:{{ section.settings.padding_top_desktop }}px;--dealer-pb:{{ section.settings.padding_bottom_desktop }}px;--dealer-pt-m:{{ section.settings.padding_top_mobile }}px;--dealer-pb-m:{{ section.settings.padding_bottom_mobile }}px;"
+  >
+    <div class="onida-pdp-dealers__inner">
+      <div>
+        <p class="onida-eyebrow">{{ section.settings.eyebrow }}</p>
+        <h2>{{ section.settings.heading }}</h2>
+        {% if section.settings.text != blank %}<p>{{ section.settings.text }}</p>{% endif %}
+        {% if dealers != blank %}
+          <form data-dealer-search><label class="visually-hidden" for="DealerQuery-{{ section.id }}">City or pincode</label><input id="DealerQuery-{{ section.id }}" type="search" placeholder="City or pincode" autocomplete="postal-code"><button type="submit">Find dealers</button></form>
+          {% if section.settings.show_location %}<button type="button" class="onida-dealer-location" data-dealer-location>⌖ Use my location</button>{% endif %}
+        {% endif %}
+        {% if catalogue_url != blank %}
+          <div class="onida-dealer-catalogue" {{ catalogue_block.shopify_attributes }}>
+            {% render 'onida-icon', name: 'document' %}
+            <span><strong>{{ catalogue_block.settings.title | default: '2026 product catalogue' }}</strong><small>{{ catalogue_block.settings.meta | default: 'PDF · every Cat. No., dimension and finish' }}</small></span>
+            <a href="{{ catalogue_url }}" download data-onida-catalogue-download>{{ catalogue_block.settings.button_label | default: 'Download' }}</a>
+          </div>
+        {% endif %}
+      </div>
+      {% if dealers != blank %}
+        <div><p data-dealer-status>Nearest to you</p><div class="onida-dealer-results" data-dealer-results></div><button type="button" class="onida-dealer-more" data-dealer-more hidden>Show more</button></div>
+      {% endif %}
+    </div>
+    {% if dealers != blank %}
+      <script type="application/json" data-dealers-json>[
+        {% assign visible_dealer_count = 0 %}{% for dealer in dealers limit: 250 %}{% if dealer.active.value != false %}{% if visible_dealer_count > 0 %},{% endif %}{"name":{{ dealer.name.value | json }},"type":{{ dealer.type.value | json }},"address":{{ dealer.address.value | json }},"city":{{ dealer.city.value | json }},"state":{{ dealer.state.value | json }},"pincode":{{ dealer.pincode.value | json }},"phone":{{ dealer.phone.value | json }},"latitude":{{ dealer.latitude.value | json }},"longitude":{{ dealer.longitude.value | json }},"map_url":{{ dealer.map_url.value | json }}}{% assign visible_dealer_count = visible_dealer_count | plus: 1 %}{% endif %}{% endfor %}
+      ]</script>
+      <span data-dealer-limit hidden>{{ section.settings.limit }}</span>
+    {% endif %}
+  </section>
+{% endif %}
+{% schema %}
+{
+  "name":"OnidaIbibo PDP — Dealers",
+  "settings":[
+    {"type":"text","id":"eyebrow","label":"Eyebrow","default":"Locate us"},
+    {"type":"text","id":"heading","label":"Heading","default":"See it, touch it, buy it locally."},
+    {"type":"textarea","id":"text","label":"Text","default":"Find an authorised OnidaIbibo partner for product guidance, availability and trade enquiries."},
+    {"type":"range","id":"limit","label":"Initial results","min":1,"max":8,"step":1,"default":3},
+    {"type":"checkbox","id":"show_location","label":"Show use-my-location","default":true},
+    {"type":"range","id":"padding_top_desktop","label":"Desktop top padding","min":40,"max":160,"step":10,"unit":"px","default":120},
+    {"type":"range","id":"padding_bottom_desktop","label":"Desktop bottom padding","min":40,"max":160,"step":10,"unit":"px","default":120},
+    {"type":"range","id":"padding_top_mobile","label":"Mobile top padding","min":20,"max":100,"step":4,"unit":"px","default":44},
+    {"type":"range","id":"padding_bottom_mobile","label":"Mobile bottom padding","min":20,"max":100,"step":4,"unit":"px","default":44}
+  ],
+  "blocks":[
+    {"type":"catalogue","name":"Catalogue download","limit":1,"settings":[
+      {"type":"url","id":"file_url","label":"Catalogue URL"},
+      {"type":"text","id":"title","label":"Title","default":"2026 product catalogue"},
+      {"type":"text","id":"meta","label":"Details","default":"PDF · every Cat. No., dimension and finish"},
+      {"type":"text","id":"button_label","label":"Button label","default":"Download"}
+    ]}
+  ],
+  "presets":[{"name":"OnidaIbibo PDP — Dealers"}]
+}
+{% endschema %}
+

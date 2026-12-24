@@ -1,0 +1,35 @@
+{% doc %}
+  Renders every enabled Shopify Search & Discovery filter in a drawer/sheet.
+
+  @param {collection} collection - Current collection and filters.
+  @param {section} section - Parent section settings.
+{% enddoc %}
+<div class="onida-shop-dialog-backdrop" data-dialog-backdrop hidden></div>
+<aside class="onida-shop-filter-sheet" id="ShopFilters-{{ section.id }}" data-shop-dialog="filters" role="dialog" aria-modal="true" aria-labelledby="ShopFiltersTitle-{{ section.id }}" hidden>
+  <div class="onida-shop-sheet__handle" aria-hidden="true"></div>
+  <header><h2 id="ShopFiltersTitle-{{ section.id }}">All filters</h2><button type="button" data-dialog-close aria-label="Close filters">×</button></header>
+  <div class="onida-shop-filter-sheet__body">
+    {% for filter in collection.filters %}
+      <fieldset class="onida-shop-filter-group" data-filter-group data-filter-type="{{ filter.type }}">
+        <legend>{{ filter.label }}</legend>
+        {% if filter.type == 'price_range' %}
+          {% assign range_max = filter.range_max | money_without_currency | replace: ',', '' %}
+          <div class="onida-shop-price-presets">
+            {% assign presets = section.settings.price_presets | newline_to_br | split: '<br />' %}
+            {% for preset in presets %}{% assign bits = preset | split: '|' %}<button type="button" data-price-preset data-min="{{ bits[1] }}" data-max="{{ bits[2] }}"><i></i>{{ bits[0] }}</button>{% endfor %}
+          </div>
+          {% if section.settings.show_price_inputs %}<div class="onida-shop-price-inputs"><label><span>From</span><b>₹<input type="number" inputmode="decimal" name="{{ filter.min_value.param_name }}" value="{{ filter.min_value.value | money_without_currency | replace: ',', '' }}" min="0" max="{{ range_max }}"></b></label><label><span>To</span><b>₹<input type="number" inputmode="decimal" name="{{ filter.max_value.param_name }}" value="{{ filter.max_value.value | money_without_currency | replace: ',', '' }}" min="0" max="{{ range_max }}" placeholder="{{ range_max }}"></b></label></div>{% endif %}
+        {% else %}
+          <div class="onida-shop-filter-values{% if filter.presentation == 'swatch' %} is-swatches{% endif %}">
+            {% for value in filter.values %}
+              <label class="{% if value.count == 0 and value.active == false %}is-zero{% endif %}"><input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}"{% if value.active %} checked{% endif %}{% if value.count == 0 and value.active == false %} disabled{% endif %}>
+                {% if filter.presentation == 'swatch' and value.swatch != blank %}<i class="is-swatch" style="--swatch:{{ value.swatch.color }}"></i>{% else %}<i></i>{% endif %}<span>{{ value.label }}</span><small>{{ value.count }}</small>
+              </label>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </fieldset>
+    {% endfor %}
+  </div>
+  <footer><a href="{{ collection.url }}" data-clear-all>Clear all</a><button type="button" data-dialog-apply>Show <span data-dialog-result-count>{{ collection.products_count }}</span> results</button></footer>
+</aside>

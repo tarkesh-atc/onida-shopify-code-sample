@@ -1,0 +1,122 @@
+{% render 'onida-about-motion' %}
+<section class="oa oa-fit{% case section.settings.background %}{% when 'warm' %} oa--warm{% when 'navy' %} oa--navy{% endcase %}" aria-labelledby="oa-bento-{{ section.id }}">
+  <div class="oa-wrap oa-pad">
+    <header class="oa-head">
+      {%- if section.settings.eyebrow != blank -%}<p class="oa-kicker" data-oa-in>{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+      <h2 class="oa-h2" id="oa-bento-{{ section.id }}" data-oa-in style="--d: .06s">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.intro != blank -%}<p class="oa-lede" data-oa-in style="--d: .12s">{{ section.settings.intro | escape }}</p>{%- endif -%}
+    </header>
+    <ul class="oa-bento" role="list" data-oa-stagger>
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign tile_video = block.settings.video
+          assign has_video = false
+          if tile_video != blank
+            assign has_video = true
+          endif
+        -%}
+        {%- if has_video -%}
+          {%- liquid
+            assign vid_poster = block.settings.video_poster | default: tile_video.preview_image
+            assign vid_mp4 = ''
+            assign vid_mp4_h = 0
+            assign vid_hls = ''
+            for src in tile_video.sources
+              if src.format == 'm3u8'
+                assign vid_hls = src.url
+              elsif src.format == 'mp4' and src.height <= 1280 and src.height > vid_mp4_h
+                assign vid_mp4 = src.url
+                assign vid_mp4_h = src.height
+              endif
+            endfor
+            if vid_mp4 == blank
+              for src in tile_video.sources
+                if src.format == 'mp4'
+                  assign vid_mp4 = src.url
+                  break
+                endif
+              endfor
+            endif
+            assign vid_label = block.settings.video_label | default: block.settings.title
+          -%}
+          <li class="oa-tile oa-tile--{{ block.settings.size }} oa-tile--{{ block.settings.tone }} has-video" {{ block.shopify_attributes }}>
+            <div class="oa-tile__main">
+              {%- if block.settings.icon != 'none' -%}<span class="oa-tile__icon">{% render 'onida-icon', name: block.settings.icon %}</span>{%- endif -%}
+              <div class="oa-tile__body">
+                <h3>{{ block.settings.title | escape }}</h3>
+                {%- if block.settings.text != blank -%}<p>{{ block.settings.text | escape }}</p>{%- endif -%}
+              </div>
+            </div>
+            <div class="oa-tile__video" data-oa-video>
+              <video muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" width="720" height="1280" aria-label="{{ vid_label | escape }}"{% if vid_poster != blank %} poster="{{ vid_poster | image_url: width: 720 }}"{% endif %}>
+                {%- if vid_hls != blank -%}<source src="{{ vid_hls }}" type="application/x-mpegURL">{%- endif -%}
+                {%- if vid_mp4 != blank -%}<source src="{{ vid_mp4 }}" type="video/mp4">{%- endif -%}
+              </video>
+              <button type="button" class="oa-tile__sound" data-oa-sound aria-pressed="false" aria-label="Unmute video">
+                <svg class="oa-snd-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>
+                <svg class="oa-snd-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+              </button>
+            </div>
+          </li>
+          {%- continue -%}
+        {%- endif -%}
+        {%- liquid
+          assign has_media = false
+          if block.settings.image != blank or block.settings.image_mobile != blank
+            assign has_media = true
+          elsif section.settings.show_placeholders and block.settings.image_label != blank
+            assign has_media = true
+          endif
+        -%}
+        <li class="oa-tile oa-tile--{{ block.settings.size }} oa-tile--{{ block.settings.tone }}{% if has_media %} has-media{% endif %}" {{ block.shopify_attributes }}>
+          {%- if has_media -%}
+            {% render 'onida-about-media', image: block.settings.image, mobile_image: block.settings.image_mobile, label: block.settings.image_label, placeholder: section.settings.show_placeholders, class: 'oa-tile__media', sizes: '(min-width: 1100px) 50vw, 100vw' %}
+          {%- elsif block.settings.icon != 'none' -%}
+            <span class="oa-tile__icon">{% render 'onida-icon', name: block.settings.icon %}</span>
+          {%- endif -%}
+          <div class="oa-tile__body">
+            <h3>{{ block.settings.title | escape }}</h3>
+            {%- if block.settings.text != blank -%}<p>{{ block.settings.text | escape }}</p>{%- endif -%}
+          </div>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "About: bento",
+  "tag": "div",
+  "class": "oa-section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Why OnidaIbibo" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What we stand for" },
+    { "type": "textarea", "id": "intro", "label": "Intro" },
+    { "type": "checkbox", "id": "show_placeholders", "label": "Show placeholders on tiles with a placeholder note and no photo", "default": false },
+    { "type": "select", "id": "background", "label": "Background", "default": "paper", "options": [{ "value": "paper", "label": "Paper" }, { "value": "warm", "label": "Warm" }] }
+  ],
+  "blocks": [
+    { "type": "tile", "name": "Tile", "limit": 8, "settings": [
+      { "type": "select", "id": "size", "label": "Size", "default": "small", "info": "Large takes two columns and two rows. Use one large tile with four small tiles for an even grid.", "options": [{ "value": "small", "label": "Small" }, { "value": "wide", "label": "Wide" }, { "value": "large", "label": "Large" }] },
+      { "type": "select", "id": "tone", "label": "Colour", "default": "stone", "options": [{ "value": "stone", "label": "Stone" }, { "value": "warm", "label": "Warm" }, { "value": "line", "label": "Outline" }, { "value": "navy", "label": "Navy" }] },
+      { "type": "image_picker", "id": "image", "label": "Photo", "info": "Fills the tile, with the text over it." },
+      { "type": "image_picker", "id": "image_mobile", "label": "Photo on mobile", "info": "Optional. Without it, the photo above is used on phones too." },
+      { "type": "video", "id": "video", "label": "Vertical video", "info": "Optional. Shown in full (never cropped) beside the text, or above it on phones. Plays muted on a loop; visitors can turn the sound on. Replaces the photo." },
+      { "type": "image_picker", "id": "video_poster", "label": "Video cover image", "info": "Optional. Shown while the video loads. Without it, the video's own cover frame is used." },
+      { "type": "text", "id": "video_label", "label": "Video description (for screen readers)", "default": "Inside our factory in Jalandhar" },
+      { "type": "text", "id": "image_label", "label": "Placeholder note" },
+      { "type": "select", "id": "icon", "label": "Icon (used when there is no photo)", "default": "shield", "options": [
+        { "value": "none", "label": "None" }, { "value": "shield", "label": "Shield" }, { "value": "wrench", "label": "Wrench" },
+        { "value": "drop", "label": "Drop" }, { "value": "ring", "label": "Ring" }, { "value": "award", "label": "Award" },
+        { "value": "factory", "label": "Factory" }, { "value": "users", "label": "People" }, { "value": "truck", "label": "Truck" },
+        { "value": "box", "label": "Box" }, { "value": "faucet", "label": "Faucet" }, { "value": "building", "label": "Building" },
+        { "value": "check", "label": "Check" } ] },
+      { "type": "text", "id": "title", "label": "Title", "default": "Durability" },
+      { "type": "textarea", "id": "text", "label": "Text" }
+    ] }
+  ],
+  "presets": [{ "name": "About: bento" }]
+}
+{% endschema %}
+

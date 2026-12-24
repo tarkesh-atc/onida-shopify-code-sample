@@ -1,0 +1,46 @@
+{% doc %}
+  Outputs global font faces and design-token custom properties.
+{% enddoc %}
+
+{% style %}
+  {{ settings.type_body_font | font_face: font_display: 'swap' }}
+  {{ settings.type_body_font | font_modify: 'weight', 'bold' | font_face: font_display: 'swap' }}
+  {{ settings.type_heading_font | font_face: font_display: 'swap' }}
+  {{ settings.type_heading_font | font_modify: 'weight', 'bold' | font_face: font_display: 'swap' }}
+  {{ settings.type_accent_font | font_face: font_display: 'swap' }}
+
+  :root {
+    --font-body-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+    --font-body-style: {{ settings.type_body_font.style }};
+    --font-body-weight: {{ settings.type_body_font.weight }};
+    --font-heading-family: {{ settings.type_heading_font.family }}, {{ settings.type_heading_font.fallback_families }};
+    --font-heading-style: {{ settings.type_heading_font.style }};
+    --font-heading-weight: {{ settings.type_heading_font.weight }};
+    --font-accent-family: {{ settings.type_accent_font.family }}, {{ settings.type_accent_font.fallback_families }};
+    --type-body-scale: {{ settings.type_body_scale | divided_by: 100.0 }};
+    --type-heading-scale: {{ settings.type_heading_scale | divided_by: 100.0 }};
+    --type-heading-tracking: {{ settings.type_heading_tracking }}px;
+    --page-width: {{ settings.page_width }}px;
+    --page-gutter-desktop: {{ settings.page_gutter_desktop }}px;
+    --page-gutter-mobile: {{ settings.page_gutter_mobile }}px;
+    --grid-gap-desktop: {{ settings.grid_gap_desktop }}px;
+    --grid-gap-mobile: {{ settings.grid_gap_mobile }}px;
+    --section-space-desktop: {{ settings.section_spacing_desktop }}px;
+    --section-space-mobile: {{ settings.section_spacing_mobile }}px;
+    --radius-sm: {{ settings.radius_small }}px;
+    --radius-lg: {{ settings.radius_large }}px;
+    --button-radius: {{ settings.button_radius }}px;
+    --color-background: {{ settings.color_primary_background }};
+    --color-text: {{ settings.color_primary_text }};
+    --color-accent: {{ settings.color_primary_accent }};
+    --color-border: {{ settings.color_border }};
+    --color-focus: {{ settings.color_focus }};
+    --color-surface-paper: #f7f5f0;
+    --color-ink: #09304c;
+    --color-ink-soft: #4a6273;
+    --color-brass: #7a5c2e;
+    --motion-duration: {{ settings.motion_duration }}ms;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+{% endstyle %}

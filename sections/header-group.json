@@ -1,0 +1,199 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "header",
+  "name": "Header group",
+  "sections": {
+    "header": {
+      "type": "header",
+      "blocks": {
+        "catalogue_file_nQMeMR": {
+          "type": "catalogue_file",
+          "settings": {
+            "name": "Product Catalogue - OnidaIbibo",
+            "url": "",
+            "note": "OnidaIbibo AUG 2026"
+          }
+        },
+        "catalogue_file_JarQFE": {
+          "type": "catalogue_file",
+          "settings": {
+            "name": "PVD List - OnidaIbibo",
+            "url": "",
+            "note": "OnidaIbibo OCT 2026"
+          }
+        },
+        "rb_contact": {
+          "type": "ribbon_link",
+          "settings": {
+            "label": "Contact us",
+            "action": "link",
+            "url": "shopify://pages/contact",
+            "new_tab": false,
+            "icon": "phone",
+            "position": "left"
+          }
+        },
+        "rb_enquiry": {
+          "type": "ribbon_link",
+          "settings": {
+            "label": "Product enquiry",
+            "action": "enquiry",
+            "url": "",
+            "new_tab": false,
+            "icon": "enquiry",
+            "position": "left"
+          }
+        },
+        "rb_warranty": {
+          "type": "ribbon_link",
+          "disabled": true,
+          "settings": {
+            "label": "Warranty",
+            "action": "link",
+            "url": "shopify://pages/warranty",
+            "new_tab": false,
+            "icon": "shield",
+            "position": "left"
+          }
+        },
+        "rb_catalogue": {
+          "type": "ribbon_link",
+          "settings": {
+            "label": "Download catalogue",
+            "action": "catalogues",
+            "url": "",
+            "new_tab": false,
+            "icon": "download",
+            "position": "left"
+          }
+        },
+        "kw_health": {
+          "type": "search_keyword",
+          "settings": {
+            "keyword": "Health Faucet"
+          }
+        },
+        "kw_basin": {
+          "type": "search_keyword",
+          "settings": {
+            "keyword": "Basin Mixer"
+          }
+        },
+        "kw_kitchen": {
+          "type": "search_keyword",
+          "settings": {
+            "keyword": "Kitchen Faucet"
+          }
+        },
+        "kw_concealed": {
+          "type": "search_keyword",
+          "settings": {
+            "keyword": "Concealed Body"
+          }
+        },
+        "kw_shower": {
+          "type": "search_keyword",
+          "settings": {
+            "keyword": "Hand Shower"
+          }
+        },
+        "kw_jet": {
+          "type": "search_keyword",
+          "settings": {
+            "keyword": "Jet Spray"
+          }
+        },
+        "kw_drainer": {
+          "type": "search_keyword",
+          "settings": {
+            "keyword": "Channel Drainer"
+          }
+        },
+        "kw_towel": {
+          "type": "search_keyword",
+          "settings": {
+            "keyword": "Towel Rack"
+          }
+        },
+        "kw_trap": {
+          "type": "search_keyword",
+          "settings": {
+            "keyword": "Bottle Trap"
+          }
+        }
+      },
+      "block_order": [
+        "catalogue_file_nQMeMR",
+        "catalogue_file_JarQFE",
+        "rb_contact",
+        "rb_enquiry",
+        "rb_warranty",
+        "rb_catalogue",
+        "kw_health",
+        "kw_basin",
+        "kw_kitchen",
+        "kw_concealed",
+        "kw_shower",
+        "kw_jet",
+        "kw_drainer",
+        "kw_towel",
+        "kw_trap"
+      ],
+      "settings": {
+        "menu": "",
+        "color_palette": "primary",
+        "sticky_header": true,
+        "desktop_layout": "logo_left",
+        "mobile_logo_position": "center",
+        "show_ribbon": false,
+        "ribbon_show_mobile": false,
+        "ribbon_text": "Bath fittings since 1988",
+        "catalogue_panel_eyebrow": "Downloads",
+        "catalogue_panel_title": "Catalogues",
+        "catalogue_panel_intro": "Browse our latest product catalogues. Open any file in a new tab or download it.",
+        "catalogue_download_all_label": "Download all",
+        "catalogue_panel_note": "Files download one after another.",
+        "hide_on_scroll": true,
+        "glass_opacity": 70,
+        "glass_blur": 18,
+        "home_logo_treatment": "invert",
+        "show_search": true,
+        "search_bar_prefix": "Search for",
+        "search_rotate_seconds": 1.5,
+        "show_popular_searches": true,
+        "popular_searches_label": "Popular searches",
+        "search_collection": "",
+        "search_placeholder": "Search name, Cat. No. or series",
+        "search_initial_products": 20,
+        "search_columns_desktop": 5,
+        "search_columns_mobile": "2",
+        "show_badge": true,
+        "show_sold_out": true,
+        "show_sku": true,
+        "sku_label": "Cat. No.",
+        "show_compare_at": true,
+        "show_swatches": true,
+        "swatch_option_names": "Finish, Colour, Color",
+        "max_swatches": 4,
+        "show_quick_add": true,
+        "show_call": true,
+        "height_desktop": 84,
+        "logo_width_desktop": 112,
+        "height_mobile": 72,
+        "logo_width_mobile": 96
+      }
+    }
+  },
+  "order": [
+    "header"
+  ]
+}
+

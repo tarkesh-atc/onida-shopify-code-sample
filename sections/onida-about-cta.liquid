@@ -1,0 +1,80 @@
+{% render 'onida-about-motion' %}
+{%- capture wa -%}{% render 'onida-wa-number' %}{%- endcapture -%}
+<section class="oa oa-fit{% case section.settings.background %}{% when 'warm' %} oa--warm{% when 'clear' %} oa--clear{% endcase %}" aria-labelledby="oa-cta-{{ section.id }}">
+  <div class="oa-wrap oa-pad">
+    <header class="oa-cta2__head">
+      <div>
+        {%- if section.settings.eyebrow != blank -%}<p class="oa-kicker" data-oa-in>{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+        <h2 class="oa-cta2__title" id="oa-cta-{{ section.id }}" data-oa-in style="--d: .06s">{{ section.settings.heading | escape }}</h2>
+      </div>
+      {%- if section.settings.text != blank -%}<p class="oa-lede" data-oa-in style="--d: .12s">{{ section.settings.text | escape }}</p>{%- endif -%}
+    </header>
+    <ul class="oa-paths" role="list" data-oa-stagger>
+      {%- for block in section.blocks -%}
+        <li class="oa-path oa-path--{{ block.settings.tone }}" {{ block.shopify_attributes }}>
+          {%- if block.settings.icon != 'none' -%}<span class="oa-path__icon">{% render 'onida-icon', name: block.settings.icon %}</span>{%- endif -%}
+          <h3>{{ block.settings.title | escape }}</h3>
+          {%- if block.settings.text != blank -%}<p>{{ block.settings.text | escape }}</p>{%- endif -%}
+          {%- if block.settings.button_label != blank -%}
+            {%- if block.settings.link != blank -%}
+              <a class="oa-btn oa-btn--navy" href="{{ block.settings.link }}">{{ block.settings.button_label | escape }}{% render 'onida-icon', name: 'arrow-right' %}</a>
+            {%- else -%}
+              <button type="button" class="oa-btn oa-btn--navy"
+                data-enquiry-request="{{ block.settings.button_label | handleize }}"
+                data-request-key="about-{{ section.id }}-{{ block.id }}"
+                data-request-label="{{ block.settings.title | escape }}"
+                data-request-audience="About page"
+                data-request-prefix="{{ block.settings.prefix | default: 'CON' | escape }}"
+                data-request-prompt="{{ block.settings.prompt | escape }}">{{ block.settings.button_label | escape }}{% render 'onida-icon', name: 'arrow-right' %}</button>
+            {%- endif -%}
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+    {%- if section.settings.secondary_label != blank or section.settings.whatsapp_label != blank -%}
+      <div class="oa-cta2__more" data-oa-in>
+        {%- if section.settings.secondary_label != blank and section.settings.secondary_link != blank -%}
+          <a class="oa-link" href="{{ section.settings.secondary_link }}">{{ section.settings.secondary_label | escape }}{% render 'onida-icon', name: 'arrow-right' %}</a>
+        {%- endif -%}
+        {%- if wa != blank and section.settings.whatsapp_label != blank -%}
+          <a class="oa-link" href="https://wa.me/{{ wa }}?text={{ section.settings.whatsapp_message | url_encode }}" target="_blank" rel="noopener">{% render 'onida-icon', name: 'whatsapp' %}{{ section.settings.whatsapp_label | escape }}<span class="visually-hidden"> (opens in a new tab)</span></a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "About: call to action",
+  "tag": "div",
+  "class": "oa-section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Work with us" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Let's grow together." },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "header", "content": "Links under the cards" },
+    { "type": "text", "id": "secondary_label", "label": "Link label", "default": "Contact us" },
+    { "type": "url", "id": "secondary_link", "label": "Link" },
+    { "type": "text", "id": "whatsapp_label", "label": "WhatsApp label", "info": "Uses the WhatsApp number in Theme settings. Leave empty to hide.", "default": "Chat on WhatsApp" },
+    { "type": "text", "id": "whatsapp_message", "label": "WhatsApp prefilled message", "default": "Hi, I want to know more about OnidaIbibo" },
+    { "type": "select", "id": "background", "label": "Background", "default": "clear", "options": [{ "value": "clear", "label": "Page background (runs into the footer)" }, { "value": "paper", "label": "Paper" }, { "value": "warm", "label": "Warm" }] }
+  ],
+  "blocks": [
+    { "type": "path", "name": "Path", "limit": 3, "settings": [
+      { "type": "select", "id": "tone", "label": "Style", "default": "navy", "options": [{ "value": "navy", "label": "Navy" }, { "value": "line", "label": "Outline" }] },
+      { "type": "select", "id": "icon", "label": "Icon", "default": "users", "options": [
+        { "value": "none", "label": "None" }, { "value": "users", "label": "People" }, { "value": "building", "label": "Building" },
+        { "value": "truck", "label": "Truck" }, { "value": "box", "label": "Box" }, { "value": "factory", "label": "Factory" } ] },
+      { "type": "text", "id": "title", "label": "Title", "default": "Become a dealer" },
+      { "type": "textarea", "id": "text", "label": "Text" },
+      { "type": "text", "id": "button_label", "label": "Button label", "default": "Apply as a dealer" },
+      { "type": "url", "id": "link", "label": "Button link", "info": "Leave empty to open the enquiry form." },
+      { "type": "text", "id": "prompt", "label": "Enquiry form question" },
+      { "type": "text", "id": "prefix", "label": "Enquiry reference prefix", "default": "DLR", "info": "Three letters added to the enquiry reference, e.g. DLR for dealers." }
+    ] }
+  ],
+  "presets": [{ "name": "About: call to action" }]
+}
+{% endschema %}
+

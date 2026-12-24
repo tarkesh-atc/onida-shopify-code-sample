@@ -1,0 +1,4 @@
+{
+  "sections": {"enquiry":{"type":"onida-enquiry-drawer","settings":{"page_mode":true,"response_text":"Our team replies within one working day."}}},
+  "order":["enquiry"]
+}

@@ -1,0 +1,64 @@
+{%- liquid
+  assign all_products = collections['all-products-range']
+  if all_products == blank
+    assign all_products = collections['all-products']
+  endif
+  if all_products != blank
+    assign all_url = all_products.url
+  else
+    assign all_url = routes.all_products_collection_url
+  endif
+  assign category_handles = 'faucets-mixers,showers,health-faucets-spray-jets,concealed-bodies-valves,faucet-fittings-spares,bath-accessories,drainage,pipes-plumbing,commercial-garden' | split: ','
+-%}
+<section class="o404" aria-labelledby="o404-title">
+  <div class="o404__glow" aria-hidden="true"></div>
+  <div class="o404__inner">
+    <p class="o404__eyebrow">Error 404 · Page not found</p>
+    <p class="o404__code" aria-hidden="true">404</p>
+    <h1 id="o404-title" class="o404__title">This page has moved or no longer exists.</h1>
+    <p class="o404__lede">The link may be from our old catalogue. Search by product name, Cat. No. or series, or start from a category below.</p>
+
+    <form class="o404__search" action="{{ routes.search_url }}" method="get" role="search" data-o404-search>
+      <input type="hidden" name="type" value="product">
+      <input type="hidden" name="view" value="onida-shop">
+      <label class="visually-hidden" for="o404-q">Search products</label>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="o404-q" type="search" name="q" placeholder="Search name, Cat. No. or series" autocomplete="off" required>
+      <button type="submit">Search</button>
+    </form>
+
+    <nav class="o404__cats" aria-label="Product categories">
+      {%- for handle in category_handles -%}
+        {%- assign c = collections[handle] -%}
+        {%- if c != blank -%}<a href="{{ c.url }}">{{ c.title | escape }}</a>{%- endif -%}
+      {%- endfor -%}
+    </nav>
+
+    <div class="o404__links">
+      <a class="o404__btn o404__btn--light" href="{{ all_url }}">Browse all products <span aria-hidden="true">→</span></a>
+      <a class="o404__btn" href="{{ routes.root_url }}">Back to home</a>
+      <a class="o404__link" href="/pages/contact">Need help? Contact us <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var form = document.querySelector('[data-o404-search]');
+    if (!form) return;
+    form.addEventListener('submit', function (event) {
+      var opener = document.querySelector('[data-header-search-open]');
+      var q = form.querySelector('[name="q"]').value.trim();
+      if (!opener || !q) return;
+      event.preventDefault();
+      opener.click();
+      setTimeout(function () {
+        var input = document.querySelector('.onida-header-search-dialog [data-shop-search]');
+        if (!input) { form.submit(); return; }
+        input.value = q;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.focus();
+      }, 120);
+    });
+  })();
+</script>

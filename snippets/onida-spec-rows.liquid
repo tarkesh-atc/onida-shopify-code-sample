@@ -1,0 +1,10 @@
+{%- assign spec_keys = 'operation,cartridge,body_material,mounting,inlet,working_pressure,flow_rate' | split: ',' -%}
+{%- assign spec_labels = 'Operation,Cartridge,Body material,Mounting,Inlet,Working pressure,Flow rate' | split: ',' -%}
+{% for key in spec_keys %}
+  {% assign spec = product.metafields.onida[key].value %}
+  {% if spec != blank %}<div class="onida-spec-row"><dt>{{ spec_labels[forloop.index0] }}</dt><dd>{{ spec }}</dd></div>{% endif %}
+{% endfor %}
+{% assign extra_specs = product.metafields.onida.spec_extra.value %}
+{% if extra_specs != blank %}
+  {% for row in extra_specs %}{% if row.label != blank and row.value != blank %}<div class="onida-spec-row"><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>{% endif %}{% endfor %}
+{% endif %}

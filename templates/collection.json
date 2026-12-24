@@ -1,0 +1,66 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "shop": {
+      "type": "onida-shop-collection",
+      "settings": {
+        "show_banner": true,
+        "max_width": 1560,
+        "main_padding_d": 40,
+        "main_padding_m": 0,
+        "grid_min_d": 210,
+        "columns_d": 4,
+        "rows_d": 4,
+        "columns_m": 2,
+        "hide_rail_desktop": true,
+        "hide_rail_mobile": true,
+        "show_all_categories": true,
+        "all_categories_label": "All Categories",
+        "rail_width_expanded": 260,
+        "rail_width_collapsed": 108,
+        "rail_width_mobile": 84,
+        "desktop_default_state": "expanded",
+        "mobile_default_state": "shown",
+        "desktop_allow_collapse": true,
+        "mobile_allow_hide": true,
+        "rail_show_counts": false,
+        "show_rail_head": true,
+        "show_product_hub": true,
+        "product_hub_label": "All products",
+        "product_hub_collection": "",
+        "sticky_toolbar": true,
+        "search_placeholder": "Search name, Cat. No. or series",
+        "show_count": false,
+        "mobile_quick_filters": true,
+        "mobile_series_count": 8,
+        "price_presets": "Under ₹1,000|0|1000\n₹1,000–₹3,000|1000|3000\n₹3,000+|3000|",
+        "show_price_inputs": true,
+        "card_ratio_desktop": "4 / 5",
+        "card_ratio_mobile": "1 / 1",
+        "show_badge": false,
+        "show_sold_out": true,
+        "show_sku": true,
+        "sku_label": "Cat. No.",
+        "show_compare_at": true,
+        "show_swatches": true,
+        "swatch_option_names": "Finish, Colour, Color",
+        "max_swatches": 4,
+        "show_quick_add": true,
+        "motion_level": "full",
+        "pagination_type": "load_more",
+        "enable_cart_pill": true
+      }
+    }
+  },
+  "order": [
+    "shop"
+  ]
+}

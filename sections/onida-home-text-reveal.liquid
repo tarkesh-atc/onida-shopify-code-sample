@@ -1,0 +1,105 @@
+{{ 'onida-home.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'onida-motion.js' | asset_url }}" defer></script>
+<script src="{{ 'onida-home.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign statement = shop.metafields.custom.brand_statement.value | default: section.settings.statement | strip
+  assign words = statement | split: ' '
+  assign highlights = section.settings.highlight_words | downcase | split: ','
+  assign word_count = words.size
+  assign opacity_floor = section.settings.dim_opacity | divided_by: 100.0
+  assign k = word_count | divided_by: 0.62
+-%}
+
+{% if statement != blank %}
+  {% style %}
+    #shopify-section-{{ section.id }} .onida-home-reveal__sticky { padding-bottom: {{ section.settings.pad_bottom_desktop }}px; }
+    @media (max-width: 767px) {
+      #shopify-section-{{ section.id }} .onida-home-reveal__sticky { padding-bottom: {{ section.settings.pad_bottom_mobile }}px; }
+    }
+  {% endstyle %}
+  <section
+    class="onida-home-reveal"
+    data-section-id="{{ section.id }}"
+    data-pin
+    data-pin-lead="0"
+    data-pin-lead-mobile="0.85"
+    style="--reveal-bg:{{ section.settings.bg }};--reveal-text:{{ section.settings.text_color }};--reveal-highlight:{{ section.settings.highlight_color }};--reveal-dim:{{ opacity_floor }};--reveal-height:{{ section.settings.pin_height_desktop }}vh;--reveal-height-m:{{ section.settings.pin_height_mobile }}vh;--reveal-font-max:{{ section.settings.font_size_desktop_max }}px;--reveal-font-m:{{ section.settings.font_size_mobile }}px;"
+  >
+    <div class="onida-home-reveal__sticky">
+      <div class="onida-home-reveal__eyebrow">
+        <span class="onida-home-reveal__eyebrow-desktop">{{ section.settings.eyebrow | escape }}</span>
+        <span class="onida-home-reveal__eyebrow-mobile">{{ section.settings.eyebrow_mobile | default: section.settings.eyebrow | escape }}</span>
+        <i aria-hidden="true"><b></b></i>
+      </div>
+      <p class="onida-home-reveal__statement">
+        {% for word in words %}
+          {%- liquid
+            assign clean_word = word | downcase | strip
+            assign is_highlight = false
+            for highlight in highlights
+              assign clean_highlight = highlight | strip
+              if clean_word == clean_highlight
+                assign is_highlight = true
+                break
+              endif
+            endfor
+            assign word_progress = forloop.index0 | times: 0.62 | divided_by: word_count | plus: 0.06
+          -%}
+          <span{% if is_highlight %} class="is-highlight"{% endif %} style="--x:{{ word_progress }};--k:{{ k }}">{{ word | escape }}</span>{% unless forloop.last %} {% endunless %}
+        {% endfor %}
+      </p>
+      {% if section.blocks.size > 0 %}
+        <div class="onida-home-reveal__facts" data-stagger="0.08">
+          {% for block in section.blocks %}
+            {% if block.settings.number != blank or block.settings.label != blank %}
+              <div class="onida-home-reveal__fact" {{ block.shopify_attributes }}>
+                {% if block.settings.number != blank %}<strong>{{ block.settings.number | escape }}</strong>{% endif %}
+                {% if block.settings.label != blank %}<span>{{ block.settings.label | escape }}</span>{% endif %}
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Home — Brand reveal",
+  "tag": "section",
+  "class": "onida-home-reveal-section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "OnidaIbibo · Since 1988" },
+    { "type": "text", "id": "eyebrow_mobile", "label": "Mobile eyebrow", "default": "Since 1988" },
+    { "type": "textarea", "id": "statement", "label": "Statement", "default": "Forged in brass. Finished by hand. Fitted in homes across India since 1988." },
+    { "type": "text", "id": "highlight_words", "label": "Highlighted words", "info": "Comma-separated, including punctuation where used.", "default": "brass., hand., 1988." },
+    { "type": "color", "id": "highlight_color", "label": "Highlight colour", "default": "#7A5C2E" },
+    { "type": "color", "id": "text_color", "label": "Text colour", "default": "#09304C" },
+    { "type": "range", "id": "dim_opacity", "min": 5, "max": 40, "step": 1, "unit": "%", "label": "Unrevealed word opacity", "default": 12 },
+    { "type": "range", "id": "pin_height_desktop", "min": 160, "max": 400, "step": 5, "unit": "vh", "label": "Desktop scroll length", "default": 280 },
+    { "type": "range", "id": "pin_height_mobile", "min": 120, "max": 260, "step": 5, "unit": "vh", "label": "Mobile scroll length", "default": 165 },
+    { "type": "range", "id": "font_size_desktop_max", "min": 64, "max": 140, "step": 2, "unit": "px", "label": "Desktop maximum type size", "default": 108 },
+    { "type": "range", "id": "font_size_mobile", "min": 28, "max": 56, "step": 1, "unit": "px", "label": "Mobile type size", "default": 44 },
+    { "type": "range", "id": "pad_bottom_desktop", "min": 0, "max": 200, "step": 4, "unit": "px", "label": "Desktop bottom spacing", "default": 64 },
+    { "type": "range", "id": "pad_bottom_mobile", "min": 0, "max": 200, "step": 4, "unit": "px", "label": "Mobile bottom spacing", "default": 72 },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#F7F5F0" }
+  ],
+  "blocks": [
+    { "type": "fact", "name": "Fact", "limit": 4, "settings": [
+      { "type": "text", "id": "number", "label": "Number", "default": "38+" },
+      { "type": "text", "id": "label", "label": "Label", "default": "Years of making" }
+    ] }
+  ],
+  "presets": [{
+    "name": "Home — Brand reveal",
+    "blocks": [
+      { "type": "fact", "settings": { "number": "38+", "label": "Years of making" } },
+      { "type": "fact", "settings": { "number": "1,900+", "label": "Catalogue products" } },
+      { "type": "fact", "settings": { "number": "32", "label": "Coordinated series" } }
+    ]
+  }]
+}
+{% endschema %}
+

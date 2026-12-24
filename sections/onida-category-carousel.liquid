@@ -1,0 +1,376 @@
+{{ 'onida-category.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'onida-category.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign source_kind = 'manual'
+  assign source_origin = 'manual_blocks'
+  assign carousel_collections = blank
+  assign category_record = blank
+  if request.page_type == 'page'
+    assign category_record = page.metafields.custom.catalog_category.value
+    if category_record == blank
+      assign category_record = shop.metaobjects.catalog_category[page.handle]
+    endif
+  elsif request.page_type == 'collection'
+    assign category_record = shop.metaobjects.catalog_category[collection.handle]
+  endif
+  if section.settings.source == 'metafield_types'
+    assign source_kind = 'types'
+    assign carousel_collections = collection.metafields.custom.type_collections.value
+    assign source_origin = 'collection_metafield'
+    if carousel_collections == blank and category_record != blank
+      assign carousel_collections = category_record.type_collections.value
+      assign source_origin = 'category_metaobject'
+    endif
+  elsif section.settings.source == 'metafield_series'
+    assign source_kind = 'series'
+    assign carousel_collections = collection.metafields.custom.series_collections.value
+    assign source_origin = 'collection_metafield'
+    if carousel_collections == blank and category_record != blank
+      assign carousel_collections = category_record.series_collections.value
+      assign source_origin = 'category_metaobject'
+    endif
+  elsif section.settings.source == 'collection_list'
+    assign source_kind = 'series'
+    assign carousel_collections = section.settings.collections
+    assign source_origin = 'collection_list'
+  endif
+
+  assign item_count = 0
+  assign piece_count = 0
+  if section.settings.source == 'manual'
+    for block in section.blocks
+      if block.settings.collection != blank and item_count < section.settings.limit
+        assign item_count = item_count | plus: 1
+        assign piece_count = piece_count | plus: block.settings.collection.products_count
+      endif
+    endfor
+  else
+    for card_collection in carousel_collections limit: section.settings.limit
+      if card_collection != blank
+        assign item_count = item_count | plus: 1
+        assign piece_count = piece_count | plus: card_collection.products_count
+      endif
+    endfor
+  endif
+
+  assign resolved_eyebrow = section.settings.eyebrow | replace: '[count]', item_count | replace: '{count}', item_count
+  assign resolved_subtitle = section.settings.subtitle | replace: '[count]', item_count | replace: '{count}', item_count | replace: '[pieces]', piece_count | replace: '{pieces}', piece_count
+  assign resolved_end_label = section.settings.end_card_label | replace: '[count]', item_count | replace: '{count}', item_count
+  assign total_cards = item_count
+  if section.settings.end_card_enable
+    assign total_cards = total_cards | plus: 1
+  endif
+-%}
+
+{% if item_count > 0 %}
+  {% style %}
+    #onida-{{ section.id }} {
+      --section-bg: {{ section.settings.bg }};
+      --section-text: {{ section.settings.text }};
+      --section-muted: {{ section.settings.muted }};
+      --section-eyebrow: {{ section.settings.eyebrow_color }};
+      --card-bg: {{ section.settings.card_bg }};
+      --card-text: {{ section.settings.card_text }};
+      --button-bg: {{ section.settings.button_bg }};
+      --button-icon: {{ section.settings.button_icon }};
+      --section-line: {{ section.settings.line }};
+      --progress-fill: {{ section.settings.progress_fill }};
+      --padding-top: {{ section.settings.d_padding_top }}px;
+      --padding-bottom: {{ section.settings.d_padding_bottom }}px;
+      --title-size: {{ section.settings.d_title_size }}px;
+      --card-w: {{ section.settings.d_card_width }}px;
+      --card-h: {{ section.settings.d_card_height }}px;
+      --image-h: {{ section.settings.d_image_height }}px;
+      --track-gap: {{ section.settings.d_gap }}px;
+      --name-size: {{ section.settings.d_name_size }}px;
+      --hover-lift: {{ section.settings.d_hover_lift }}px;
+      --image-parallax: {{ section.settings.d_parallax }}px;
+      --padding-top-m: {{ section.settings.m_padding_top }}px;
+      --padding-bottom-m: {{ section.settings.m_padding_bottom }}px;
+      --title-size-m: {{ section.settings.m_title_size }}px;
+      --card-w-m: {{ section.settings.m_card_width }}%;
+      --card-h-m: {{ section.settings.m_card_height }}px;
+      --image-h-m: {{ section.settings.m_image_height }}px;
+      --track-gap-m: {{ section.settings.m_gap }}px;
+      --name-size-m: {{ section.settings.m_name_size }}px;
+    }
+  {% endstyle %}
+
+  <section
+    id="onida-{{ section.id }}"
+    class="onida-category-carousel onida-category-carousel--{{ section.settings.theme }} onida-category-carousel--{{ section.settings.card_style }}"
+    data-section-id="{{ section.id }}"
+    data-onida-carousel
+    data-source="{{ source_kind }}"
+    data-source-origin="{{ source_origin }}"
+    data-count="{{ item_count }}"
+    data-motion="{{ section.settings.motion_level }}"
+    data-wheel="{{ section.settings.d_wheel_hijack }}"
+    data-zone-top="{{ section.settings.d_zone_top | divided_by: 100.0 }}"
+    data-zone-bottom="{{ section.settings.d_zone_bottom | divided_by: 100.0 }}"
+    data-wheel-speed="{{ section.settings.d_wheel_speed | divided_by: 100.0 }}"
+    data-lerp="{{ section.settings.d_lerp | divided_by: 100.0 }}"
+    data-drag="{{ section.settings.d_drag }}"
+    data-mobile-snap="{{ section.settings.m_snap }}"
+    data-mobile-motion="{{ section.settings.m_scroll_motion }}"
+    data-mobile-spring="{{ section.settings.m_settle_strength }}"
+    data-mobile-autoplay="{{ section.settings.m_autoplay }}"
+    data-mobile-autoplay-interval="{{ section.settings.m_autoplay_interval | times: 1000 }}"
+    data-mobile-progress="{{ section.settings.m_show_progress }}"
+    data-mobile-parallax="{{ section.settings.m_parallax }}"
+  >
+    <header class="onida-category-carousel__header" data-onida-reveal="up">
+      <div class="onida-category-carousel__heading">
+        {% if resolved_eyebrow != blank %}<p class="onida-category-carousel__eyebrow">{{ resolved_eyebrow | escape }}</p>{% endif %}
+        <h2>{{ section.settings.title | escape }}</h2>
+        {% if resolved_subtitle != blank %}<p class="onida-category-carousel__subtitle">{{ resolved_subtitle | escape }}</p>{% endif %}
+      </div>
+      <div class="onida-category-carousel__controls">
+        <div class="onida-category-carousel__status">
+          <p class="onida-category-carousel__counter" aria-live="polite"><span data-onida-current>01</span> <span aria-hidden="true">/</span> <span class="onida-category-carousel__total">{{ total_cards | prepend: '0' | slice: -2, 2 }}</span></p>
+          <div class="onida-category-carousel__status-row">
+            <div class="onida-category-carousel__progress" aria-hidden="true"><span></span></div>
+            {% if section.settings.m_autoplay %}
+              <button
+                class="onida-category-carousel__autoplay"
+                type="button"
+                data-onida-autoplay-toggle
+                data-pause-label="{{ 'onida_category.pause_autoplay' | t | escape }}"
+                data-play-label="{{ 'onida_category.play_autoplay' | t | escape }}"
+                aria-label="{{ 'onida_category.pause_autoplay' | t }}"
+                aria-pressed="false"
+              >
+                <svg class="onida-category-carousel__pause-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.25 3.5v9M10.75 3.5v9"/></svg>
+                <svg class="onida-category-carousel__play-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m5.5 3.5 7 4.5-7 4.5z"/></svg>
+              </button>
+            {% endif %}
+          </div>
+        </div>
+        <div class="onida-category-carousel__desktop-controls">
+          {% if section.settings.d_show_hint %}<span class="onida-category-carousel__hint">{{ section.settings.d_hint_text | escape }}</span>{% endif %}
+          {% if section.settings.d_show_arrows %}
+            <button type="button" data-onida-prev aria-label="{{ 'onida_category.previous' | t }}">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5M7.5 10H17"/></svg>
+            </button>
+            <button type="button" data-onida-next aria-label="{{ 'onida_category.next' | t }}">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4.5 5.5 5.5-5.5 5.5M3 10h9.5"/></svg>
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+
+    <div
+      class="onida-category-carousel__track"
+      role="region"
+      aria-label="{{ section.settings.title | escape }}"
+      tabindex="0"
+      data-onida-track
+      data-onida-reveal="right"
+    >
+      {% if section.settings.source == 'manual' %}
+        {%- assign rendered_count = 0 -%}
+        {% for block in section.blocks %}
+          {% if block.settings.collection != blank and rendered_count < section.settings.limit %}
+            {%- assign rendered_count = rendered_count | plus: 1 -%}
+            {% render 'onida-carousel-card', card_collection: block.settings.collection, card_style: section.settings.card_style, index: rendered_count, show_index: section.settings.show_index, show_counts: section.settings.show_counts, show_included_types: section.settings.show_included_types, title_override: block.settings.title_override, image_override: block.settings.image_override, count_override: block.settings.count_override, included_types_text: block.settings.included_types_text, block: block %}
+          {% endif %}
+        {% endfor %}
+      {% else %}
+        {% for card_collection in carousel_collections limit: section.settings.limit %}
+          {% if card_collection != blank %}
+            {% render 'onida-carousel-card', card_collection: card_collection, card_style: section.settings.card_style, index: forloop.index, show_index: section.settings.show_index, show_counts: section.settings.show_counts, show_included_types: section.settings.show_included_types %}
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+
+      {% if section.settings.end_card_enable %}
+        <a class="onida-carousel-card onida-carousel-card--end" href="{{ section.settings.end_card_link | default: routes.all_products_collection_url }}" data-onida-card>
+          <span class="onida-carousel-card__end-arrow" aria-hidden="true">→</span>
+          <span>{{ resolved_end_label | escape }}</span>
+        </a>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Category carousel",
+  "tag": "section",
+  "class": "onida-category-carousel-section",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "select", "id": "source", "label": "Source", "options": [
+      { "value": "metafield_types", "label": "Type collections metafield" },
+      { "value": "metafield_series", "label": "Series collections metafield" },
+      { "value": "collection_list", "label": "Collection list" },
+      { "value": "manual", "label": "Manual blocks" }
+    ], "default": "metafield_types" },
+    { "type": "collection_list", "id": "collections", "label": "Collections", "limit": 40 },
+    { "type": "range", "id": "limit", "min": 4, "max": 40, "step": 1, "label": "Maximum cards", "default": 40 },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "01 · By type" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Shop by what it does" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "info": "Use [count] and [pieces] for live totals.", "default": "[count] types · [pieces] pieces" },
+    { "type": "select", "id": "card_style", "label": "Card style", "options": [
+      { "value": "catalogue", "label": "Catalogue" },
+      { "value": "editorial", "label": "Editorial" }
+    ], "default": "catalogue" },
+    { "type": "select", "id": "theme", "label": "Theme", "options": [
+      { "value": "light", "label": "Light" },
+      { "value": "dark", "label": "Dark" }
+    ], "default": "light" },
+    { "type": "checkbox", "id": "show_counts", "label": "Show counts", "default": true },
+    { "type": "checkbox", "id": "show_index", "label": "Show index", "default": true },
+    { "type": "checkbox", "id": "show_included_types", "label": "Show included types", "default": true },
+    { "type": "checkbox", "id": "end_card_enable", "label": "Show end card", "default": false },
+    { "type": "text", "id": "end_card_label", "label": "End card label", "default": "See all 32 series" },
+    { "type": "url", "id": "end_card_link", "label": "End card link" },
+
+    { "type": "header", "content": "Desktop" },
+    { "type": "range", "id": "d_padding_top", "min": 0, "max": 200, "step": 5, "unit": "px", "label": "Top padding", "default": 110 },
+    { "type": "range", "id": "d_padding_bottom", "min": 0, "max": 200, "step": 5, "unit": "px", "label": "Bottom padding", "default": 120 },
+    { "type": "range", "id": "d_title_size", "min": 32, "max": 80, "step": 2, "unit": "px", "label": "Title size", "default": 56 },
+    { "type": "range", "id": "d_card_width", "min": 260, "max": 560, "step": 10, "unit": "px", "label": "Card width", "default": 340 },
+    { "type": "range", "id": "d_card_height", "min": 400, "max": 720, "step": 10, "unit": "px", "label": "Editorial card height", "default": 560 },
+    { "type": "range", "id": "d_image_height", "min": 240, "max": 520, "step": 10, "unit": "px", "label": "Catalogue image height", "default": 380 },
+    { "type": "range", "id": "d_gap", "min": 8, "max": 48, "step": 2, "unit": "px", "label": "Card gap", "default": 20 },
+    { "type": "range", "id": "d_name_size", "min": 18, "max": 72, "step": 2, "unit": "px", "label": "Card name size", "default": 24 },
+    { "type": "checkbox", "id": "d_show_arrows", "label": "Show arrows", "default": true },
+    { "type": "checkbox", "id": "d_show_hint", "label": "Show interaction hint", "default": true },
+    { "type": "text", "id": "d_hint_text", "label": "Interaction hint", "default": "Scroll or drag" },
+    { "type": "checkbox", "id": "d_wheel_hijack", "label": "Wheel scrolls carousel", "default": true },
+    { "type": "range", "id": "d_zone_top", "min": 0, "max": 50, "step": 1, "unit": "%", "label": "Wheel zone top", "default": 18 },
+    { "type": "range", "id": "d_zone_bottom", "min": 50, "max": 100, "step": 1, "unit": "%", "label": "Wheel zone bottom", "default": 82 },
+    { "type": "range", "id": "d_wheel_speed", "min": 50, "max": 200, "step": 5, "unit": "%", "label": "Wheel speed", "default": 115 },
+    { "type": "range", "id": "d_lerp", "min": 5, "max": 100, "step": 1, "unit": "%", "label": "Scroll smoothing", "default": 14 },
+    { "type": "checkbox", "id": "d_drag", "label": "Enable mouse drag", "default": true },
+    { "type": "range", "id": "d_hover_lift", "min": 0, "max": 20, "step": 1, "unit": "px", "label": "Hover lift", "default": 8 },
+    { "type": "range", "id": "d_parallax", "min": 0, "max": 80, "step": 2, "unit": "px", "label": "Image parallax", "default": 36 },
+
+    { "type": "header", "content": "Mobile" },
+    { "type": "range", "id": "m_padding_top", "min": 0, "max": 120, "step": 4, "unit": "px", "label": "Top padding", "default": 48 },
+    { "type": "range", "id": "m_padding_bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "label": "Bottom padding", "default": 56 },
+    { "type": "range", "id": "m_title_size", "min": 22, "max": 48, "step": 2, "unit": "px", "label": "Title size", "default": 30 },
+    { "type": "range", "id": "m_card_width", "min": 55, "max": 95, "step": 1, "unit": "%", "label": "Card width", "default": 74 },
+    { "type": "range", "id": "m_card_height", "min": 320, "max": 600, "step": 10, "unit": "px", "label": "Editorial card height", "default": 420 },
+    { "type": "range", "id": "m_image_height", "min": 180, "max": 400, "step": 10, "unit": "px", "label": "Catalogue image height", "default": 250 },
+    { "type": "range", "id": "m_gap", "min": 6, "max": 28, "step": 2, "unit": "px", "label": "Card gap", "default": 10 },
+    { "type": "range", "id": "m_name_size", "min": 16, "max": 52, "step": 1, "unit": "px", "label": "Card name size", "default": 19 },
+    { "type": "checkbox", "id": "m_snap", "label": "Snap cards", "default": true },
+    { "type": "checkbox", "id": "m_scroll_motion", "label": "Smooth horizontal momentum", "default": true },
+    { "type": "range", "id": "m_settle_strength", "min": 80, "max": 180, "step": 5, "label": "Snap settle strength", "default": 120 },
+    { "type": "checkbox", "id": "m_autoplay", "label": "Auto-slide cards", "default": true },
+    { "type": "range", "id": "m_autoplay_interval", "min": 3, "max": 10, "step": 1, "unit": "s", "label": "Auto-slide interval", "default": 5 },
+    { "type": "checkbox", "id": "m_show_progress", "label": "Show progress", "default": true },
+    { "type": "checkbox", "id": "m_parallax", "label": "Enable image parallax", "default": true },
+
+    { "type": "header", "content": "Motion" },
+    { "type": "select", "id": "motion_level", "label": "Motion level", "options": [
+      { "value": "full", "label": "Full" },
+      { "value": "subtle", "label": "Subtle" },
+      { "value": "off", "label": "Off" }
+    ], "default": "full" },
+
+    { "type": "header", "content": "Colours" },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#F7F5F0" },
+    { "type": "color", "id": "text", "label": "Text", "default": "#09304C" },
+    { "type": "color", "id": "muted", "label": "Muted text", "default": "#6B7F8E" },
+    { "type": "color", "id": "eyebrow_color", "label": "Eyebrow", "default": "#7A5C2E" },
+    { "type": "color", "id": "card_bg", "label": "Card background", "default": "#EFECE6" },
+    { "type": "color", "id": "card_text", "label": "Card text", "default": "#09304C" },
+    { "type": "color", "id": "button_bg", "label": "Button background", "default": "#09304C" },
+    { "type": "color", "id": "button_icon", "label": "Button icon", "default": "#F7F5F0" },
+    { "type": "color", "id": "line", "label": "Lines", "default": "#D6CFC2" },
+    { "type": "color", "id": "progress_fill", "label": "Progress fill", "default": "#09304C" }
+  ],
+  "blocks": [
+    {
+      "type": "collection_card",
+      "name": "Collection card",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "title_override", "label": "Title override" },
+        { "type": "image_picker", "id": "image_override", "label": "Image override" },
+        { "type": "text", "id": "count_override", "label": "Count override" },
+        { "type": "text", "id": "included_types_text", "label": "Included types override" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Home — Series carousel",
+      "settings": {
+        "source": "collection_list",
+        "card_style": "editorial",
+        "theme": "dark",
+        "eyebrow": "{count} matching series",
+        "title": "One look, every room",
+        "subtitle": "Taps, showers and accessories in a series share one design language.",
+        "end_card_enable": true,
+        "end_card_label": "See all {count} series",
+        "d_padding_top": 110,
+        "d_padding_bottom": 130,
+        "d_card_width": 400,
+        "d_card_height": 540,
+        "d_name_size": 56,
+        "d_lerp": 14,
+        "m_card_width": 76,
+        "m_card_height": 380,
+        "m_name_size": 40,
+        "bg": "#0B2233",
+        "text": "#F7F5F0",
+        "muted": "#8C9CA8",
+        "eyebrow_color": "#D9CEB4",
+        "card_bg": "#12324A",
+        "card_text": "#F7F5F0",
+        "button_bg": "#F7F5F0",
+        "button_icon": "#09304C",
+        "line": "#455A68",
+        "progress_fill": "#D9CEB4"
+      }
+    },
+    {
+      "name": "Category — Types",
+      "settings": {
+        "source": "metafield_types",
+        "card_style": "catalogue",
+        "theme": "light",
+        "eyebrow": "01 · By type",
+        "title": "Shop by what it does",
+        "subtitle": "[count] types · [pieces] pieces"
+      }
+    },
+    {
+      "name": "Category — Series",
+      "settings": {
+        "source": "metafield_series",
+        "card_style": "editorial",
+        "theme": "dark",
+        "eyebrow": "02 · By series",
+        "title": "Shop by the look",
+        "subtitle": "[count] series — every piece in a series matches",
+        "end_card_enable": false,
+        "d_padding_bottom": 130,
+        "d_card_width": 440,
+        "d_name_size": 60,
+        "d_parallax": 54,
+        "m_card_width": 80,
+        "m_name_size": 40,
+        "bg": "#0B2233",
+        "text": "#F7F5F0",
+        "muted": "#8C9CA8",
+        "eyebrow_color": "#D9CEB4",
+        "card_bg": "#12324A",
+        "card_text": "#F7F5F0",
+        "button_bg": "#F7F5F0",
+        "button_icon": "#09304C",
+        "line": "#455A68",
+        "progress_fill": "#D9CEB4"
+      }
+    }
+  ],
+  "enabled_on": { "templates": ["index", "collection", "page"] }
+}
+{% endschema %}

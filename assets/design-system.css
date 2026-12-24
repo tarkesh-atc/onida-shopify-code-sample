@@ -1,0 +1,74 @@
+/* Onida design language: quiet utility, warm paper and product-led photography. */
+:root {
+  --onida-deep: #0f2440;
+  --surface-paper: #f7f5f0;
+  --surface-warm: #f1ede6;
+  --surface-ink: #09304c;
+  --surface-ink-soft: #143f5d;
+  --ink: #09304c;
+  --ink-soft: #4a6273;
+  --ink-muted: #6b7f8e;
+  --line: #e3ddd2;
+  --line-soft: #ece7de;
+  --brass: #7a5c2e;
+  --brass-pale: #d9ceb4;
+  --shadow-lift: 0 40px 60px -30px rgba(9, 48, 76, 0.25);
+  --shadow-float: 0 8px 24px rgba(9, 48, 76, 0.16);
+  --radius-media: 6px;
+  --radius-panel: 6px;
+  --radius-control: 999px;
+  --measure-copy: 62ch;
+  --onida-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+html {
+  scrollbar-color: var(--ink-muted) var(--surface-paper);
+}
+body {
+  background: var(--surface-paper);
+  color: var(--ink);
+  font-family: var(--font-body-family);
+  font-weight: 300;
+}
+body,
+button,
+input,
+select,
+textarea {
+  font-weight: 300;
+}
+h1,
+h2,
+h3,
+h4,
+p {
+  font-weight: inherit;
+}
+::selection {
+  background: var(--brass-pale);
+  color: var(--ink);
+}
+a {
+  text-underline-offset: 0.16em;
+  text-decoration-thickness: 1px;
+}
+.button {
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+}
+.icon-button {
+  border-radius: 50%;
+  transition:
+    background-color 0.2s var(--onida-ease),
+    color 0.2s var(--onida-ease);
+}
+.media,
+.media img {
+  border-radius: inherit;
+}
+@media (hover: hover) and (pointer: fine) {
+  .icon-button:hover {
+    background: color-mix(in srgb, currentColor 7%, transparent);
+  }
+}

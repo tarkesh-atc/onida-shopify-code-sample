@@ -1,0 +1,12 @@
+<nav class="onida-policy-nav" aria-label="Policies">
+  <p>More from OnidaIbibo</p>
+  <ul>
+    {%- for policy in shop.policies -%}
+      {%- unless policy.url contains 'contact-information' -%}
+        <li><a href="{{ policy.url }}"{% if request.path == policy.url %} aria-current="page"{% endif %}>{{ policy.title | escape }}</a></li>
+      {%- endunless -%}
+    {%- endfor -%}
+    <li><a href="/pages/contact">Contact us</a></li>
+  </ul>
+</nav>
+

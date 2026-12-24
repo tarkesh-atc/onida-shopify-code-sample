@@ -1,0 +1,18 @@
+{%- comment -%}
+  Rendered through the Section Rendering API on a collection URL, for example
+  /collections/handle?section_id=onida-mega-finishes. Returns that collection's Finish filter values and its (filtered) product count.
+{%- endcomment -%}
+<div data-mega-finishes data-count="{{ collection.products_count }}">
+{%- assign out = '[]' -%}
+{%- for f in collection.filters -%}
+  {%- assign pn = f.param_name | downcase -%}
+  {%- if pn contains 'finish' -%}
+    {%- capture out -%}{"param":{{ f.param_name | json }},"values":[{% for v in f.values %}{"v":{{ v.value | json }},"c":{{ v.count }}}{% unless forloop.last %},{% endunless %}{% endfor %}]}{%- endcapture -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+<script type="application/json" data-finish-json>{{ out }}</script>
+</div>
+{% schema %}
+{ "name": "Mega menu finishes", "settings": [] }
+{% endschema %}

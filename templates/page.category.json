@@ -1,0 +1,6 @@
+{
+  "sections": {
+    "shop": {"type": "onida-shop-category", "settings": {}}
+  },
+  "order": ["shop"]
+}

@@ -1,0 +1,405 @@
+{{ 'onida-video-slides.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'onida-video-slides.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign s = section.settings
+  assign n = section.blocks.size
+  assign n_pad = n | prepend: '0' | slice: -2, 2
+  assign sid = 'ovs-' | append: section.id
+-%}
+
+{%- if n == 0 -%}
+  {%- if request.design_mode -%}
+    <div class="ovs-empty">Video slides: add a "Slide" block to start.</div>
+  {%- endif -%}
+{%- else -%}
+
+  {%- capture shade_d -%}{%- render 'onida-video-slides-shade', color: s.overlay_color, strength: s.d_overlay, style: s.d_overlay_style, align: s.d_align -%}{%- endcapture -%}
+  {%- capture shade_m -%}{%- render 'onida-video-slides-shade', color: s.overlay_color, strength: s.m_overlay, style: s.m_overlay_style, align: s.m_align -%}{%- endcapture -%}
+
+  {%- liquid
+    assign ha_d = 'flex-start'
+    assign ta_d = 'left'
+    assign it_d = 'start'
+    if s.d_align == 'center'
+      assign ha_d = 'center'
+      assign ta_d = 'center'
+      assign it_d = 'center'
+    elsif s.d_align == 'right'
+      assign ha_d = 'flex-end'
+      assign ta_d = 'right'
+      assign it_d = 'end'
+    endif
+    assign ha_m = 'flex-start'
+    assign ta_m = 'left'
+    assign it_m = 'start'
+    if s.m_align == 'center'
+      assign ha_m = 'center'
+      assign ta_m = 'center'
+      assign it_m = 'center'
+    elsif s.m_align == 'right'
+      assign ha_m = 'flex-end'
+      assign ta_m = 'right'
+      assign it_m = 'end'
+    endif
+    assign va_d = 'flex-end'
+    if s.d_valign == 'top'
+      assign va_d = 'flex-start'
+    elsif s.d_valign == 'center'
+      assign va_d = 'center'
+    endif
+    assign va_m = 'flex-end'
+    if s.m_valign == 'top'
+      assign va_m = 'flex-start'
+    elsif s.m_valign == 'center'
+      assign va_m = 'center'
+    endif
+    assign stage_d = s.d_height | divided_by: 100.0
+    assign stage_m = s.m_height | divided_by: 100.0
+    assign px = '50%'
+    if s.d_portrait_pos == 'right'
+      assign px = '90%'
+    elsif s.d_portrait_pos == 'left'
+      assign px = '10%'
+    endif
+  -%}
+
+  {% style %}
+    #{{ sid }} {
+      --ovs-n: {{ n }};
+      --ovs-bg: {{ s.bg_color }};
+      --ovs-tc: {{ s.text_color }};
+      --ovs-accent: {{ s.accent_color }};
+      --ovs-btn-bg: {{ s.btn_bg }};
+      --ovs-btn-tx: {{ s.btn_text }};
+      --ovs-scroll: {{ s.d_scroll }};
+      --ovs-stage: {{ stage_d }};
+      --ovs-w: {{ s.d_text_width }}px;
+      --ovs-title: {{ s.d_title }}px;
+      --ovs-text: {{ s.d_text_size }}px;
+      --ovs-pad: {{ s.d_pad_side }}px;
+      --ovs-padb: {{ s.d_pad_bottom }}px;
+      --ovs-shade: {{ shade_d | strip }};
+      --ha: {{ ha_d }}; --ta: {{ ta_d }}; --it: {{ it_d }}; --va: {{ va_d }};
+      margin-top: {{ s.margin_top }}px;
+      margin-bottom: {{ s.margin_bottom }}px;
+    }
+    #{{ sid }} .ovs__cover { position: absolute; inset: 0; z-index: 1; display: block; cursor: pointer; }
+    #{{ sid }} .ovs__cover:focus-visible { outline: 2px solid var(--ovs-accent); outline-offset: -6px; }
+    #{{ sid }} .ovs__slide--link .ovs__copy { pointer-events: none; }
+    #{{ sid }} .ovs__slide--link .ovs__actions { pointer-events: auto; }
+    #{{ sid }} .ovs__bd { display: none; }
+    {%- unless s.d_show_rail %}#{{ sid }} .ovs__rail { display: none; }{% endunless -%}
+    {%- unless s.d_show_counter %}#{{ sid }} .ovs__counter { display: none; }{% endunless -%}
+    {%- unless s.d_show_hint %}#{{ sid }} .ovs__hint { display: none; }{% endunless %}
+    @media (min-width: 750px) {
+      #{{ sid }} .ovs__slide[data-ad="left"] { --ha: flex-start; --ta: left; --it: start; }
+      #{{ sid }} .ovs__slide[data-ad="center"] { --ha: center; --ta: center; --it: center; }
+      #{{ sid }} .ovs__slide[data-ad="right"] { --ha: flex-end; --ta: right; --it: end; }
+      /* portrait (e.g. 9:16) videos: show the whole frame, never crop */
+      #{{ sid }} .ovs__slide[data-portrait] .ovs__media img,
+      #{{ sid }} .ovs__slide[data-portrait] .ovs__media video { object-fit: contain; object-position: var(--ovs-px, 50%) 50%; }
+      #{{ sid }} .ovs__slide[data-portrait] .ovs__media img.ovs__bd {
+        display: block; object-fit: cover; object-position: center;
+        filter: blur(38px) brightness(.55) saturate(1.1); transform: scale(1.18);
+      }
+      #{{ sid }} .ovs__slide[data-portrait][data-pl="right"] { --ha: flex-start; --ta: left; --it: start; }
+      #{{ sid }} .ovs__slide[data-portrait][data-pl="left"] { --ha: flex-end; --ta: left; --it: start; }
+      #{{ sid }} .ovs__slide[data-portrait][data-pl="right"] .ovs__copy,
+      #{{ sid }} .ovs__slide[data-portrait][data-pl="left"] .ovs__copy { max-width: min(var(--ovs-w), calc(50vw - var(--ovs-pad) - 40px)); }
+      #{{ sid }} .ovs__slide[data-portrait][data-pl="right"] .ovs__title,
+      #{{ sid }} .ovs__slide[data-portrait][data-pl="left"] .ovs__title { font-size: min(var(--ovs-title), 6.4vw); }
+    }
+    @media (max-width: 749px) {
+      #{{ sid }} {
+        --ovs-scroll: {{ s.m_scroll }};
+        --ovs-stage: {{ stage_m }};
+        --ovs-w: {{ s.m_text_width }}px;
+        --ovs-title: {{ s.m_title }}px;
+        --ovs-text: {{ s.m_text_size }}px;
+        --ovs-pad: {{ s.m_pad_side }}px;
+        --ovs-padb: {{ s.m_pad_bottom }}px;
+        --ovs-shade: {{ shade_m | strip }};
+        --ha: {{ ha_m }}; --ta: {{ ta_m }}; --it: {{ it_m }}; --va: {{ va_m }};
+      }
+      {%- if s.d_show_rail and s.m_show_rail == false %}#{{ sid }} .ovs__rail { display: none; }{% endif -%}
+      {%- if s.d_show_rail == false and s.m_show_rail %}#{{ sid }} .ovs__rail { display: flex; }{% endif -%}
+      {%- if s.d_show_counter and s.m_show_counter == false %}#{{ sid }} .ovs__counter { display: none; }{% endif -%}
+      {%- if s.d_show_counter == false and s.m_show_counter %}#{{ sid }} .ovs__counter { display: flex; }{% endif -%}
+      {%- if s.d_show_hint and s.m_show_hint == false %}#{{ sid }} .ovs__hint { display: none; }{% endif -%}
+      {%- if s.d_show_hint == false and s.m_show_hint %}#{{ sid }} .ovs__hint { display: flex; }{% endif %}
+      #{{ sid }} .ovs__slide[data-am="left"] { --ha: flex-start; --ta: left; --it: start; }
+      #{{ sid }} .ovs__slide[data-am="center"] { --ha: center; --ta: center; --it: center; }
+      #{{ sid }} .ovs__slide[data-am="right"] { --ha: flex-end; --ta: right; --it: end; }
+    }
+  {% endstyle %}
+
+  <section id="{{ sid }}" class="ovs" data-ovs aria-label="{{ s.aria_label | escape }}">
+    <script type="application/json" data-ovs-config>{"n":{{ n }},"bp":749,"ep":{{ s.entry_reveal | json }},"d":{"t":{{ s.d_transition | json }},"share":{{ s.d_share | divided_by: 100.0 }},"kb":{{ s.d_kenburns | json }},"cm":{{ s.d_text_motion | json }},"vm":{{ s.d_video_mode | json }}},"m":{"t":{{ s.m_transition | json }},"share":{{ s.m_share | divided_by: 100.0 }},"kb":{{ s.m_kenburns | json }},"cm":{{ s.m_text_motion | json }},"vm":{{ s.m_video_mode | json }}}}</script>
+    <div class="ovs__track" data-ovs-track>
+      <div class="ovs__stage" data-ovs-stage>
+
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign bs = block.settings
+            assign vid_d = bs.video_desktop | default: bs.video_mobile
+            assign vid_m = bs.video_mobile | default: bs.video_desktop
+            capture src_d
+              render 'onida-video-slides-src', video: vid_d, cap: s.d_video_cap
+            endcapture
+            capture src_m
+              render 'onida-video-slides-src', video: vid_m, cap: s.m_video_cap
+            endcapture
+            assign src_d = src_d | strip
+            assign src_m = src_m | strip
+
+            assign poster_d = bs.poster_desktop
+            if poster_d == blank
+              assign poster_d = vid_d.preview_image
+            endif
+            assign poster_m = bs.poster_mobile
+            if poster_m == blank and bs.video_mobile != blank
+              assign poster_m = bs.video_mobile.preview_image
+            endif
+            if poster_m == blank
+              assign poster_m = poster_d
+            endif
+            if poster_d == blank
+              assign poster_d = poster_m
+            endif
+            assign eager = false
+            if forloop.first and s.eager_first
+              assign eager = true
+            endif
+            assign cover_url = ''
+            if bs.button_link != blank and bs.button_label == blank
+              assign cover_url = bs.button_link
+            endif
+            assign portrait = false
+            if s.d_portrait == 'fit'
+              if bs.video_desktop != blank
+                if bs.video_desktop.aspect_ratio < 1
+                  assign portrait = true
+                endif
+              elsif bs.poster_desktop != blank
+                if bs.poster_desktop.aspect_ratio < 1
+                  assign portrait = true
+                endif
+              elsif vid_d != blank
+                if vid_d.aspect_ratio < 1
+                  assign portrait = true
+                endif
+              endif
+            endif
+          -%}
+          <article
+            class="ovs__slide{% if cover_url != blank %} ovs__slide--link{% endif %}"
+            data-ovs-slide
+            data-ad="{{ bs.align_d }}"
+            data-am="{{ bs.align_m }}"
+            {% if portrait %}data-portrait data-pl="{{ s.d_portrait_pos }}"{% endif %}
+            style="--ovs-pos-d:{{ bs.focus_d }};--ovs-pos-m:{{ bs.focus_m }};--ovs-px:{{ px }};--ovs-shade-scale:{{ bs.shade_scale | divided_by: 100.0 }};{% if bs.text_color != blank %}--ovs-tc:{{ bs.text_color }};{% endif %}"
+            {{ block.shopify_attributes }}
+          >
+            <div class="ovs__media" aria-hidden="true">
+              {%- if portrait and poster_d != blank and s.d_backdrop == 'blur' -%}
+                <img class="ovs__bd" src="{{ poster_d | image_url: width: 480 }}" alt="" width="{{ poster_d.width }}" height="{{ poster_d.height }}" loading="lazy" decoding="async">
+              {%- endif -%}
+              {%- if poster_d != blank -%}
+                <picture>
+                  {%- if poster_m != blank -%}
+                    <source media="(max-width: 749px)" srcset="{{ poster_m | image_url: width: 480 }} 480w, {{ poster_m | image_url: width: 750 }} 750w, {{ poster_m | image_url: width: 1080 }} 1080w" sizes="100vw">
+                  {%- endif -%}
+                  <img
+                    src="{{ poster_d | image_url: width: 1600 }}"
+                    srcset="{{ poster_d | image_url: width: 800 }} 800w, {{ poster_d | image_url: width: 1200 }} 1200w, {{ poster_d | image_url: width: 1600 }} 1600w, {{ poster_d | image_url: width: 2000 }} 2000w"
+                    sizes="100vw"
+                    width="{{ poster_d.width }}"
+                    height="{{ poster_d.height }}"
+                    alt=""
+                    loading="{% if eager %}eager{% else %}lazy{% endif %}"
+                    {% if eager %}fetchpriority="high"{% endif %}
+                    decoding="async"
+                  >
+                </picture>
+              {%- else -%}
+                <div class="ovs__ph ovs__ph--{{ bs.placeholder }}"></div>
+              {%- endif -%}
+              {%- if src_d != blank or src_m != blank -%}
+                <video muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" data-src-d="{{ src_d }}" data-src-m="{{ src_m }}"></video>
+              {%- endif -%}
+            </div>
+            <div class="ovs__shade"></div>
+            {%- if cover_url != blank -%}
+              <a class="ovs__cover" href="{{ cover_url }}" aria-label="{% if bs.heading != blank %}{{ bs.heading | strip_html | escape }}{% else %}Open slide {{ forloop.index }}{% endif %}"></a>
+            {%- endif -%}
+            {%- if request.design_mode and poster_d == blank and src_d == blank -%}
+              <span class="ovs__tag">Placeholder · add a video or image in this slide</span>
+            {%- endif -%}
+            <div class="ovs__wrap">
+              <div class="ovs__copy">
+                {%- if bs.eyebrow != blank -%}<p class="ovs__eyebrow">{{ bs.eyebrow | escape }}</p>{%- endif -%}
+                {%- if bs.heading != blank -%}<{{ s.heading_tag }} class="ovs__title">{{ bs.heading | escape }}</{{ s.heading_tag }}>{%- endif -%}
+                {%- if bs.text != blank -%}<p class="ovs__text">{{ bs.text | escape | newline_to_br }}</p>{%- endif -%}
+                {%- if bs.button_label != blank and bs.button_link != blank or bs.button2_label != blank and bs.button2_link != blank -%}
+                  <div class="ovs__actions">
+                    {%- if bs.button_label != blank and bs.button_link != blank -%}
+                      <a class="ovs__btn" href="{{ bs.button_link }}"><span>{{ bs.button_label | escape }}</span><span aria-hidden="true">→</span></a>
+                    {%- endif -%}
+                    {%- if bs.button2_label != blank and bs.button2_link != blank -%}
+                      <a class="ovs__btn ovs__btn--ghost" href="{{ bs.button2_link }}"><span>{{ bs.button2_label | escape }}</span></a>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+              </div>
+            </div>
+          </article>
+        {%- endfor -%}
+
+        <ol class="ovs__rail" aria-label="{{ s.aria_label | escape }}">
+          {%- for block in section.blocks -%}
+            <li>
+              <button type="button" data-ovs-go="{{ forloop.index0 }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="Go to slide {{ forloop.index }}{% if block.settings.heading != blank %}: {{ block.settings.heading | strip_html | escape }}{% endif %}">
+                <b>{% if block.settings.rail_label != blank %}{{ block.settings.rail_label | escape }}{% else %}{{ forloop.index | prepend: '0' | slice: -2, 2 }}{% endif %}</b><i></i>
+              </button>
+            </li>
+          {%- endfor -%}
+        </ol>
+        <div class="ovs__counter" aria-hidden="true"><span data-ovs-count>01 / {{ n_pad }}</span><span class="ovs__bar"><b data-ovs-bar></b></span></div>
+        <div class="ovs__hint" data-ovs-hint aria-hidden="true">{{ s.hint_label | escape }}
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5"/></svg>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <noscript>
+    <style>
+      #{{ sid }} .ovs__track,#{{ sid }} .ovs__stage{height:auto;min-height:0;overflow:visible;position:relative}
+      #{{ sid }} .ovs__slide,#{{ sid }} .ovs__slide~.ovs__slide{position:relative;height:70vh;min-height:420px;visibility:visible}
+      #{{ sid }} .ovs__media{inset:0}
+      #{{ sid }} .ovs__rail,#{{ sid }} .ovs__counter,#{{ sid }} .ovs__hint{display:none}
+    </style>
+  </noscript>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "OnidaIbibo — Video slides",
+  "tag": "div",
+  "class": "onida-video-slides-section",
+  "max_blocks": 8,
+  "settings": [
+    { "type": "header", "content": "General" },
+    { "type": "text", "id": "aria_label", "label": "Section label (for screen readers)", "default": "Highlights" },
+    { "type": "select", "id": "heading_tag", "label": "Slide heading level", "options": [{ "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "p", "label": "Paragraph (no heading)" }], "default": "h2" },
+    { "type": "text", "id": "hint_label", "label": "Scroll hint text", "default": "Scroll" },
+    { "type": "checkbox", "id": "eager_first", "label": "Load the first poster immediately", "info": "Turn on only when this is the first section on the page. Keeps everything else lazy.", "default": false },
+    { "type": "checkbox", "id": "entry_reveal", "label": "Entry reveal", "info": "Keeps the first video fixed while the section scrolls into view, so it is uncovered rather than scrolling in.", "default": false },
+    { "type": "range", "id": "margin_top", "min": 0, "max": 200, "step": 4, "unit": "px", "label": "Space above", "default": 0 },
+    { "type": "range", "id": "margin_bottom", "min": 0, "max": 200, "step": 4, "unit": "px", "label": "Space below", "default": 0 },
+
+    { "type": "header", "content": "Colours" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#0b2233" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#f7f5f0" },
+    { "type": "color", "id": "accent_color", "label": "Eyebrow, progress and focus", "default": "#d9ceb4" },
+    { "type": "color", "id": "overlay_color", "label": "Overlay (shade over the video)", "default": "#061220" },
+    { "type": "color", "id": "btn_bg", "label": "Button background", "default": "#f7f5f0" },
+    { "type": "color", "id": "btn_text", "label": "Button text", "default": "#09304c" },
+
+    { "type": "header", "content": "Desktop" },
+    { "type": "select", "id": "d_video_mode", "label": "Media", "options": [{ "value": "play", "label": "Play videos" }, { "value": "poster", "label": "Show poster images only (fastest)" }], "default": "play" },
+    { "type": "select", "id": "d_video_cap", "label": "Largest video quality to load", "info": "Lower is faster. 720 is a good balance.", "options": [{ "value": "480", "label": "480p" }, { "value": "720", "label": "720p" }, { "value": "1080", "label": "1080p" }], "default": "720" },
+    { "type": "select", "id": "d_portrait", "label": "Tall (9:16) videos on desktop", "info": "Applies automatically to videos taller than they are wide. Wide videos always fill the screen.", "options": [{ "value": "fit", "label": "Show the whole video (no cropping)" }, { "value": "fill", "label": "Fill the screen (crops top and bottom)" }], "default": "fit" },
+    { "type": "select", "id": "d_portrait_pos", "label": "Tall video position", "info": "Right or left keeps the text beside the video. Centre puts the text over the video.", "options": [{ "value": "center", "label": "Centre" }, { "value": "right", "label": "Right (text on the left)" }, { "value": "left", "label": "Left (text on the right)" }], "default": "right" },
+    { "type": "select", "id": "d_backdrop", "label": "Space around a tall video", "options": [{ "value": "blur", "label": "Blurred copy of the video image" }, { "value": "colour", "label": "Section background colour" }], "default": "blur" },
+    { "type": "select", "id": "d_transition", "label": "Transition", "options": [{ "value": "wipe", "label": "Wipe up" }, { "value": "fade", "label": "Fade" }, { "value": "zoom", "label": "Zoom in" }, { "value": "slide", "label": "Slide over" }], "default": "wipe" },
+    { "type": "range", "id": "d_share", "min": 20, "max": 50, "step": 5, "unit": "%", "label": "Transition length", "info": "Share of each slide's scroll spent changing slide. The rest is a pause.", "default": 35 },
+    { "type": "range", "id": "d_scroll", "min": 80, "max": 400, "step": 10, "unit": "%", "label": "Scroll per slide", "info": "In screen heights. Higher means slower.", "default": 150 },
+    { "type": "range", "id": "d_height", "min": 60, "max": 100, "step": 5, "unit": "%", "label": "Section height", "info": "Percent of the screen height.", "default": 100 },
+    { "type": "select", "id": "d_align", "label": "Text alignment", "options": [{ "value": "left", "label": "Left" }, { "value": "center", "label": "Centre" }, { "value": "right", "label": "Right" }], "default": "left" },
+    { "type": "select", "id": "d_valign", "label": "Text position", "options": [{ "value": "top", "label": "Top" }, { "value": "center", "label": "Middle" }, { "value": "bottom", "label": "Bottom" }], "default": "bottom" },
+    { "type": "range", "id": "d_text_width", "min": 360, "max": 1100, "step": 20, "unit": "px", "label": "Text width", "default": 760 },
+    { "type": "range", "id": "d_title", "min": 32, "max": 140, "step": 2, "unit": "px", "label": "Heading size", "default": 104 },
+    { "type": "range", "id": "d_text_size", "min": 14, "max": 24, "step": 1, "unit": "px", "label": "Body text size", "default": 17 },
+    { "type": "range", "id": "d_pad_side", "min": 16, "max": 160, "step": 4, "unit": "px", "label": "Side padding", "default": 72 },
+    { "type": "range", "id": "d_pad_bottom", "min": 24, "max": 240, "step": 4, "unit": "px", "label": "Bottom padding", "default": 120 },
+    { "type": "range", "id": "d_overlay", "min": 0, "max": 90, "step": 5, "unit": "%", "label": "Overlay strength", "default": 45 },
+    { "type": "select", "id": "d_overlay_style", "label": "Overlay style", "options": [{ "value": "side", "label": "Darker behind the text" }, { "value": "even", "label": "Even over the whole slide" }, { "value": "bottom", "label": "Darker at the bottom" }], "default": "side" },
+    { "type": "select", "id": "d_text_motion", "label": "Text animation", "options": [{ "value": "rise", "label": "Rise and fade" }, { "value": "fade", "label": "Fade only" }, { "value": "none", "label": "None" }], "default": "rise" },
+    { "type": "checkbox", "id": "d_kenburns", "label": "Slow zoom while scrolling", "default": true },
+    { "type": "checkbox", "id": "d_show_rail", "label": "Show slide navigation", "default": true },
+    { "type": "checkbox", "id": "d_show_counter", "label": "Show counter and progress bar", "default": true },
+    { "type": "checkbox", "id": "d_show_hint", "label": "Show scroll hint", "default": true },
+
+    { "type": "header", "content": "Mobile" },
+    { "type": "select", "id": "m_video_mode", "label": "Media", "options": [{ "value": "play", "label": "Play videos" }, { "value": "poster", "label": "Show poster images only (fastest)" }], "default": "play" },
+    { "type": "select", "id": "m_video_cap", "label": "Largest video quality to load", "info": "480 is plenty for a phone and saves data.", "options": [{ "value": "480", "label": "480p" }, { "value": "720", "label": "720p" }, { "value": "1080", "label": "1080p" }], "default": "480" },
+    { "type": "select", "id": "m_transition", "label": "Transition", "options": [{ "value": "wipe", "label": "Wipe up" }, { "value": "fade", "label": "Fade" }, { "value": "zoom", "label": "Zoom in" }, { "value": "slide", "label": "Slide over" }], "default": "wipe" },
+    { "type": "range", "id": "m_share", "min": 20, "max": 50, "step": 5, "unit": "%", "label": "Transition length", "default": 35 },
+    { "type": "range", "id": "m_scroll", "min": 80, "max": 300, "step": 10, "unit": "%", "label": "Scroll per slide", "info": "In screen heights. Higher means slower.", "default": 130 },
+    { "type": "range", "id": "m_height", "min": 60, "max": 100, "step": 5, "unit": "%", "label": "Section height", "default": 100 },
+    { "type": "select", "id": "m_align", "label": "Text alignment", "options": [{ "value": "left", "label": "Left" }, { "value": "center", "label": "Centre" }, { "value": "right", "label": "Right" }], "default": "left" },
+    { "type": "select", "id": "m_valign", "label": "Text position", "options": [{ "value": "top", "label": "Top" }, { "value": "center", "label": "Middle" }, { "value": "bottom", "label": "Bottom" }], "default": "bottom" },
+    { "type": "range", "id": "m_text_width", "min": 280, "max": 640, "step": 20, "unit": "px", "label": "Text width", "default": 560 },
+    { "type": "range", "id": "m_title", "min": 28, "max": 72, "step": 2, "unit": "px", "label": "Heading size", "default": 44 },
+    { "type": "range", "id": "m_text_size", "min": 13, "max": 20, "step": 1, "unit": "px", "label": "Body text size", "default": 15 },
+    { "type": "range", "id": "m_pad_side", "min": 12, "max": 48, "step": 2, "unit": "px", "label": "Side padding", "default": 22 },
+    { "type": "range", "id": "m_pad_bottom", "min": 40, "max": 220, "step": 4, "unit": "px", "label": "Bottom padding", "default": 96 },
+    { "type": "range", "id": "m_overlay", "min": 0, "max": 90, "step": 5, "unit": "%", "label": "Overlay strength", "default": 50 },
+    { "type": "select", "id": "m_overlay_style", "label": "Overlay style", "options": [{ "value": "side", "label": "Darker behind the text" }, { "value": "even", "label": "Even over the whole slide" }, { "value": "bottom", "label": "Darker at the bottom" }], "default": "bottom" },
+    { "type": "select", "id": "m_text_motion", "label": "Text animation", "options": [{ "value": "rise", "label": "Rise and fade" }, { "value": "fade", "label": "Fade only" }, { "value": "none", "label": "None" }], "default": "rise" },
+    { "type": "checkbox", "id": "m_kenburns", "label": "Slow zoom while scrolling", "default": true },
+    { "type": "checkbox", "id": "m_show_rail", "label": "Show slide navigation", "default": true },
+    { "type": "checkbox", "id": "m_show_counter", "label": "Show counter and progress bar", "default": false },
+    { "type": "checkbox", "id": "m_show_hint", "label": "Show scroll hint", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        { "type": "header", "content": "Video and image" },
+        { "type": "video", "id": "video_desktop", "label": "Desktop video", "info": "Upload a short, muted loop. Under 8 seconds and a few MB is ideal. A 9:16 video is shown in full on desktop." },
+        { "type": "video", "id": "video_mobile", "label": "Mobile video (optional)", "info": "If empty, the desktop video is used on mobile too, at the mobile quality limit." },
+        { "type": "image_picker", "id": "poster_desktop", "label": "Desktop poster image", "info": "Shown while the video loads and when video is off. Uses the video's own preview if empty." },
+        { "type": "image_picker", "id": "poster_mobile", "label": "Mobile poster image (optional)", "info": "Falls back to the desktop poster." },
+        { "type": "select", "id": "focus_d", "label": "Desktop focus", "options": [{ "value": "center", "label": "Centre" }, { "value": "top", "label": "Top" }, { "value": "bottom", "label": "Bottom" }, { "value": "left", "label": "Left" }, { "value": "right", "label": "Right" }], "default": "center" },
+        { "type": "select", "id": "focus_m", "label": "Mobile focus", "options": [{ "value": "center", "label": "Centre" }, { "value": "top", "label": "Top" }, { "value": "bottom", "label": "Bottom" }, { "value": "left", "label": "Left" }, { "value": "right", "label": "Right" }], "default": "center" },
+        { "type": "select", "id": "placeholder", "label": "Placeholder look", "info": "Used until you add a video or image.", "options": [{ "value": "brass", "label": "Brass" }, { "value": "chrome", "label": "Chrome" }, { "value": "ceramic", "label": "Ceramic" }, { "value": "water", "label": "Water" }, { "value": "ink", "label": "Ink" }], "default": "brass" },
+
+        { "type": "header", "content": "Text" },
+        { "type": "text", "id": "eyebrow", "label": "Small line above the heading", "default": "OnidaIbibo · Since 1988" },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Forged brass body." },
+        { "type": "textarea", "id": "text", "label": "Text" },
+
+        { "type": "header", "content": "Buttons and link" },
+        { "type": "text", "id": "button_label", "label": "Button label", "info": "Leave empty to make the whole slide a link to the button link below." },
+        { "type": "url", "id": "button_link", "label": "Button link" },
+        { "type": "text", "id": "button2_label", "label": "Second button label" },
+        { "type": "url", "id": "button2_link", "label": "Second button link" },
+
+        { "type": "header", "content": "This slide only (optional)" },
+        { "type": "select", "id": "align_d", "label": "Desktop text alignment", "options": [{ "value": "inherit", "label": "Use section setting" }, { "value": "left", "label": "Left" }, { "value": "center", "label": "Centre" }, { "value": "right", "label": "Right" }], "default": "inherit" },
+        { "type": "select", "id": "align_m", "label": "Mobile text alignment", "options": [{ "value": "inherit", "label": "Use section setting" }, { "value": "left", "label": "Left" }, { "value": "center", "label": "Centre" }, { "value": "right", "label": "Right" }], "default": "inherit" },
+        { "type": "color", "id": "text_color", "label": "Text colour" },
+        { "type": "range", "id": "shade_scale", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Overlay on this slide", "info": "Percent of the section's overlay strength.", "default": 100 },
+        { "type": "text", "id": "rail_label", "label": "Navigation label", "info": "Shown on desktop in place of the number." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "OnidaIbibo — Video slides",
+      "blocks": [
+        { "type": "slide", "settings": { "heading": "Forged brass body.", "placeholder": "brass", "button_label": "Shop Faucets", "button_link": "shopify://collections/faucets-mixers" } },
+        { "type": "slide", "settings": { "heading": "Finished by hand.", "placeholder": "chrome" } },
+        { "type": "slide", "settings": { "heading": "40 mm ceramic cartridge.", "placeholder": "ceramic" } },
+        { "type": "slide", "settings": { "heading": "Ten years, guaranteed.", "placeholder": "water", "button_label": "Explore collections", "button_link": "shopify://collections/all-products-range" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
+

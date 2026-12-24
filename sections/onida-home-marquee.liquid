@@ -1,0 +1,63 @@
+{{ 'onida-home.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'onida-motion.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign series_list = section.settings.collections
+  assign use_metaobjects = false
+  assign item_count = series_list.size
+  if section.settings.source == 'all_series' and shop.metaobjects.onida_series.values != blank
+    assign use_metaobjects = true
+    assign item_count = shop.metaobjects.onida_series.values.size
+  endif
+  assign split_index = item_count | plus: 1 | divided_by: 2
+-%}
+
+{% if item_count > 0 %}
+  <section class="onida-home-marquee" data-section-id="{{ section.id }}" style="--marquee-pt:{{ section.settings.padding_top }}px;">
+    <h2 class="visually-hidden">{{ section.settings.accessibility_heading | escape }}</h2>
+    <a class="onida-home-marquee__link" href="{{ section.settings.link | default: routes.collections_url }}">
+      <span class="onida-home-marquee__row onida-home-marquee__row--solid" data-scroll-x="0.45" aria-hidden="true">
+        {% for repeat in (1..2) %}
+          {% if use_metaobjects %}
+            {% for entry in shop.metaobjects.onida_series.values limit: split_index %}{% assign series_title = entry.name.value | default: entry.title.value | default: entry.system.handle | replace: '-', ' ' %}<span>{{ series_title | escape }}</span>{% endfor %}
+          {% else %}
+            {% for series_collection in series_list limit: split_index %}<span>{{ series_collection.title | escape }}</span>{% endfor %}
+          {% endif %}
+        {% endfor %}
+      </span>
+      <span class="onida-home-marquee__row onida-home-marquee__row--outline" data-scroll-x="-0.45" aria-hidden="true">
+        {% for repeat in (1..2) %}
+          {% if use_metaobjects %}
+            {% for entry in shop.metaobjects.onida_series.values offset: split_index %}{% assign series_title = entry.name.value | default: entry.title.value | default: entry.system.handle | replace: '-', ' ' %}<span>{{ series_title | escape }}</span>{% endfor %}
+          {% else %}
+            {% for series_collection in series_list offset: split_index %}<span>{{ series_collection.title | escape }}</span>{% endfor %}
+          {% endif %}
+        {% endfor %}
+      </span>
+    </a>
+    <ul class="visually-hidden">
+      {% if use_metaobjects %}
+        {% for entry in shop.metaobjects.onida_series.values %}{% assign series_collection = entry.collection.value %}<li>{% if series_collection != blank %}<a href="{{ series_collection.url }}">{{ entry.name.value | default: series_collection.title }}</a>{% else %}{{ entry.name.value | default: entry.title.value }}{% endif %}</li>{% endfor %}
+      {% else %}
+        {% for series_collection in series_list %}<li><a href="{{ series_collection.url }}">{{ series_collection.title }}</a></li>{% endfor %}
+      {% endif %}
+    </ul>
+  </section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Home — Series marquee",
+  "tag": "section",
+  "class": "onida-home-marquee-section",
+  "settings": [
+    { "type": "select", "id": "source", "label": "Source", "options": [{ "value": "collection_list", "label": "Collection list" }, { "value": "all_series", "label": "OnidaIbibo series metaobjects" }], "default": "collection_list" },
+    { "type": "collection_list", "id": "collections", "label": "Series collections", "limit": 40 },
+    { "type": "url", "id": "link", "label": "Series index link" },
+    { "type": "text", "id": "accessibility_heading", "label": "Accessible heading", "default": "Browse product series" },
+    { "type": "range", "id": "padding_top", "min": 60, "max": 180, "step": 10, "unit": "px", "label": "Top padding", "default": 130 }
+  ],
+  "presets": [{ "name": "Home — Series marquee" }]
+}
+{% endschema %}
+

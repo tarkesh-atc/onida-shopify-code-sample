@@ -1,0 +1,69 @@
+{{ 'onida-home.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'onida-motion.js' | asset_url }}" defer></script>
+<script src="{{ 'onida-home.js' | asset_url }}" defer></script>
+
+{% if section.settings.image != blank or section.settings.image_collection != blank %}
+{% if section.blocks.size > 0 %}
+  <section
+    class="onida-home-story"
+    data-section-id="{{ section.id }}"
+    data-pin
+    data-pin-start="{{ section.settings.pin_start | divided_by: 100.0 }}"
+    style="--story-height:{{ section.settings.pin_height }}vh;--story-position:{{ section.settings.object_position }};--story-overlay:{{ section.settings.overlay_strength | divided_by: 100.0 }};"
+  >
+    <div class="onida-home-story__sticky">
+      {% if section.settings.title != blank %}<h2>{{ section.settings.title | escape }}</h2>{% endif %}
+      <div class="onida-home-story__frame">
+        <picture>
+          {% if section.settings.image_mobile != blank %}<source media="(max-width:767px)" srcset="{{ section.settings.image_mobile | image_url: width: 900 }} 900w, {{ section.settings.image_mobile | image_url: width: 1400 }} 1400w" sizes="100vw">{% endif %}
+          {% render 'onida-image', image: section.settings.image, collection: section.settings.image_collection, class: 'onida-home-story__image', sizes: '100vw', loading: 'lazy', alt: section.settings.title %}
+        </picture>
+        <span class="onida-home-story__overlay" aria-hidden="true"></span>
+        <div class="onida-home-story__steps">
+          {% for block in section.blocks %}
+            <div class="onida-home-story__step" data-pin-step {{ block.shopify_attributes }}>
+              {% if block.settings.icon != 'none' %}<span class="onida-home-story__icon" aria-hidden="true">{% render 'onida-icon', name: block.settings.icon %}</span>{% endif %}
+              <p>{{ block.settings.text | escape }}</p>
+              {% if block.settings.button_label != blank and block.settings.button_link != blank %}<a href="{{ block.settings.button_link }}">{{ block.settings.button_label | escape }} <span aria-hidden="true">→</span></a>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+        <ol class="onida-home-story__dots" aria-label="Story progress">
+          {% for block in section.blocks %}<li><span>{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span><i data-pin-dot></i></li>{% endfor %}
+        </ol>
+      </div>
+    </div>
+  </section>
+{% endif %}
+{% endif %}
+
+{% schema %}
+{
+  "name": "Home — Made to last",
+  "tag": "section",
+  "class": "onida-home-story-section",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Title", "default": "Made to last" },
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "collection", "id": "image_collection", "label": "Fallback image collection" },
+    { "type": "image_picker", "id": "image_mobile", "label": "Mobile image" },
+    { "type": "text", "id": "object_position", "label": "Image position", "default": "72% 50%" },
+    { "type": "range", "id": "pin_height", "min": 200, "max": 400, "step": 10, "unit": "vh", "label": "Scroll length", "default": 320 },
+    { "type": "range", "id": "pin_start", "min": 20, "max": 70, "step": 1, "unit": "%", "label": "First step start", "default": 42 },
+    { "type": "range", "id": "overlay_strength", "min": 35, "max": 100, "step": 1, "unit": "%", "label": "Overlay strength", "default": 88 }
+  ],
+  "blocks": [
+    { "type": "step", "name": "Story step", "limit": 4, "settings": [
+      { "type": "select", "id": "icon", "label": "Icon", "options": [{ "value": "drop", "label": "Drop" }, { "value": "ring", "label": "Ring" }, { "value": "shield", "label": "Shield" }, { "value": "none", "label": "None" }], "default": "none" },
+      { "type": "text", "id": "text", "label": "Text", "default": "Forged brass body." },
+      { "type": "text", "id": "button_label", "label": "Button label" },
+      { "type": "url", "id": "button_link", "label": "Button link" }
+    ] }
+  ],
+  "presets": [{ "name": "Home — Made to last", "blocks": [
+    { "type": "step", "settings": { "icon": "drop", "text": "Forged brass body." } },
+    { "type": "step", "settings": { "icon": "ring", "text": "40 mm ceramic cartridge." } },
+    { "type": "step", "settings": { "icon": "shield", "text": "Ten years, guaranteed.", "button_label": "Explore collections" } }
+  ] }]
+}
+{% endschema %}

@@ -1,0 +1,51 @@
+{%- liquid
+  assign direct_category_key = product.metafields.custom.catalog_category_key.value
+  assign direct_category_record = shop.metaobjects.catalog_category[direct_category_key]
+  assign primary_collection = product.metafields.onida.primary_collection.value | default: collection
+  if primary_collection == blank
+    assign catalog_type_key = product.metafields.custom.catalog_type_key.value
+    assign primary_collection = collections[catalog_type_key]
+    if primary_collection == blank and direct_category_record != blank
+      for type_candidate in direct_category_record.type_collections.value
+        assign candidate_key = type_candidate.title | handleize
+        if type_candidate.handle contains catalog_type_key or candidate_key == catalog_type_key
+          assign primary_collection = type_candidate
+          break
+        endif
+      endfor
+    endif
+  endif
+  if primary_collection == blank
+    assign primary_collection = product.collections.first
+  endif
+  assign category = primary_collection.metafields.custom.parent_collection.value
+  assign category_record = primary_collection.metafields.custom.catalog_category.value
+  if category_record == blank
+    assign category_record = direct_category_record
+  endif
+  if category_record == blank
+    assign category_key = primary_collection.metafields.custom.catalog_category_key.value
+    if category_key != blank
+      assign category_record = shop.metaobjects.catalog_category[category_key]
+    endif
+  endif
+  assign type_collections = category.metafields.custom.type_collections.value
+  if type_collections == blank
+    assign type_collections = category_record.type_collections.value
+  endif
+  assign category_title = category.title | default: category_record.name | default: category_record.title
+-%}
+{% if type_collections.count > 1 %}
+<section class="onida-pdp-explore" style="--explore-pt:{{ section.settings.padding_top_desktop }}px;--explore-pb:{{ section.settings.padding_bottom_desktop }}px;">
+  <div class="onida-pdp-explore__inner">
+    <p class="onida-eyebrow">{{ section.settings.eyebrow }}</p><h2>{{ section.settings.heading | replace: '[category]', category_title }}</h2>
+    <nav aria-label="More in {{ category_title }}"><div>
+      {% for type_collection in type_collections %}<a href="{{ type_collection.url }}"{% if type_collection.id == primary_collection.id %} class="is-active" aria-current="page"{% endif %}>{{ type_collection.title }} <span>{{ type_collection.products_count }}</span></a>{% endfor %}
+    </div></nav>
+  </div>
+</section>
+{% endif %}
+{% schema %}
+{"name":"OnidaIbibo PDP — Explore","settings":[{"type":"text","id":"eyebrow","label":"Eyebrow","default":"Keep exploring"},{"type":"text","id":"heading","label":"Heading","default":"More in [category]"},{"type":"range","id":"padding_top_desktop","label":"Top padding","min":30,"max":140,"step":10,"unit":"px","default":80},{"type":"range","id":"padding_bottom_desktop","label":"Bottom padding","min":30,"max":140,"step":10,"unit":"px","default":100}],"presets":[{"name":"OnidaIbibo PDP — Explore"}]}
+{% endschema %}
+

@@ -1,0 +1,23 @@
+{% doc %}
+  Renders active Shopify filter values as removable links.
+
+  @param {collection} collection - Current collection.
+{% enddoc %}
+{% assign active_chip_count = 0 %}
+{% for chip_filter in collection.filters %}
+  {% assign active_chip_count = active_chip_count | plus: chip_filter.active_values.size %}
+  {% if chip_filter.type == 'price_range' and chip_filter.min_value.value != nil or chip_filter.max_value.value != nil %}{% assign active_chip_count = active_chip_count | plus: 1 %}{% endif %}
+{% endfor %}
+<div class="onida-shop-chips" data-shop-chips{% if active_chip_count == 0 %} hidden{% endif %}>
+  <button class="onida-shop-chip" type="button" data-search-chip hidden><span></span><b aria-hidden="true">×</b></button>
+  {% for filter in collection.filters %}
+    {% if filter.type == 'price_range' %}
+      {% if filter.min_value.value != nil or filter.max_value.value != nil %}
+        <a class="onida-shop-chip" href="{{ filter.url_to_remove }}" data-shop-link><span>₹{{ filter.min_value.value | default: 0 | money_without_currency }}–₹{{ filter.max_value.value | default: filter.range_max | money_without_currency }}</span><b aria-hidden="true">×</b></a>
+      {% endif %}
+    {% else %}
+      {% for value in filter.active_values %}<a class="onida-shop-chip" href="{{ value.url_to_remove }}" data-shop-link><span>{{ value.label }}</span><b aria-hidden="true">×</b></a>{% endfor %}
+    {% endif %}
+  {% endfor %}
+  <a class="onida-shop-clear" href="{{ collection.url }}" data-clear-all>Clear all</a>
+</div>

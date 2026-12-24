@@ -1,0 +1,321 @@
+/* ===== Header search bar: typed keyword suggestions (Jaquar-style pill) ===== */
+.site-header__search {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+  flex: none;
+}
+.site-header__search svg {
+  width: 20px;
+  height: 20px;
+}
+.site-header__search-text,
+.site-header__search-words {
+  display: none;
+}
+.site-header__search-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex: none;
+}
+@media (min-width: 1024px) {
+  .site-header__search {
+    width: clamp(240px, 22vw, 340px);
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 5px 0 20px;
+    border: 1px solid rgba(247, 245, 240, 0.32);
+    background: rgba(247, 245, 240, 0.06);
+    transition:
+      border-color 0.2s var(--onida-ease, ease),
+      background-color 0.2s var(--onida-ease, ease);
+  }
+  .site-header__search:hover,
+  .site-header__search:focus-visible {
+    border-color: rgba(247, 245, 240, 0.62);
+    background: rgba(247, 245, 240, 0.11);
+  }
+  .site-header__search-text {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 300;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    color: rgba(247, 245, 240, 0.66);
+  }
+  .site-header__search-prefix {
+    flex: none;
+  }
+  .site-header__search-typed {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    color: var(--surface-paper, #f7f5f0);
+  }
+  .site-header__search-typed [data-search-typed] {
+    overflow: hidden;
+    text-overflow: clip;
+  }
+  .site-header__search-caret {
+    display: inline-block;
+    width: 1px;
+    height: 1.1em;
+    margin-left: 2px;
+    background: var(--brass-pale, #d9ceb4);
+    animation: onidaCaret 1s steps(1) infinite;
+  }
+  .site-header__search.is-typing .site-header__search-caret {
+    animation: none;
+  }
+  .site-header__search-icon {
+    background: rgba(247, 245, 240, 0.12);
+  }
+}
+@keyframes onidaCaret {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header__search-caret {
+    display: none;
+  }
+}
+
+/* ===== Search panel: product grid columns from settings ===== */
+.onida-header-search .onida-shop-product-grid {
+  grid-template-columns: repeat(var(--search-cols-mobile, 2), minmax(0, 1fr));
+}
+@media (min-width: 750px) {
+  .onida-header-search .onida-shop-product-grid {
+    grid-template-columns: repeat(var(--search-cols-tablet, 3), minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .onida-header-search .onida-shop-product-grid {
+    grid-template-columns: repeat(var(--search-cols-desktop, 5), minmax(0, 1fr));
+    gap: 28px 18px;
+  }
+}
+
+/* ===== Search panel: popular searches ===== */
+.onida-header-search__popular {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.onida-header-search__popular-label {
+  margin-right: 4px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted, #6b7f8e);
+}
+.onida-header-search .onida-header-search__popular button {
+  padding: 6px 14px;
+  border: 1px solid var(--line, #e3ddd2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink, #09304c);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.onida-header-search__popular button:hover,
+.onida-header-search__popular button:focus-visible {
+  border-color: var(--brass, #7a5c2e);
+  background: var(--surface-warm, #f1ede6);
+}
+
+/* ===== Search panel on mobile: a bottom sheet that clearly sits over the page ===== */
+@media (max-width: 749px) {
+  .onida-header-search-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    height: calc(100dvh - 72px);
+    max-height: none;
+    margin: auto 0 0;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -20px 60px rgba(4, 18, 30, 0.35);
+  }
+  .onida-header-search-dialog[open] {
+    animation: onidaSheetUp 0.38s var(--onida-ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .onida-header-search-dialog::backdrop {
+    background: rgba(5, 20, 32, 0.6);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .onida-header-search__head {
+    position: relative;
+    padding: 26px 16px 12px;
+    align-items: flex-end;
+    touch-action: none;
+  }
+  .onida-header-search__head::before {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    border-radius: 2px;
+    background: #d6cfc2;
+    content: '';
+  }
+  .onida-header-search__head p {
+    margin-bottom: 4px;
+    font-size: 10px;
+  }
+  .onida-header-search__head h1 {
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+  .onida-header-search__close {
+    width: 38px;
+    height: 38px;
+  }
+  .onida-header-search__close svg {
+    width: 17px;
+    height: 17px;
+  }
+  .onida-header-search__toolbar {
+    padding: 10px 16px 12px;
+  }
+  .onida-header-search__toolbar .onida-shop-search {
+    height: 42px;
+  }
+  .onida-header-search__popular {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin: 10px -16px 0;
+    padding: 0 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  }
+  .onida-header-search__popular::-webkit-scrollbar {
+    display: none;
+  }
+  .onida-header-search__popular-label {
+    flex: none;
+    margin-right: 2px;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+  .onida-header-search .onida-header-search__popular button {
+    flex: none;
+    padding: 5px 11px;
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+  .onida-header-search__scroll {
+    padding-top: 16px;
+  }
+}
+@keyframes onidaSheetUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .onida-header-search-dialog[open] {
+    animation: none;
+  }
+}
+
+/* Keep the panel's one-row chip strip from widening the panel */
+.onida-header-search {
+  grid-template-columns: minmax(0, 1fr);
+}
+.onida-header-search > * {
+  min-width: 0;
+}
+/* Mobile: full-screen search anchored to the top, so the keyboard only covers results, never the search field */
+@media (max-width: 749px) {
+  .onida-header-search-dialog {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    max-width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .onida-header-search-dialog[open] {
+    animation: onidaSearchIn 0.26s var(--onida-ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .onida-header-search__head {
+    padding: max(14px, env(safe-area-inset-top)) 16px 6px;
+    align-items: center;
+  }
+  .onida-header-search__head::before {
+    display: none;
+  }
+  .onida-header-search__head p {
+    display: none;
+  }
+  .onida-header-search__head h1 {
+    font-size: 20px;
+  }
+}
+@keyframes onidaSearchIn {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .onida-header-search-dialog[open] {
+    animation: none;
+  }
+}
+
+/* Product finder: "View all products" label was navy on navy */
+.onida-header-search__all-link .onida-shop-button {
+  background: var(--onida-deep);
+  border: 1px solid var(--onida-deep);
+  color: #f7f5f0;
+  font-size: 15px;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.onida-header-search__all-link .onida-shop-button:hover {
+  background: #1c3a60;
+  color: #fff;
+}

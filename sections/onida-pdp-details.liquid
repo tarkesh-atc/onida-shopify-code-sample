@@ -1,0 +1,101 @@
+{%- liquid
+  assign spec_sheet = product.metafields.onida.spec_sheet.value
+  assign installation_guide = product.metafields.onida.installation_guide.value
+  assign cad_file = product.metafields.onida.cad_file.value
+  assign dimension_drawing = product.metafields.onida.dimension_drawing.value
+  assign dimensions = product.metafields.onida.dimensions.value
+  assign steps = product.metafields.onida.installation_steps.value
+  assign care_text = product.metafields.onida.care_text.value
+  assign warranty_text = product.metafields.onida.warranty_text.value | default: settings.default_warranty_text
+  assign spares = product.metafields.onida.compatible_spares.value
+  assign has_specs = false
+  if product.metafields.onida.operation.value != blank or product.metafields.onida.cartridge.value != blank or product.metafields.onida.body_material.value != blank or product.metafields.onida.mounting.value != blank or product.metafields.onida.inlet.value != blank or product.metafields.onida.working_pressure.value != blank or product.metafields.onida.flow_rate.value != blank or product.metafields.onida.spec_extra.value != blank
+    assign has_specs = true
+  endif
+  assign has_downloads = false
+  if spec_sheet != blank or installation_guide != blank or cad_file != blank or settings.catalogue_file != blank
+    assign has_downloads = true
+  endif
+  assign has_accordions = false
+  if product.description != blank or has_specs or dimensions != blank or dimension_drawing != blank or steps != blank or care_text != blank or warranty_text != blank or spares != blank
+    assign has_accordions = true
+  endif
+-%}
+{% if has_downloads or has_accordions %}
+<section id="onida-pdp-details" class="onida-pdp-details" data-pdp-details style="--details-pt:{{ section.settings.padding_top_desktop }}px;--details-pb:{{ section.settings.padding_bottom_desktop }}px;--details-pt-m:{{ section.settings.padding_top_mobile }}px;--details-pb-m:{{ section.settings.padding_bottom_mobile }}px;">
+  <div class="onida-pdp-details__grid{% unless has_downloads %} onida-pdp-details__grid--single{% endunless %}">
+    {% if has_downloads or section.settings.hide_empty_left == false %}
+      <aside class="onida-pdp-resources">
+        <p class="onida-eyebrow">{{ section.settings.eyebrow }}</p>
+        <h2>{{ section.settings.heading }}</h2>
+        {% if section.settings.text != blank %}<p>{{ section.settings.text }}</p>{% endif %}
+        {% if has_downloads %}
+          <div class="onida-pdp-downloads">
+            {% if spec_sheet != blank %}<a href="{{ spec_sheet.url }}" download>{% render 'onida-icon', name: 'document' %}<span><strong>Spec sheet</strong><small>Technical document</small></span><b>Download</b></a>{% endif %}
+            {% if installation_guide != blank %}<a href="{{ installation_guide.url }}" download>{% render 'onida-icon', name: 'document' %}<span><strong>Installation guide</strong><small>Installation document</small></span><b>Download</b></a>{% endif %}
+            {% if cad_file != blank %}<a href="{{ cad_file.url }}" download>{% render 'onida-icon', name: 'document' %}<span><strong>CAD drawing</strong><small>Design resource</small></span><b>Download</b></a>{% endif %}
+            {% if settings.catalogue_file != blank %}<a href="{{ settings.catalogue_file }}" download>{% render 'onida-icon', name: 'document' %}<span><strong>Product catalogue</strong><small>Full OnidaIbibo range</small></span><b>Download</b></a>{% endif %}
+          </div>
+        {% endif %}
+      </aside>
+    {% endif %}
+
+    {% if has_accordions %}
+      <div class="onida-pdp-accordions">
+        {% for block in section.blocks %}
+          {% case block.type %}
+            {% when 'overview' %}{% assign show_item = false %}{% if product.description != blank %}{% assign show_item = true %}{% endif %}
+            {% when 'specifications' %}{% assign show_item = has_specs %}
+            {% when 'dimensions' %}{% assign show_item = false %}{% if dimensions != blank or dimension_drawing != blank %}{% assign show_item = true %}{% endif %}
+            {% when 'installation' %}{% assign show_item = false %}{% if steps != blank or care_text != blank %}{% assign show_item = true %}{% endif %}
+            {% when 'warranty' %}{% assign show_item = false %}{% if warranty_text != blank %}{% assign show_item = true %}{% endif %}
+            {% when 'spares' %}{% assign show_item = false %}{% if spares != blank %}{% assign show_item = true %}{% endif %}
+          {% endcase %}
+          {% if show_item %}
+            <details class="onida-accordion"{% if section.settings.first_open == block.type %} open{% endif %} {{ block.shopify_attributes }}>
+              <summary><span>{{ block.settings.title }}</span><i>{% render 'onida-icon', name: 'plus' %}</i></summary>
+              <div class="onida-accordion__outer"><div class="onida-accordion__body">
+                {% case block.type %}
+                  {% when 'overview' %}<div class="rte">{{ product.description }}</div>
+                  {% when 'specifications' %}<dl class="onida-spec-grid">{% render 'onida-spec-rows', product: product %}</dl>
+                  {% when 'dimensions' %}
+                    {% if dimension_drawing != blank %}{{ dimension_drawing.preview_image | image_url: width: 1200 | image_tag: widths: '480, 720, 960, 1200', sizes: '(max-width:749px) 100vw, 48vw', loading: 'lazy', alt: 'Dimension drawing for ' | append: product.title }}{% endif %}
+                    {% if dimensions != blank %}<dl class="onida-spec-grid">{% for row in dimensions %}{% if row.label != blank and row.value != blank %}<div class="onida-spec-row"><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>{% endif %}{% endfor %}</dl>{% endif %}
+                  {% when 'installation' %}
+                    {% if steps != blank %}<ol class="onida-install-steps">{% for step in steps %}<li><span>{{ forloop.index }}</span><p>{{ step | newline_to_br }}</p></li>{% endfor %}</ol>{% endif %}
+                    {% if care_text != blank %}<div class="rte onida-care-text">{{ care_text | newline_to_br }}</div>{% endif %}
+                  {% when 'warranty' %}<div class="rte">{{ warranty_text | newline_to_br }}</div>
+                  {% when 'spares' %}<div class="onida-spares">{% for spare in spares %}<a href="{{ spare.url }}">{% if spare.featured_image != blank %}{{ spare.featured_image | image_url: width: 112 | image_tag: loading: 'lazy', alt: '' }}{% endif %}<span><strong>{{ spare.title }}</strong>{% if spare.selected_or_first_available_variant.sku != blank %}<small>Cat. No. {{ spare.selected_or_first_available_variant.sku }}</small>{% endif %}</span>{% render 'onida-icon', name: 'arrow-right' %}</a>{% endfor %}</div>
+                {% endcase %}
+              </div></div>
+            </details>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% schema %}
+{
+  "name":"OnidaIbibo PDP — Details",
+  "settings":[
+    {"type":"text","id":"eyebrow","label":"Eyebrow","default":"Resources"},{"type":"text","id":"heading","label":"Heading","default":"Specs and downloads"},{"type":"textarea","id":"text","label":"Supporting text","default":"For the site, the architect and the counter."},
+    {"type":"select","id":"first_open","label":"Open first","options":[{"value":"overview","label":"Overview"},{"value":"specifications","label":"Specifications"},{"value":"dimensions","label":"Dimensions"},{"value":"installation","label":"Installation & care"},{"value":"warranty","label":"Warranty"},{"value":"none","label":"None"}],"default":"overview"},
+    {"type":"checkbox","id":"hide_empty_left","label":"Hide resources column when empty","default":true},
+    {"type":"range","id":"padding_top_desktop","label":"Top padding — desktop","min":40,"max":180,"step":10,"unit":"px","default":130},{"type":"range","id":"padding_bottom_desktop","label":"Bottom padding — desktop","min":40,"max":180,"step":10,"unit":"px","default":100},
+    {"type":"range","id":"padding_top_mobile","label":"Top padding — mobile","min":24,"max":100,"step":4,"unit":"px","default":56},{"type":"range","id":"padding_bottom_mobile","label":"Bottom padding — mobile","min":24,"max":100,"step":4,"unit":"px","default":56}
+  ],
+  "blocks":[
+    {"type":"overview","name":"Overview","limit":1,"settings":[{"type":"text","id":"title","label":"Title","default":"Overview"}]},
+    {"type":"specifications","name":"Specifications","limit":1,"settings":[{"type":"text","id":"title","label":"Title","default":"Specifications"}]},
+    {"type":"dimensions","name":"Dimensions","limit":1,"settings":[{"type":"text","id":"title","label":"Title","default":"Dimensions"}]},
+    {"type":"installation","name":"Installation & care","limit":1,"settings":[{"type":"text","id":"title","label":"Title","default":"Installation & care"}]},
+    {"type":"warranty","name":"Warranty","limit":1,"settings":[{"type":"text","id":"title","label":"Title","default":"Warranty"}]},
+    {"type":"spares","name":"Compatible spares","limit":1,"settings":[{"type":"text","id":"title","label":"Title","default":"Compatible spares"}]}
+  ],
+  "presets":[{"name":"OnidaIbibo PDP — Details","blocks":[{"type":"overview"},{"type":"specifications"},{"type":"dimensions"},{"type":"installation"},{"type":"warranty"},{"type":"spares"}]}]
+}
+{% endschema %}
+

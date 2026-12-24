@@ -1,0 +1,784 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "onida_hero": {
+      "type": "onida-hero",
+      "blocks": {
+        "c1": {
+          "type": "category",
+          "settings": {
+            "name": "Faucets & Mixers",
+            "desktop_title": "Faucets &\nmixers.",
+            "mobile_title": "Faucets & Mixers",
+            "mobile_contrast": "dark",
+            "orbit_label": "Faucets",
+            "count": "",
+            "eyebrow": "OnidaIbibo · Since 1988",
+            "button_label": "Shop Faucets",
+            "collection": "faucets-mixers",
+            "link_override": "",
+            "type_links": "Faucets|/collections/faucets\nKitchen Faucets|/collections/kitchen-faucets\nBasin Mixers|/collections/basin-mixers-range",
+            "preview_image": "shopify://shop_images/Faucets.jpg",
+            "desktop_bg": "shopify://shop_images/Faucets.jpg",
+            "mobile_bg": "shopify://shop_images/Faucets.jpg",
+            "card_image": "shopify://shop_images/Faucets.jpg"
+          }
+        },
+        "c2": {
+          "type": "category",
+          "settings": {
+            "name": "Showers",
+            "desktop_title": "Bath\nshowers.",
+            "mobile_title": "Showers",
+            "mobile_contrast": "dark",
+            "orbit_label": "Showers",
+            "count": "",
+            "eyebrow": "OnidaIbibo · Since 1988",
+            "button_label": "Shop Showers",
+            "collection": "showers",
+            "link_override": "",
+            "type_links": "ABS Round Showers|/collections/abs-round-showers\nSS Round Showers|/collections/ss-round-showers\nHand Shower|/collections/hand-shower\nShower Rails|/collections/shower-rails",
+            "preview_image": "shopify://shop_images/Showers.jpg",
+            "desktop_bg": "shopify://shop_images/Showers.jpg",
+            "mobile_bg": "shopify://shop_images/Showers.jpg",
+            "card_image": "shopify://shop_images/Showers.jpg"
+          }
+        },
+        "c3": {
+          "type": "category",
+          "settings": {
+            "name": "Health Faucets & Spray Jets",
+            "desktop_title": "Health\nfaucets.",
+            "mobile_title": "Health Faucets & Spray Jets",
+            "mobile_contrast": "dark",
+            "orbit_label": "Health Faucets",
+            "count": "",
+            "eyebrow": "OnidaIbibo · Since 1988",
+            "button_label": "Shop Health Faucets",
+            "collection": "health-faucets-spray-jets",
+            "link_override": "",
+            "type_links": "ABS Health Faucet|/collections/abs-health-faucet\nBrass Health Faucet|/collections/brass-health-faucet\nJet Spray|/collections/jet-spray",
+            "preview_image": "shopify://shop_images/Health_Faucet.jpg"
+          }
+        },
+        "c4": {
+          "type": "category",
+          "settings": {
+            "name": "Concealed Bodies & Valves",
+            "desktop_title": "Concealed\n& valves.",
+            "mobile_title": "Concealed Bodies & Valves",
+            "mobile_contrast": "dark",
+            "orbit_label": "Concealed",
+            "count": "",
+            "eyebrow": "OnidaIbibo · Since 1988",
+            "button_label": "Shop Concealed",
+            "collection": "concealed-bodies-valves",
+            "link_override": "",
+            "type_links": "Concealed Body|/collections/concealed-body-items\nDivertors|/collections/divertors\nBrass Ball Valve|/collections/brass-ball-valve",
+            "preview_image": "shopify://shop_images/Concealed_Body.jpg"
+          }
+        },
+        "c5": {
+          "type": "category",
+          "settings": {
+            "name": "Faucet Fittings & Spares",
+            "desktop_title": "Fittings\n& spares.",
+            "mobile_title": "Faucet Fittings & Spares",
+            "mobile_contrast": "dark",
+            "orbit_label": "Fittings",
+            "count": "",
+            "eyebrow": "OnidaIbibo · Since 1988",
+            "button_label": "Shop Fittings",
+            "collection": "faucet-fittings-spares",
+            "link_override": "",
+            "type_links": "Cartridges|/collections/cartridges\nAerators|/collections/aerators\nCeramic Disc|/collections/ceramic-disc",
+            "preview_image": "shopify://shop_images/Faucet_Fittings.jpg"
+          }
+        },
+        "c6": {
+          "type": "category",
+          "settings": {
+            "name": "Bath Accessories",
+            "desktop_title": "Bath\naccessories.",
+            "mobile_title": "Bath Accessories",
+            "mobile_contrast": "dark",
+            "orbit_label": "Accessories",
+            "count": "",
+            "eyebrow": "OnidaIbibo · Since 1988",
+            "button_label": "Shop Accessories",
+            "collection": "bathroom-accessories-range",
+            "link_override": "",
+            "type_links": "Hooks|/collections/hooks-range\nTowel Racks|/collections/towel-racks\nSoap Dispensers|/collections/soap-dispensers",
+            "preview_image": "shopify://shop_images/Bathroom_Accessories.jpg"
+          }
+        },
+        "c7": {
+          "type": "category",
+          "settings": {
+            "name": "Drainer",
+            "desktop_title": "Drainers &\nchannels.",
+            "mobile_title": "Drainer",
+            "mobile_contrast": "dark",
+            "orbit_label": "Drainer",
+            "count": "",
+            "eyebrow": "OnidaIbibo · Since 1988",
+            "button_label": "Shop Drainer",
+            "collection": "drainage",
+            "link_override": "",
+            "type_links": "Channel Drainer|/collections/channel-drainer-range\nSquare Drains|/collections/square-drains\nRound Drains|/collections/round-drains",
+            "preview_image": "shopify://shop_images/Drainer.jpg"
+          }
+        },
+        "c8": {
+          "type": "category",
+          "settings": {
+            "name": "Pipes & Plumbing",
+            "desktop_title": "Pipes &\nplumbing.",
+            "mobile_title": "Pipes & Plumbing",
+            "mobile_contrast": "dark",
+            "orbit_label": "Pipes",
+            "count": "",
+            "eyebrow": "OnidaIbibo · Since 1988",
+            "button_label": "Shop Pipes",
+            "collection": "pipes-plumbing",
+            "link_override": "",
+            "type_links": "Connection Pipes and Shower Tubes|/collections/connection-pipes-and-shower-tubes\nFlexible Connection|/collections/flexible-connection\nCP Brass Pipe Fitting|/collections/cp-brass-pipe-fitting-range",
+            "preview_image": "shopify://shop_images/Plumbing_Accessories.jpg"
+          }
+        },
+        "c9": {
+          "type": "category",
+          "settings": {
+            "name": "Commercial & Garden",
+            "desktop_title": "Commercial.",
+            "mobile_title": "Commercial & Garden",
+            "mobile_contrast": "dark",
+            "orbit_label": "Commercial",
+            "count": "",
+            "eyebrow": "OnidaIbibo · Since 1988",
+            "button_label": "Shop Commercial",
+            "collection": "commercial-garden",
+            "link_override": "",
+            "type_links": "Hand Dryers|/collections/hand-dryers\nTissue Dispenser|/collections/tissue-dispenser\nGarden Products|/collections/garden-products",
+            "preview_image": "shopify://shop_images/Commercial.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "settings": {
+        "menu": "",
+        "eyebrow": "OnidaIbibo · Since 1988",
+        "aria_label": "Featured product categories",
+        "nav_label": "Browse product categories",
+        "mobile_height": 640,
+        "fill_viewport": true,
+        "wheel_diameter": 430,
+        "wheel_top": 470,
+        "image_shift": -24,
+        "label_radius": 158,
+        "label_spacing": 60,
+        "image_diameter": 176,
+        "inner_ring_inset": 38,
+        "glow_enabled": true,
+        "glow_intensity": 11,
+        "glow_cool": "#b2e5ff",
+        "glow_warm": "#ffd6b2",
+        "autorotate": true,
+        "interval": 5,
+        "custom_css": ""
+      }
+    },
+    "reveal": {
+      "type": "onida-home-text-reveal",
+      "blocks": {
+        "fact_years": {
+          "type": "fact",
+          "settings": {
+            "number": "38+",
+            "label": "Years of making"
+          }
+        },
+        "fact_products": {
+          "type": "fact",
+          "settings": {
+            "number": "1,900+",
+            "label": "Catalogue products"
+          }
+        },
+        "fact_series": {
+          "type": "fact",
+          "settings": {
+            "number": "32",
+            "label": "Coordinated series"
+          }
+        }
+      },
+      "block_order": [
+        "fact_years",
+        "fact_products",
+        "fact_series"
+      ],
+      "settings": {
+        "eyebrow": "OnidaIbibo · Since 1988",
+        "eyebrow_mobile": "Since 1988",
+        "statement": "Forged in brass. Finished by hand. Fitted in homes across India since 1988.",
+        "highlight_words": "brass., hand., 1988.",
+        "highlight_color": "#7a5c2e",
+        "text_color": "#09304c",
+        "dim_opacity": 12,
+        "pin_height_desktop": 280,
+        "pin_height_mobile": 165,
+        "font_size_desktop_max": 108,
+        "font_size_mobile": 44,
+        "pad_bottom_desktop": 64,
+        "pad_bottom_mobile": 72,
+        "bg": "#f7f5f0"
+      }
+    },
+    "onida_video_slides_aDxNtR": {
+      "type": "onida-video-slides",
+      "blocks": {
+        "slide_gLKdPE": {
+          "type": "slide",
+          "settings": {
+            "video_desktop": "shopify://files/videos/colour faucets.mp4",
+            "focus_d": "center",
+            "focus_m": "center",
+            "placeholder": "ceramic",
+            "eyebrow": "OnidaIbibo · Since 1988",
+            "heading": "Faucet Range",
+            "text": "",
+            "button_label": "",
+            "button_link": "shopify://collections/faucets",
+            "button2_label": "",
+            "button2_link": "",
+            "align_d": "inherit",
+            "align_m": "inherit",
+            "text_color": "",
+            "shade_scale": 100,
+            "rail_label": ""
+          }
+        },
+        "slide_93wP7B": {
+          "type": "slide",
+          "settings": {
+            "video_desktop": "shopify://files/videos/faucets .mp4",
+            "focus_d": "center",
+            "focus_m": "center",
+            "placeholder": "water",
+            "eyebrow": "OnidaIbibo · Since 1988",
+            "heading": "Faucets & Mixers",
+            "text": "",
+            "button_label": "Explore collections",
+            "button_link": "shopify://collections/faucets-mixers",
+            "button2_label": "",
+            "button2_link": "",
+            "align_d": "inherit",
+            "align_m": "inherit",
+            "text_color": "",
+            "shade_scale": 100,
+            "rail_label": ""
+          }
+        },
+        "slide_6WxhqJ": {
+          "type": "slide",
+          "settings": {
+            "video_desktop": "shopify://files/videos/Drainage.mp4",
+            "focus_d": "center",
+            "focus_m": "center",
+            "placeholder": "brass",
+            "eyebrow": "OnidaIbibo · Since 1988",
+            "heading": "Drainers & Channels",
+            "text": "",
+            "button_label": "",
+            "button_link": "shopify://collections/drainage",
+            "button2_label": "",
+            "button2_link": "",
+            "align_d": "inherit",
+            "align_m": "inherit",
+            "text_color": "",
+            "shade_scale": 100,
+            "rail_label": ""
+          }
+        },
+        "slide_CkVapp": {
+          "type": "slide",
+          "settings": {
+            "video_desktop": "shopify://files/videos/Accessories.mp4",
+            "focus_d": "center",
+            "focus_m": "center",
+            "placeholder": "chrome",
+            "eyebrow": "OnidaIbibo · Since 1988",
+            "heading": "Bathroom Accessories",
+            "text": "",
+            "button_label": "",
+            "button_link": "shopify://collections/bath-accessories",
+            "button2_label": "",
+            "button2_link": "",
+            "align_d": "inherit",
+            "align_m": "inherit",
+            "text_color": "",
+            "shade_scale": 100,
+            "rail_label": ""
+          }
+        }
+      },
+      "block_order": [
+        "slide_gLKdPE",
+        "slide_93wP7B",
+        "slide_6WxhqJ",
+        "slide_CkVapp"
+      ],
+      "name": "OnidaIbibo — Video slides",
+      "settings": {
+        "aria_label": "Highlights",
+        "heading_tag": "h2",
+        "hint_label": "Scroll",
+        "eager_first": false,
+        "entry_reveal": false,
+        "margin_top": 0,
+        "margin_bottom": 0,
+        "bg_color": "#0b2233",
+        "text_color": "#f7f5f0",
+        "accent_color": "#d9ceb4",
+        "overlay_color": "#061220",
+        "btn_bg": "#f7f5f0",
+        "btn_text": "#09304c",
+        "d_video_mode": "play",
+        "d_video_cap": "720",
+        "d_portrait": "fit",
+        "d_portrait_pos": "right",
+        "d_backdrop": "blur",
+        "d_transition": "wipe",
+        "d_share": 35,
+        "d_scroll": 150,
+        "d_height": 100,
+        "d_align": "left",
+        "d_valign": "bottom",
+        "d_text_width": 760,
+        "d_title": 104,
+        "d_text_size": 17,
+        "d_pad_side": 72,
+        "d_pad_bottom": 120,
+        "d_overlay": 45,
+        "d_overlay_style": "side",
+        "d_text_motion": "rise",
+        "d_kenburns": true,
+        "d_show_rail": true,
+        "d_show_counter": true,
+        "d_show_hint": true,
+        "m_video_mode": "play",
+        "m_video_cap": "480",
+        "m_transition": "wipe",
+        "m_share": 35,
+        "m_scroll": 130,
+        "m_height": 100,
+        "m_align": "left",
+        "m_valign": "bottom",
+        "m_text_width": 560,
+        "m_title": 44,
+        "m_text_size": 15,
+        "m_pad_side": 22,
+        "m_pad_bottom": 96,
+        "m_overlay": 50,
+        "m_overlay_style": "bottom",
+        "m_text_motion": "rise",
+        "m_kenburns": true,
+        "m_show_rail": true,
+        "m_show_counter": false,
+        "m_show_hint": true
+      }
+    },
+    "products": {
+      "type": "onida-home-products",
+      "disabled": true,
+      "settings": {
+        "source": "collection",
+        "collection": "all-products-range",
+        "products": [],
+        "products_limit": 4,
+        "eyebrow": "New in the catalogue",
+        "heading": "Recently added",
+        "button_label": "Browse all products",
+        "button_link": "/collections/all-products-range",
+        "image_height": 440,
+        "image_height_mobile": 220,
+        "stagger_offset": 110,
+        "show_sku": true,
+        "show_series": true,
+        "columns": "2"
+      }
+    },
+    "stack": {
+      "type": "onida-home-category-stack",
+      "disabled": true,
+      "settings": {
+        "menu": "catalogue-home-categories",
+        "head_eyebrow": "The catalogue",
+        "head_heading": "Shop by category",
+        "head_link_label": "Search by Cat. No.",
+        "head_link_action": "search",
+        "head_link_url": "",
+        "show_counts": false,
+        "chips_count": 3,
+        "image_hover_zoom": true,
+        "respect_header": true,
+        "padding_top": 80,
+        "card_min": 480,
+        "card_max": 600,
+        "stack_offset": 12,
+        "padding_top_mobile": 96,
+        "card_max_mobile": 500,
+        "stack_offset_mobile": 10
+      }
+    },
+    "story": {
+      "type": "onida-home-pinned-story",
+      "blocks": {
+        "story_brass": {
+          "type": "step",
+          "settings": {
+            "icon": "drop",
+            "text": "Forged brass body.",
+            "button_label": "",
+            "button_link": ""
+          }
+        },
+        "story_cartridge": {
+          "type": "step",
+          "settings": {
+            "icon": "ring",
+            "text": "40 mm ceramic cartridge.",
+            "button_label": "",
+            "button_link": ""
+          }
+        },
+        "story_warranty": {
+          "type": "step",
+          "settings": {
+            "icon": "shield",
+            "text": "Ten years, guaranteed.",
+            "button_label": "Explore collections",
+            "button_link": "/collections/all-products-range"
+          }
+        }
+      },
+      "block_order": [
+        "story_brass",
+        "story_cartridge",
+        "story_warranty"
+      ],
+      "disabled": true,
+      "settings": {
+        "title": "Made to last",
+        "image": "shopify://shop_images/Untitled-2_c4fec51f-7d50-49be-aad0-c5577c160f77.jpg",
+        "image_collection": "faucets-mixers",
+        "object_position": "72% 50%",
+        "pin_height": 320,
+        "pin_start": 42,
+        "overlay_strength": 88
+      }
+    },
+    "marquee": {
+      "type": "onida-home-marquee",
+      "disabled": true,
+      "settings": {
+        "source": "collection_list",
+        "collections": [
+          "wonder-collection-range",
+          "ultra-f-collection-range",
+          "knobs-collection",
+          "ultra-collection",
+          "flora-collection",
+          "florance-collection",
+          "polo-collection",
+          "fashion-collection",
+          "aqua-collection",
+          "nano-collection"
+        ],
+        "link": "/collections/faucets",
+        "accessibility_heading": "Browse product series",
+        "padding_top": 130
+      }
+    },
+    "series": {
+      "type": "onida-category-carousel",
+      "disabled": true,
+      "settings": {
+        "source": "collection_list",
+        "collections": [
+          "wonder-collection-range",
+          "ultra-f-collection-range",
+          "knobs-collection",
+          "ultra-collection",
+          "flora-collection",
+          "florance-collection",
+          "polo-collection",
+          "fashion-collection",
+          "aqua-collection",
+          "nano-collection",
+          "loft-collection",
+          "grace-collection-range",
+          "grande-f-collection",
+          "hitz-collection-range",
+          "county-collection",
+          "charm-collection"
+        ],
+        "limit": 30,
+        "eyebrow": "Our series",
+        "title": "One look, every room",
+        "subtitle": "Taps, showers and accessories in a series share one design language.",
+        "card_style": "editorial",
+        "theme": "dark",
+        "show_counts": false,
+        "show_index": true,
+        "show_included_types": true,
+        "end_card_enable": true,
+        "end_card_label": "See all series",
+        "end_card_link": "/collections/faucets",
+        "d_padding_top": 110,
+        "d_padding_bottom": 130,
+        "d_title_size": 56,
+        "d_card_width": 400,
+        "d_card_height": 540,
+        "d_image_height": 380,
+        "d_gap": 20,
+        "d_name_size": 56,
+        "d_show_arrows": true,
+        "d_show_hint": true,
+        "d_hint_text": "Drag or use arrows",
+        "d_wheel_hijack": false,
+        "d_zone_top": 18,
+        "d_zone_bottom": 82,
+        "d_wheel_speed": 115,
+        "d_lerp": 14,
+        "d_drag": true,
+        "d_hover_lift": 8,
+        "d_parallax": 54,
+        "m_padding_top": 48,
+        "m_padding_bottom": 56,
+        "m_title_size": 30,
+        "m_card_width": 76,
+        "m_card_height": 380,
+        "m_image_height": 250,
+        "m_gap": 10,
+        "m_name_size": 40,
+        "m_snap": true,
+        "m_scroll_motion": true,
+        "m_settle_strength": 120,
+        "m_autoplay": true,
+        "m_autoplay_interval": 5,
+        "m_show_progress": true,
+        "m_parallax": true,
+        "motion_level": "full",
+        "bg": "#0b2233",
+        "text": "#f7f5f0",
+        "muted": "#8c9ca8",
+        "eyebrow_color": "#d9ceb4",
+        "card_bg": "#12324a",
+        "card_text": "#f7f5f0",
+        "button_bg": "#f7f5f0",
+        "button_icon": "#09304c",
+        "line": "#455a68",
+        "progress_fill": "#d9ceb4"
+      }
+    },
+    "trade": {
+      "type": "onida-home-trade-panels",
+      "blocks": {
+        "trade_dealers": {
+          "type": "audience",
+          "settings": {
+            "title": "Dealers & retailers",
+            "description": "Range guidance, merchandising support and responsive trade service.",
+            "image": "shopify://shop_images/1-ITALIC-Single-Lever-with-Hose-F-F.jpg",
+            "collection": "faucets-mixers",
+            "link_label_1": "Apply for a dealership",
+            "link_url_1": "",
+            "link_action_1": "open_enquiry",
+            "link_prompt_1": "",
+            "link_label_2": "Request trade price list",
+            "link_url_2": "",
+            "link_action_2": "open_enquiry",
+            "link_prompt_2": "",
+            "link_label_3": "",
+            "link_url_3": "",
+            "link_action_3": "url",
+            "link_prompt_3": ""
+          }
+        },
+        "trade_architects": {
+          "type": "audience",
+          "settings": {
+            "title": "Architects & designers",
+            "description": "Product data and finish support for confident specifications.",
+            "image": "shopify://shop_images/8-TANGO-Sink-Mixer.jpg",
+            "collection": "bath-accessories",
+            "link_label_1": "Request CAD & specs",
+            "link_url_1": "",
+            "link_action_1": "open_enquiry",
+            "link_prompt_1": "",
+            "link_label_2": "Request finish samples",
+            "link_url_2": "",
+            "link_action_2": "open_enquiry",
+            "link_prompt_2": "",
+            "link_label_3": "",
+            "link_url_3": "",
+            "link_action_3": "url",
+            "link_prompt_3": ""
+          }
+        },
+        "trade_contractors": {
+          "type": "audience",
+          "settings": {
+            "title": "Plumbers & contractors",
+            "description": "Find the right fitting, spare or installation resource quickly.",
+            "image": "shopify://shop_images/102-2-Inlet-Diverter-Concealed-Body.jpg",
+            "collection": "pipes-plumbing",
+            "link_label_1": "Find a spare",
+            "link_url_1": "",
+            "link_action_1": "open_search",
+            "link_prompt_1": "",
+            "link_label_2": "Ask for installation guidance",
+            "link_url_2": "",
+            "link_action_2": "open_enquiry",
+            "link_prompt_2": "",
+            "link_label_3": "",
+            "link_url_3": "",
+            "link_action_3": "url",
+            "link_prompt_3": ""
+          }
+        }
+      },
+      "block_order": [
+        "trade_dealers",
+        "trade_architects",
+        "trade_contractors"
+      ],
+      "disabled": true,
+      "settings": {
+        "eyebrow": "For the trade",
+        "heading": "Built with the people who build bathrooms.",
+        "default_active": 1,
+        "height_desktop": 580,
+        "height_mobile_open": 400,
+        "height_mobile_closed": 120,
+        "grow_ratio": 26,
+        "trigger_desktop": "hover"
+      }
+    },
+    "dealers": {
+      "type": "onida-pdp-dealers",
+      "blocks": {
+        "catalogue": {
+          "type": "catalogue",
+          "settings": {
+            "file_url": "",
+            "title": "2026 product catalogue",
+            "meta": "PDF · every Cat. No., dimension and finish",
+            "button_label": "Download"
+          }
+        }
+      },
+      "block_order": [
+        "catalogue"
+      ],
+      "disabled": true,
+      "settings": {
+        "eyebrow": "Where to buy",
+        "heading": "See it, touch it, buy it locally.",
+        "text": "Find an authorised OnidaIbibo partner for product guidance, availability and trade enquiries.",
+        "limit": 3,
+        "show_location": true,
+        "padding_top_desktop": 120,
+        "padding_bottom_desktop": 120,
+        "padding_top_mobile": 44,
+        "padding_bottom_mobile": 44
+      }
+    },
+    "faq": {
+      "type": "onida-home-faq",
+      "blocks": {
+        "faq_1": {
+          "type": "faq",
+          "settings": {
+            "question": "How do I find a product by Cat. No.?",
+            "answer": "<p>Use the search icon in the header and enter the Cat. No. printed in the catalogue or on the product.</p>"
+          }
+        },
+        "faq_2": {
+          "type": "faq",
+          "settings": {
+            "question": "Can I enquire about several products together?",
+            "answer": "<p>Yes. Add products to your enquiry list, set the required quantities and send one consolidated trade enquiry.</p>"
+          }
+        },
+        "faq_3": {
+          "type": "faq",
+          "settings": {
+            "question": "Where can I see OnidaIbibo products in person?",
+            "answer": "<p>Use the dealer locator above to find an authorised partner by city or pincode.</p>"
+          }
+        },
+        "faq_4": {
+          "type": "faq",
+          "settings": {
+            "question": "Are technical drawings and spec sheets available?",
+            "answer": "<p>Available product documents appear on each product page. Architects and contractors can also request missing files through an enquiry.</p>"
+          }
+        },
+        "faq_5": {
+          "type": "faq",
+          "settings": {
+            "question": "How do trade and project prices work?",
+            "answer": "<p>Listed prices are indicative. Send your quantities and project details for special or custom pricing from the OnidaIbibo sales team.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq_1",
+        "faq_2",
+        "faq_3",
+        "faq_4",
+        "faq_5"
+      ],
+      "settings": {
+        "source": "blocks",
+        "eyebrow": "Support",
+        "heading": "Questions, answered",
+        "single_open": true
+      }
+    }
+  },
+  "order": [
+    "onida_hero",
+    "reveal",
+    "onida_video_slides_aDxNtR",
+    "products",
+    "stack",
+    "story",
+    "marquee",
+    "series",
+    "trade",
+    "dealers",
+    "faq"
+  ]
+}

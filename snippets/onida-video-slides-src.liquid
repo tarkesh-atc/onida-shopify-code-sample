@@ -1,0 +1,32 @@
+{%- comment -%}
+  Picks the best mp4 for a device from a Shopify-hosted video.
+  Params: video, cap (largest short side in px, e.g. 480 / 720 / 1080)
+  Returns the biggest mp4 at or under the cap, else the smallest mp4 available.
+{%- endcomment -%}
+{%- liquid
+  assign best = ''
+  assign best_s = 0
+  assign small = ''
+  assign small_s = 99999
+  assign cap_n = cap | plus: 0
+  if video != blank
+    for src in video.sources
+      if src.mime_type == 'video/mp4'
+        assign short = src.width | at_most: src.height
+        if short <= cap_n and short > best_s
+          assign best = src.url
+          assign best_s = short
+        endif
+        if short < small_s
+          assign small = src.url
+          assign small_s = short
+        endif
+      endif
+    endfor
+    if best != blank
+      echo best
+    else
+      echo small
+    endif
+  endif
+-%}

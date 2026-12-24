@@ -1,0 +1,101 @@
+{
+  "settings_schema": {
+    "brand": {
+      "name": "Brand",
+      "logo": "Logo",
+      "logo_width": "Logo width",
+      "favicon": "Favicon"
+    },
+    "typography": {
+      "name": "Typography",
+      "body": "Body font",
+      "heading": "Heading font",
+      "accent": "Accent font",
+      "body_scale": "Body text scale",
+      "heading_scale": "Heading scale",
+      "heading_tracking": "Heading letter spacing"
+    },
+    "colors": {
+      "name": "Color palettes",
+      "primary": "Primary palette",
+      "secondary": "Secondary palette",
+      "neutral": "Neutral palette",
+      "background": "Background",
+      "text": "Text",
+      "accent": "Accent",
+      "border": "Borders",
+      "focus": "Focus ring"
+    },
+    "layout": {
+      "name": "Layout and spacing",
+      "page_width": "Maximum page width",
+      "gutter_desktop": "Desktop page gutter",
+      "gutter_mobile": "Mobile page gutter",
+      "grid_gap_desktop": "Desktop grid gap",
+      "grid_gap_mobile": "Mobile grid gap",
+      "section_spacing_desktop": "Default desktop section spacing",
+      "section_spacing_mobile": "Default mobile section spacing"
+    },
+    "components": {
+      "name": "Components",
+      "radius_small": "Small corner radius",
+      "radius_large": "Large corner radius",
+      "button_radius": "Button corner radius",
+      "card_style": "Card style",
+      "image_fit": "Default image fit"
+    },
+    "motion": {
+      "name": "Motion",
+      "enabled": "Enable motion",
+      "intensity": "Motion intensity",
+      "duration": "Base motion duration",
+      "smooth_scroll": "Smooth anchor scrolling"
+    },
+    "options": {
+      "minimal": "Minimal",
+      "bordered": "Bordered",
+      "elevated": "Elevated",
+      "cover": "Cover",
+      "contain": "Contain",
+      "subtle": "Subtle",
+      "balanced": "Balanced",
+      "expressive": "Expressive"
+    }
+  },
+  "common": {
+    "heading": "Heading",
+    "text": "Text",
+    "color_palette": "Color palette",
+    "primary": "Primary",
+    "secondary": "Secondary",
+    "neutral": "Neutral",
+    "desktop": "Desktop",
+    "mobile": "Mobile",
+    "height": "Height"
+  },
+  "sections": {
+    "header": {
+      "name": "Header",
+      "settings": {
+        "menu": "Menu",
+        "sticky": "Sticky header",
+        "hide_on_scroll": "Hide while scrolling down",
+        "hide_on_scroll_info": "The header returns as soon as the customer scrolls up.",
+        "glass_opacity": "Glass opacity",
+        "glass_blur": "Glass blur",
+        "home_logo_treatment": "Homepage logo treatment",
+        "logo_width": "Logo width",
+        "logo_light": "Automatic light logo",
+        "logo_badge": "Original logo on light glass",
+        "logo_original": "Original logo",
+        "search": "Show search"
+      }
+    },
+    "footer": {
+      "name": "Footer",
+      "blocks": {
+        "menu": "Menu"
+      }
+    }
+  }
+}

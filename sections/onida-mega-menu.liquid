@@ -1,0 +1,245 @@
+{%- comment -%}
+  Mega menu content (desktop panel + mobile drawer levels).
+  Fetched in the background after page load through the Section Rendering API: /?section_id=onida-mega-menu
+  Everything comes from Shopify menus (Theme settings > OnidaIbibo navigation). Nothing is typed in here.
+  The trigger is the first top level link of the main menu that has sub items.
+  Category page: plain list (no hover image). Sub-collection page: 3-image hero (main + two product previews), changes on hover.
+{%- endcomment -%}
+{%- liquid
+  assign nav = settings.nav_menu
+  assign trigger = ''
+  for l in nav.links
+    if l.links.size > 0
+      assign trigger = l
+      break
+    endif
+  endfor
+  assign rows = ''
+  assign rail = ''
+  assign panels = ''
+  assign mrows = ''
+  assign mrail = ''
+  assign mpanels = ''
+  assign mcs = settings.mega_column_sizes | remove: ' ' | split: ','
+  assign mcol = 1
+  assign mrow = 0
+  assign mlim = mcs[0] | plus: 0
+-%}
+{%- if trigger != blank -%}
+{%- for cat in trigger.links -%}
+  {%- assign ci = forloop.index0 -%}
+  {%- capture cimg -%}{%- render 'onida-mega-img', collection: cat.object -%}{%- endcapture -%}
+  {%- assign cp = cimg | strip | split: '|' -%}
+  {%- capture tri -%}{%- render 'onida-mega-tri', collection: cat.object -%}{%- endcapture -%}
+  {%- assign tp = tri | strip | split: '|' -%}
+  {%- capture ini -%}{%- render 'onida-mega-ini', title: cat.title -%}{%- endcapture -%}
+
+  {%- liquid
+    comment
+      Featured / more split. In a category's sub-links:
+      - a link whose URL is "#more" is a divider: links above it are featured (2 columns), links below it form a separate,
+        smaller group headed by the divider's own title (e.g. "More collections").
+      - optional: a link whose URL is "#col" (above the divider) marks where the second featured column starts.
+        Without it the featured links split evenly.
+      No divider = the original single list.
+    endcomment
+    assign split = -1
+    assign cb = -1
+    for sub in cat.links
+      if sub.url contains '#col' and split == -1
+        assign cb = forloop.index0
+      endif
+      if sub.url contains '#more'
+        assign split = forloop.index0
+        break
+      endif
+    endfor
+    assign fhalf = split | plus: 1 | divided_by: 2
+    assign c2n = split | minus: cb | minus: 1
+    if cb > -1
+      assign maxrows = cb | at_least: c2n
+    else
+      assign maxrows = fhalf
+    endif
+    assign brow = maxrows | plus: 2
+    assign lastidx = cat.links.size | minus: 1
+  -%}
+  {%- capture more_html -%}
+    {%- if split > -1 -%}
+      {%- for sub in cat.links -%}
+        {%- if forloop.index0 > split -%}
+          <li><a href="{{ sub.url }}" data-sub="{{ forloop.index0 }}" data-base="{{ sub.url }}">{{ sub.title }}</a></li>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- capture subs_html -%}
+    {%- if split > -1 and split < lastidx -%}<li class="omega__grp" style="grid-column:1/-1;grid-row:1">{{ settings.mega_featured_label | default: 'Featured' }}</li>{%- endif -%}
+    {%- for sub in cat.links -%}
+      {%- assign si = forloop.index0 -%}
+      {%- if split == -1 -%}
+        <li><a href="{{ sub.url }}" data-sub="{{ si }}" data-base="{{ sub.url }}">{{ sub.title }}</a></li>
+      {%- elsif si < split and si != cb -%}
+        {%- liquid
+          if cb > -1 and si < cb
+            assign fc = 1
+            assign fr = si | plus: 2
+          elsif cb > -1
+            assign fc = 2
+            assign fr = si | minus: cb | plus: 1
+          elsif si < fhalf
+            assign fc = 1
+            assign fr = si | plus: 2
+          else
+            assign fc = 2
+            assign fr = si | minus: fhalf | plus: 2
+          endif
+        -%}
+        <li style="grid-column:{{ fc }};grid-row:{{ fr }}"><a href="{{ sub.url }}" data-sub="{{ si }}" data-base="{{ sub.url }}">{{ sub.title }}</a></li>
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if split > -1 and split < lastidx -%}
+      <li class="omega__more" style="grid-column:1/-1;grid-row:{{ brow }}">
+        <span class="omega__grp">{{ cat.links[split].title }}</span>
+        <ul class="omega__more-list">{{ more_html }}</ul>
+      </li>
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- capture msubs_html -%}
+    {%- if split > -1 and split < lastidx -%}<div class="omm__grp">{{ settings.mega_featured_label | default: 'Featured' }}</div>{%- endif -%}
+    {%- for sub in cat.links -%}
+      {%- if split > -1 and forloop.index0 == split -%}
+        {%- if split < lastidx -%}<div class="omm__grp omm__grp--more">{{ sub.title }}</div>{%- endif -%}
+      {%- elsif split > -1 and forloop.index0 == cb -%}
+      {%- else -%}
+        <a class="omm__sub{% if split > -1 and forloop.index0 > split %} omm__sub--more{% endif %}" href="{{ sub.url }}" data-base="{{ sub.url }}"><span>{{ sub.title }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+
+  {%- liquid
+    comment
+      Column placement: "Links per column" (Theme settings > OnidaIbibo navigation) splits the categories,
+      in menu order, into columns. Links beyond the listed counts go in the last column.
+    endcomment
+    assign cstyle = ''
+    if mcs.size > 0
+      if mrow >= mlim and mcol < mcs.size
+        assign mcol = mcol | plus: 1
+        assign mrow = 0
+        assign mi = mcol | minus: 1
+        assign mlim = mcs[mi] | plus: 0
+      endif
+      assign mrow = mrow | plus: 1
+      assign cstyle = 'style="grid-column:' | append: mcol | append: ';grid-row:' | append: mrow | append: '"'
+    endif
+  -%}
+  {%- capture rows -%}{{ rows }}<li {{ cstyle }}>{% if cat.links.size > 0 %}<button type="button" class="omega__row" data-pick="{{ ci }}"><i class="omega__mark"></i><span>{{ cat.title }}</span></button>{% else %}<a class="omega__row omega__row--link" href="{{ cat.url }}"><i class="omega__mark"></i><span>{{ cat.title }}</span><svg class="omega__go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>{% endif %}</li>{%- endcapture -%}
+  {%- capture rail_label -%}<span class="omega__thumb">{% if cp[1] != blank %}<img src="{{ cp[1] }}" alt="" loading="lazy" decoding="async" width="80" height="80">{% else %}<b>{{ ini }}</b>{% endif %}</span><span class="omega__rname">{{ cat.title }}</span>{%- endcapture -%}
+  {%- capture rail -%}
+    {{- rail -}}
+    {%- if cat.links.size > 0 -%}
+      <button type="button" role="tab" class="omega__rtab" aria-selected="false" data-cat="{{ ci }}">{{ rail_label }}</button>
+    {%- else -%}
+      <a class="omega__rtab" href="{{ cat.url }}">{{ rail_label }}</a>
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- capture panels -%}{{ panels }}
+    <div class="omega__panel" role="tabpanel" data-panel="{{ ci }}" hidden>
+      <div class="omega__pcol">
+        <h3>{{ cat.title }}</h3>
+        <ul class="omega__subs" data-subs>{{ subs_html }}</ul>
+        <div class="omega__fin" data-fin data-cat-url="{{ cat.url }}" hidden><span>Finish</span><div class="omega__fin-list" data-fin-list></div></div>
+      </div>
+      <div class="omega__hcol">
+        <div class="omega__hero" data-hero>
+          {% if tp[0] != blank %}<div class="omega__tri">{% for u in tp %}{% if u != blank %}<div><img src="{{ u }}" alt="" loading="lazy" decoding="async" width="{% if forloop.first %}700{% else %}400{% endif %}" height="{% if forloop.first %}600{% else %}400{% endif %}"></div>{% endif %}{% endfor %}</div>{% else %}<span class="omega__ini omega__ini--lg">{{ ini }}</span>{% endif %}
+        </div>
+        <a class="omega__cta" href="{{ cat.url }}" data-viewall data-base="{{ cat.url }}"><span data-viewall-label>View all</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  {%- endcapture -%}
+
+  {%- capture mrows_label -%}<span class="omm__thumb">{% if cp[1] != blank %}<img src="{{ cp[1] }}" alt="" loading="lazy" decoding="async" width="80" height="80">{% else %}<b>{{ ini }}</b>{% endif %}</span><span class="omm__rname">{{ cat.title }}</span>{%- endcapture -%}
+  {%- capture mrows -%}
+    {{- mrows -}}
+    {%- if cat.links.size > 0 -%}
+      <button type="button" class="omm__row" data-m-cat="{{ ci }}">{{ mrows_label }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    {%- else -%}
+      <a class="omm__row omm__row--link" href="{{ cat.url }}">{{ mrows_label }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- capture mrail_label -%}<span class="omm__rthumb">{% if cp[1] != blank %}<img src="{{ cp[1] }}" alt="" loading="lazy" decoding="async" width="72" height="72">{% else %}<b>{{ ini }}</b>{% endif %}</span><span class="omm__rname2">{{ cat.title }}</span>{%- endcapture -%}
+  {%- capture mrail -%}
+    {{- mrail -}}
+    {%- if cat.links.size > 0 -%}
+      <button type="button" class="omm__rtab" data-m-rail="{{ ci }}" aria-selected="false">{{ mrail_label }}</button>
+    {%- else -%}
+      <a class="omm__rtab" href="{{ cat.url }}">{{ mrail_label }}</a>
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- capture mpanels -%}{{ mpanels }}
+    <div class="omm__panel" data-m-panel="{{ ci }}" hidden>
+      <div class="omm__scroll">
+        <div class="omm__hero">{% if cp[0] != blank %}<img src="{{ cp[0] }}" alt="" loading="lazy" decoding="async" width="700" height="500">{% else %}<span class="omega__ini omega__ini--lg">{{ ini }}</span>{% endif %}</div>
+        <h3>{{ cat.title }}</h3>
+        {{ msubs_html }}
+        <div class="omm__fin" data-fin data-cat-url="{{ cat.url }}" hidden><span>Finish</span><div class="omm__fin-list" data-fin-list></div></div>
+      </div>
+      <a class="omm__viewall" href="{{ cat.url }}" data-viewall data-base="{{ cat.url }}"><span data-viewall-label>View all</span></a>
+    </div>
+  {%- endcapture -%}
+{%- endfor -%}
+
+{%- capture msi -%}{"syn":{{ settings.mega_search_synonyms | json }},"items":[{%- for cat in trigger.links -%}{%- unless forloop.first -%},{%- endunless -%}{"t":{{ cat.title | json }},"u":{{ cat.url | json }},"p":""}{%- for sub in cat.links -%}{%- unless sub.url contains '#' -%},{"t":{{ sub.title | json }},"u":{{ sub.url | json }},"p":{{ cat.title | json }}}{%- endunless -%}{%- endfor -%}{%- endfor -%}]}{%- endcapture -%}
+{%- capture msico -%}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>{%- endcapture -%}
+<div data-mega-payload>
+  <div data-mega-desktop>
+    <div class="omega__top">
+      <div class="omega__tabs" role="tablist" data-tabs>
+        <button type="button" role="tab" aria-selected="true" data-mode="cat">Categories</button>
+        <i class="omega__ind" data-ind></i>
+      </div>
+      <div class="omega__acts">
+        {%- if settings.mega_search_desktop -%}<label class="omega__search">{{ msico }}<input type="search" data-msearch="d" placeholder="{{ settings.mega_search_placeholder | escape }}" aria-label="Search categories" autocomplete="off" enterkeyhint="go"></label>{%- endif -%}
+        <button type="button" class="omega__x" data-mega-close aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </div>
+
+    <div class="omega__body">
+      {%- if settings.mega_search_desktop -%}<div class="msr msr--d" data-msearch-results="d" hidden></div><script type="application/json" data-mega-index>{{ msi }}</script>{%- endif -%}
+      <section class="omega__view" data-view="cat">
+        <div class="omega__pick" data-stage="pick">
+          <ul class="omega__rows"{% if mcs.size > 0 %} style="grid-template-columns:repeat({{ mcs.size }},minmax(0,1fr))!important"{% endif %}>{{ rows }}</ul>
+        </div>
+        <div class="omega__browse" data-stage="browse" hidden>
+          <div class="omega__bbar"><button type="button" class="omega__back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Back</button></div>
+          <div class="omega__bgrid">
+            <div class="omega__railwrap"><div class="omega__rail" role="tablist" aria-orientation="vertical" data-rail>{{ rail }}</div></div>
+            <div class="omega__panels">{{ panels }}</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div data-mega-mobile-content>
+    <div class="omm__lvl" data-m-level="1" hidden>
+      <div class="omm__bar"><button type="button" class="omm__back" data-m-back="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Menu</button></div>
+      {%- if settings.mega_search_mobile -%}<div class="omm__search"><label class="omm__sfield">{{ msico }}<input type="search" data-msearch="m" placeholder="{{ settings.mega_search_placeholder | escape }}" aria-label="Search categories" autocomplete="off" enterkeyhint="go"></label></div>{%- endif -%}
+      <div class="omm__body">
+        {%- if settings.mega_search_mobile -%}<div class="msr msr--m" data-msearch-results="m" hidden></div><script type="application/json" data-mega-index>{{ msi }}</script>{%- endif -%}
+        <div class="omm__view" data-m-view="cat">{{ mrows }}</div>
+      </div>
+    </div>
+    <div class="omm__lvl" data-m-level="2" hidden>
+      <div class="omm__bar"><button type="button" class="omm__back" data-m-back="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Back</button></div>
+      <div class="omm__split"><div class="omm__rail" role="tablist" aria-orientation="vertical">{{ mrail }}</div><div class="omm__panels">{{ mpanels }}</div></div>
+    </div>
+  </div>
+</div>
+{%- endif -%}
+{% schema %}
+{ "name": "Mega menu content", "settings": [] }
+{% endschema %}
+

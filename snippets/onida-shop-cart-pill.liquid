@@ -1,0 +1,10 @@
+{% doc %}
+  Renders the sticky cart summary and falls back to the cart page.
+
+  @param {section} section - Parent section.
+{% enddoc %}
+{% if section.settings.enable_cart_pill %}
+  <button class="onida-shop-cart-pill" type="button" data-shop-cart-pill hidden>
+    <span><strong>View list</strong><small data-list-summary></small></span><i aria-hidden="true">→</i>
+  </button>
+{% endif %}

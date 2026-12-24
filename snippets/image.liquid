@@ -1,0 +1,30 @@
+{% doc %}
+  Renders an image, wrapped in a link when a URL is given.
+
+  @param {image} image - The image to be rendered
+  @param {string} [url] - An optional destination URL for the image
+  @param {string} [class] - Optional class to be added to the image wrapper
+  @param {number} [width] - The highest resolution width of the image to be rendered
+
+  @example
+  {% render 'image', image: product.featured_image, url: product.url, width: 400 %}
+{% enddoc %}
+
+{% liquid
+  assign width = width | default: image.width
+
+  if url
+    assign wrapper = 'a'
+  else
+    assign wrapper = 'div'
+  endif
+%}
+
+<{{ wrapper }}
+  class="image {{ class }}"
+  {% if url %}
+    href="{{ url }}"
+  {% endif %}
+>
+  {{ image | image_url: width: width | image_tag }}
+</{{ wrapper }}>

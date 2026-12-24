@@ -1,0 +1,131 @@
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="{{ settings.color_primary_background }}">
+
+{%- liquid
+  assign brand = shop.name
+  unless shop.name contains 'OnidaIbibo'
+    assign brand = 'OnidaIbibo Bath Accessories & Faucets'
+  endunless
+  assign brand_desc = 'OnidaIbibo Bath Accessories & Faucets: faucets, showers, health faucets and bath accessories in chrome and PVD finishes, made in Jalandhar since 1988. Shop online or find a dealer near you.'
+
+  assign seo_title = page_title | replace: 'Onida Bath Fittings', brand | replace: 'Onida Bath Fitting', brand
+  assign seo_desc = page_description | replace: '&amp;', '&' | replace: 'Onida Bath Fittings', brand | replace: 'Onida Bath Fitting', brand
+  if request.page_type == 'index'
+    if seo_title == blank or seo_title == brand
+      assign seo_title = brand | append: ' | Faucets, Showers & Bath Fittings'
+    endif
+    if true
+      assign seo_desc = brand_desc
+    endif
+  endif
+  if seo_desc == blank
+    assign seo_desc = brand_desc
+  endif
+
+  assign share_image = page_image
+  if request.page_type == 'index' or share_image == blank
+    assign share_image = images['onida-share.jpg'] | default: page_image
+  endif
+
+  assign og_title = seo_title | default: brand
+  assign og_url = canonical_url | default: request.origin
+  assign og_type = 'website'
+  assign og_description = seo_desc
+
+  if request.page_type == 'product'
+    assign og_type = 'product'
+  elsif request.page_type == 'article'
+    assign og_type = 'article'
+  elsif request.page_type == 'password'
+    assign og_url = request.origin
+  endif
+%}
+
+<meta
+  property="og:site_name"
+  content="{{ brand | escape }}"
+>
+<meta
+  property="og:url"
+  content="{{ og_url }}"
+>
+<meta
+  property="og:title"
+  content="{{ og_title | escape }}"
+>
+<meta
+  property="og:type"
+  content="{{ og_type }}"
+>
+<meta
+  property="og:description"
+  content="{{ og_description | escape }}"
+>
+
+{%- if share_image -%}
+  <meta
+    property="og:image"
+    content="http:{{ share_image | image_url: width: 1200 }}"
+  >
+  <meta
+    property="og:image:secure_url"
+    content="https:{{ share_image | image_url: width: 1200 }}"
+  >
+  <meta
+    property="og:image:width"
+    content="{% if share_image.width > 1200 %}1200{% else %}{{ share_image.width }}{% endif %}"
+  >
+  <meta
+    property="og:image:height"
+    content="{% if share_image.width > 1200 %}{{ share_image.height | times: 1200 | divided_by: share_image.width }}{% else %}{{ share_image.height }}{% endif %}"
+  >
+{%- endif -%}
+
+{%- if request.page_type == 'product' -%}
+  <script type="application/ld+json">
+    {{ product | structured_data }}
+  </script>
+
+  <meta
+    property="og:price:amount"
+    content="{{ product.price | money_without_currency | strip_html }}"
+  >
+  <meta
+    property="og:price:currency"
+    content="{{ cart.currency.iso_code }}"
+  >
+{%- endif -%}
+
+<meta
+  name="twitter:card"
+  content="summary_large_image"
+>
+<meta
+  name="twitter:title"
+  content="{{ og_title | escape }}"
+>
+<meta
+  name="twitter:description"
+  content="{{ og_description | escape }}"
+>
+
+<title>
+  {{ seo_title }}
+  {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+  {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
+  {%- unless seo_title contains brand %} &ndash; {{ brand }}{% endunless -%}
+</title>
+
+<link
+  rel="canonical"
+  href="{{ canonical_url }}"
+>
+
+{% if seo_desc != blank %}
+  <meta
+    name="description"
+    content="{{ seo_desc | escape }}"
+  >
+{% endif %}

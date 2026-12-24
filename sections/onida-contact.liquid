@@ -1,0 +1,424 @@
+{{ 'onida-contact.css' | asset_url | stylesheet_tag }}
+
+{%- comment -%}
+  Email, phone numbers and unit addresses come from Theme settings > OnidaIbibo — Contact details & Enquiry,
+  the same source as the footer, header call icon and product pages.
+{%- endcomment -%}
+{%- liquid
+  assign has_channels = false
+  assign has_topics = false
+  assign has_stats = false
+  assign has_badges = false
+  for block in section.blocks
+    case block.type
+      when 'channel'
+        assign has_channels = true
+      when 'topic'
+        assign has_topics = true
+      when 'stat'
+        assign has_stats = true
+      when 'badge'
+        assign has_badges = true
+    endcase
+  endfor
+  assign unit_count = 0
+  for i in (1..3)
+    assign kc = 'unit_' | append: i | append: '_company'
+    assign ka = 'unit_' | append: i | append: '_address'
+    if settings[kc] != blank or settings[ka] != blank
+      assign unit_count = unit_count | plus: 1
+    endif
+  endfor
+  assign audience = section.settings.audience | default: 'Contact page'
+-%}
+{%- capture main_phone -%}{% render 'onida-main-phone' %}{%- endcapture -%}
+{%- assign first_phone = main_phone | remove: ' ' | remove: '-' | remove: '(' | remove: ')' -%}
+{%- capture contact_wa -%}{% render 'onida-wa-number' %}{%- endcapture -%}
+
+{%- capture general_request -%}
+  data-enquiry-request="{{ section.settings.general_label | handleize }}"
+  data-request-key="contact-{{ section.id }}-general"
+  data-request-label="{{ section.settings.general_label | escape }}"
+  data-request-audience="{{ audience | escape }}"
+  data-request-prefix="CON"
+  data-request-prompt="{{ section.settings.general_prompt | escape }}"
+{%- endcapture -%}
+
+<div class="oc" data-oc id="oc-{{ section.id }}">
+  <section class="oc-hero" data-oc-hero aria-labelledby="oc-title-{{ section.id }}">
+    <div class="oc-wrap">
+      <div class="oc-hero__top">
+        {% if section.settings.eyebrow != blank %}<p class="oc-kicker">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+        <h1 class="oc-hero__title" id="oc-title-{{ section.id }}">{{ section.settings.heading | default: page.title | escape }}</h1>
+      </div>
+      <div class="oc-hero__grid">
+        <div class="oc-hero__aside">
+          {% if section.settings.intro != blank %}<p class="oc-hero__intro">{{ section.settings.intro | escape }}</p>{% endif %}
+          {% if section.settings.general_label != blank %}
+            <button type="button" class="oc-btn oc-btn--navy" {{ general_request }}>{{ section.settings.general_label | escape }}{% render 'onida-icon', name: 'arrow-right' %}</button>
+          {% endif %}
+          {% if section.settings.reply_note != blank or section.settings.hours != blank %}
+            <p class="oc-hero__note">
+              {% if section.settings.reply_note != blank %}<span><i class="oc-dot" aria-hidden="true"></i>{{ section.settings.reply_note | escape }}</span>{% endif %}
+              {% if section.settings.hours != blank %}<span>{% render 'onida-icon', name: 'clock' %}{{ section.settings.hours | escape }}</span>{% endif %}
+            </p>
+          {% endif %}
+        </div>
+
+        <dl class="oc-dir">
+          {% for i in (1..3) %}
+            {%- liquid
+              assign k = 'unit_' | append: i
+              assign k_label = k | append: '_label'
+              assign k_company = k | append: '_company'
+              assign k_address = k | append: '_address'
+              assign k_phones = k | append: '_phones'
+              assign k_map = k | append: '_map_url'
+              assign u_company = settings[k_company]
+              assign u_address = settings[k_address]
+              assign u_phones = settings[k_phones] | newline_to_br | split: '<br />'
+              assign u_map = settings[k_map]
+              assign u_line = u_address | newline_to_br | strip_newlines | replace: '<br />', ', '
+            -%}
+            {% if u_company != blank or u_address != blank %}
+              <div class="oc-dir__row oc-dir__row--tel oc-dir__row--unit">
+                <dt class="oc-dir__label">{% render 'onida-icon', name: 'location' %}<span>{{ settings[k_label] | escape }}</span></dt>
+                <dd class="oc-dir__value">
+                  <ul role="list">
+                    {% for raw in u_phones %}
+                      {%- assign line = raw | strip -%}
+                      {% if line != blank %}<li><a href="tel:{{ line | remove: ' ' | remove: '-' | remove: '(' | remove: ')' }}">{{ line | escape }}</a></li>{% endif %}
+                    {% endfor %}
+                  </ul>
+                  <p class="oc-dir__note oc-dir__note--unit">{% if u_company != blank %}<strong>{{ u_company | escape }}</strong>{% endif %}{% if u_line != blank %}<span>{{ u_line | escape }}</span>{% endif %}</p>
+                  {% if u_map != blank and section.settings.directions_label != blank %}
+                    <a class="oc-arrow-link" href="{{ u_map }}" target="_blank" rel="noopener">{{ section.settings.directions_label | escape }}{% render 'onida-icon', name: 'arrow-up-right' %}<span class="visually-hidden"> (opens in a new tab)</span></a>
+                  {% endif %}
+                </dd>
+              </div>
+            {% endif %}
+          {% endfor %}
+
+          {% if settings.sales_email != blank %}
+            <div class="oc-dir__row oc-dir__row--mailto">
+              <dt class="oc-dir__label">{% render 'onida-icon', name: 'mail' %}<span>{{ section.settings.email_title | escape }}</span></dt>
+              <dd class="oc-dir__value">
+                <ul role="list"><li><a href="mailto:{{ settings.sales_email | strip }}">{{ settings.sales_email | escape }}</a></li></ul>
+                {% if section.settings.email_note != blank %}<p class="oc-dir__note">{{ section.settings.email_note | escape }}</p>{% endif %}
+                {% if contact_wa != blank and section.settings.whatsapp_label != blank %}
+                  <a class="oc-arrow-link" href="https://wa.me/{{ contact_wa }}" target="_blank" rel="noopener">{{ section.settings.whatsapp_label | escape }}{% render 'onida-icon', name: 'arrow-up-right' %}<span class="visually-hidden"> (opens in a new tab)</span></a>
+                {% endif %}
+              </dd>
+            </div>
+          {% endif %}
+
+          {% if has_channels %}
+            {% for block in section.blocks %}
+              {% if block.type == 'channel' %}
+                {%- assign lines = block.settings.lines | newline_to_br | split: '<br />' -%}
+                <div class="oc-dir__row oc-dir__row--{{ block.settings.link_type }}" {{ block.shopify_attributes }}>
+                  <dt class="oc-dir__label">{% render 'onida-icon', name: block.settings.icon %}<span>{{ block.settings.title | escape }}</span></dt>
+                  <dd class="oc-dir__value">
+                    <ul role="list">
+                      {% for raw in lines %}
+                        {%- assign line = raw | strip -%}
+                        {% if line != blank %}
+                          <li>
+                            {%- case block.settings.link_type -%}
+                              {%- when 'tel' -%}<a href="tel:{{ line | remove: ' ' | remove: '(' | remove: ')' }}">{{ line | escape }}</a>
+                              {%- when 'mailto' -%}<a href="mailto:{{ line }}">{{ line | escape }}</a>
+                              {%- when 'url' -%}<a href="{{ block.settings.url }}" target="_blank" rel="noopener">{{ line | escape }}</a>
+                              {%- else -%}<span>{{ line | escape }}</span>
+                            {%- endcase -%}
+                          </li>
+                        {% endif %}
+                      {% endfor %}
+                    </ul>
+                    {% if block.settings.note != blank %}<p class="oc-dir__note">{{ block.settings.note | escape }}</p>{% endif %}
+                    {% if block.settings.button_label != blank and block.settings.url != blank %}
+                      <a class="oc-arrow-link" href="{{ block.settings.url }}" target="_blank" rel="noopener">{{ block.settings.button_label | escape }}{% render 'onida-icon', name: 'arrow-up-right' %}<span class="visually-hidden"> (opens in a new tab)</span></a>
+                    {% endif %}
+                  </dd>
+                </div>
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  {% if has_topics %}
+    <section class="oc-topics" aria-labelledby="oc-topics-{{ section.id }}">
+      <div class="oc-wrap oc-split">
+        <header class="oc-split__head">
+          {% if section.settings.topics_eyebrow != blank %}<p class="oc-kicker">{{ section.settings.topics_eyebrow | escape }}</p>{% endif %}
+          <h2 id="oc-topics-{{ section.id }}">{{ section.settings.topics_heading | escape }}</h2>
+          {% if section.settings.topics_text != blank %}<p>{{ section.settings.topics_text | escape }}</p>{% endif %}
+        </header>
+        <ul class="oc-list" role="list">
+          {% for block in section.blocks %}
+            {% if block.type == 'topic' and block.settings.title != blank %}
+              <li {{ block.shopify_attributes }}>
+                <button
+                  type="button"
+                  class="oc-list__item"
+                  data-enquiry-request="{{ block.settings.title | handleize }}"
+                  data-request-key="contact-{{ block.id }}"
+                  data-request-label="{{ block.settings.title | escape }}"
+                  data-request-audience="{{ audience | escape }}"
+                  data-request-prefix="CON"
+                  data-request-prompt="{{ block.settings.prompt | default: section.settings.general_prompt | escape }}"
+                >
+                  <span class="oc-list__icon">{% render 'onida-icon', name: block.settings.icon %}</span>
+                  <span class="oc-list__text">
+                    <span class="oc-list__title">{{ block.settings.title | escape }}</span>
+                    {% if block.settings.description != blank %}<span class="oc-list__desc">{{ block.settings.description | escape }}</span>{% endif %}
+                  </span>
+                  <span class="oc-list__go" aria-hidden="true">{% render 'onida-icon', name: 'arrow-right' %}</span>
+                </button>
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if unit_count > 0 %}
+    <section class="oc-places" id="oc-places-{{ section.id }}" aria-labelledby="oc-places-title-{{ section.id }}">
+      <div class="oc-wrap">
+        <header class="oc-places__head">
+          {% if section.settings.places_eyebrow != blank %}<p class="oc-kicker">{{ section.settings.places_eyebrow | escape }}</p>{% endif %}
+          <h2 id="oc-places-title-{{ section.id }}">{{ section.settings.places_heading | escape }}</h2>
+          {% if section.settings.places_text != blank %}<p>{{ section.settings.places_text | escape }}</p>{% endif %}
+        </header>
+        <div class="oc-places__grid">
+          {% for i in (1..3) %}
+            {%- liquid
+              assign k = 'unit_' | append: i
+              assign k_label = k | append: '_label'
+              assign k_company = k | append: '_company'
+              assign k_address = k | append: '_address'
+              assign k_phones = k | append: '_phones'
+              assign k_map = k | append: '_map_url'
+              assign k_search = k | append: '_map_search'
+              assign k_gstin = k | append: '_gstin'
+              assign k_note = k | append: '_note'
+              assign u_label = settings[k_label]
+              assign u_company = settings[k_company]
+              assign u_address = settings[k_address]
+              assign u_phones = settings[k_phones]
+              assign u_map = settings[k_map]
+              assign u_gstin = settings[k_gstin]
+              assign u_note = settings[k_note]
+              assign address_one_line = u_address | newline_to_br | strip_newlines | replace: '<br />', ', '
+              assign map_query = settings[k_search] | default: address_one_line
+              assign phone_lines = u_phones | newline_to_br | split: '<br />'
+            -%}
+            {% if u_company != blank or u_address != blank %}
+              <article class="oc-place">
+                {% if section.settings.show_maps and map_query != blank %}
+                  <div class="oc-place__map">
+                    <iframe src="https://maps.google.com/maps?q={{ map_query | url_encode }}&z=15&output=embed" title="{{ u_company | escape }} on Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    {% if u_label != blank %}<span class="oc-place__tag">{% render 'onida-icon', name: 'factory' %}{{ u_label | escape }}</span>{% endif %}
+                  </div>
+                {% elsif u_label != blank %}
+                  <span class="oc-place__tag oc-place__tag--plain">{% render 'onida-icon', name: 'factory' %}{{ u_label | escape }}</span>
+                {% endif %}
+                {% if u_company != blank %}<h3>{{ u_company | escape }}</h3>{% endif %}
+                {% if u_address != blank %}<address>{{ u_address | escape | newline_to_br }}</address>{% endif %}
+                <dl class="oc-place__facts">
+                  {% if u_phones != blank %}
+                    <div>
+                      <dt>{{ section.settings.phone_label | escape }}</dt>
+                      <dd>
+                        {% for raw in phone_lines %}
+                          {%- assign line = raw | strip -%}
+                          {% if line != blank %}<a class="oc-place__tel" href="tel:{{ line | remove: ' ' | remove: '-' | remove: '(' | remove: ')' }}">{{ line | escape }}</a>{% endif %}
+                        {% endfor %}
+                      </dd>
+                    </div>
+                  {% endif %}
+                  {% if u_gstin != blank %}
+                    <div>
+                      <dt>{{ section.settings.gstin_label | default: 'GSTIN' | escape }}</dt>
+                      <dd>{{ u_gstin | escape }}
+                        <button type="button" class="oc-copy" data-oc-copy="{{ u_gstin | escape }}" data-oc-copied="{{ section.settings.copied_label | escape }}" aria-label="{{ section.settings.copy_label | escape }} {{ section.settings.gstin_label | escape }}">{% render 'onida-icon', name: 'copy' %}<span>{{ section.settings.copy_label | escape }}</span></button>
+                      </dd>
+                    </div>
+                  {% endif %}
+                  {% if u_note != blank %}<div><dt>{{ section.settings.note_label | escape }}</dt><dd>{{ u_note | escape }}</dd></div>{% endif %}
+                </dl>
+                <div class="oc-place__actions">
+                  {% if u_map != blank and section.settings.directions_label != blank %}
+                    <a class="oc-arrow-link" href="{{ u_map }}" target="_blank" rel="noopener">{{ section.settings.directions_label | escape }}{% render 'onida-icon', name: 'arrow-up-right' %}<span class="visually-hidden"> (opens in a new tab)</span></a>
+                  {% endif %}
+                  {% if u_address != blank and section.settings.copy_address_label != blank %}
+                    <button type="button" class="oc-arrow-link oc-arrow-link--btn" data-oc-copy="{{ u_company | escape }}, {{ address_one_line | escape }}" data-oc-copied="{{ section.settings.copied_label | escape }}"><span>{{ section.settings.copy_address_label | escape }}</span>{% render 'onida-icon', name: 'copy' %}</button>
+                  {% endif %}
+                </div>
+              </article>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if has_stats or has_badges %}
+    <section class="oc-trust" aria-labelledby="oc-trust-{{ section.id }}">
+      <div class="oc-wrap">
+        <header class="oc-places__head">
+          {% if section.settings.trust_eyebrow != blank %}<p class="oc-kicker">{{ section.settings.trust_eyebrow | escape }}</p>{% endif %}
+          <h2 id="oc-trust-{{ section.id }}">{{ section.settings.trust_heading | escape }}</h2>
+          {% if section.settings.trust_text != blank %}<p>{{ section.settings.trust_text | escape }}</p>{% endif %}
+        </header>
+        {% if has_stats %}
+          <ul class="oc-stats" role="list">
+            {% for block in section.blocks %}
+              {% if block.type == 'stat' and block.settings.number != blank %}
+                <li {{ block.shopify_attributes }}><strong>{{ block.settings.number | escape }}</strong><span>{{ block.settings.label | escape }}</span></li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% if has_badges %}
+          <ul class="oc-points" role="list">
+            {% for block in section.blocks %}
+              {% if block.type == 'badge' and block.settings.title != blank %}
+                <li {{ block.shopify_attributes }}>
+                  {% render 'onida-icon', name: block.settings.icon %}
+                  <div><h3>{{ block.settings.title | escape }}</h3>{% if block.settings.text != blank %}<p>{{ block.settings.text | escape }}</p>{% endif %}</div>
+                </li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if section.settings.show_bar %}
+    <div class="oc-bar" data-oc-bar>
+      {% if first_phone != blank and section.settings.bar_call_label != blank %}
+        <a class="oc-btn oc-btn--ghost" href="tel:{{ first_phone }}">{% render 'onida-icon', name: 'phone' %}{{ section.settings.bar_call_label | escape }}</a>
+      {% endif %}
+      {% if section.settings.general_label != blank %}
+        <button type="button" class="oc-btn oc-btn--light" {{ general_request }}>{{ section.settings.bar_enquiry_label | default: section.settings.general_label | escape }}</button>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById('oc-{{ section.id }}');
+    if (!root) return;
+    root.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-oc-copy]');
+      if (!button || !navigator.clipboard) return;
+      navigator.clipboard.writeText(button.dataset.ocCopy).then(function () {
+        var label = button.querySelector('span');
+        if (!label) return;
+        if (!button.dataset.ocLabel) button.dataset.ocLabel = label.textContent;
+        label.textContent = button.dataset.ocCopied || 'Copied';
+        button.classList.add('is-copied');
+        clearTimeout(button._ocTimer);
+        button._ocTimer = setTimeout(function () {
+          label.textContent = button.dataset.ocLabel;
+          button.classList.remove('is-copied');
+        }, 2000);
+      });
+    });
+    var bar = root.querySelector('[data-oc-bar]');
+    var hero = root.querySelector('[data-oc-hero]');
+    if (bar && hero && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        bar.classList.toggle('is-visible', !entries[0].isIntersecting);
+      }).observe(hero);
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "OnidaIbibo contact page",
+  "tag": "div",
+  "class": "onida-contact-section",
+  "settings": [
+    { "type": "header", "content": "Intro" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Contact" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Talk to the people who make it." },
+    { "type": "textarea", "id": "intro", "label": "Intro", "default": "Questions about a product, a project or a dealership? Our team in Jalandhar answers every call and enquiry personally." },
+    { "type": "text", "id": "hours", "label": "Opening hours", "info": "For example Mon to Sat, 9:30 am to 6:30 pm. Leave blank to hide." },
+    { "type": "text", "id": "reply_note", "label": "Reply promise", "default": "Replies within one working day" },
+    { "type": "text", "id": "watermark", "label": "Background number", "default": "1988" },
+    { "type": "text", "id": "places_link_label", "label": "Addresses button label", "default": "See our addresses" },
+    { "type": "header", "content": "Contact details" },
+    { "type": "paragraph", "content": "Phone numbers, email and both unit addresses come from Theme settings > OnidaIbibo — Contact details & Enquiry, the same as the footer." },
+    { "type": "text", "id": "email_title", "label": "Email label", "default": "Email us" },
+    { "type": "text", "id": "email_note", "label": "Email note", "default": "For quotes, catalogues and documents." },
+    { "type": "text", "id": "whatsapp_label", "label": "WhatsApp link label", "info": "Leave empty to hide.", "default": "Chat on WhatsApp" },
+    { "type": "header", "content": "Enquiry form" },
+    { "type": "text", "id": "general_label", "label": "Main button label", "info": "Opens the enquiry slider.", "default": "Send an enquiry" },
+    { "type": "text", "id": "general_prompt", "label": "Main form question", "default": "How can we help you?" },
+    { "type": "text", "id": "audience", "label": "Recorded source", "info": "Saved with every enquiry sent from this page.", "default": "Contact page" },
+    { "type": "header", "content": "Topics" },
+    { "type": "text", "id": "topics_eyebrow", "label": "Eyebrow", "default": "Start an enquiry" },
+    { "type": "text", "id": "topics_heading", "label": "Heading", "default": "What can we help with?" },
+    { "type": "textarea", "id": "topics_text", "label": "Text", "default": "Pick a topic and send a short form. It goes straight to the right person at OnidaIbibo." },
+    { "type": "text", "id": "topic_cta", "label": "Card action label", "default": "Start enquiry" },
+    { "type": "header", "content": "Addresses" },
+    { "type": "text", "id": "places_eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "places_heading", "label": "Heading", "default": "Find us" },
+    { "type": "textarea", "id": "places_text", "label": "Text", "default": "Visit our head office, or use the delivery address for consignments and invoicing." },
+    { "type": "checkbox", "id": "show_maps", "label": "Show maps", "default": true },
+    { "type": "text", "id": "directions_label", "label": "Directions button", "default": "Get directions" },
+    { "type": "text", "id": "copy_address_label", "label": "Copy address button", "default": "Copy address" },
+    { "type": "text", "id": "copy_label", "label": "Copy button", "default": "Copy" },
+    { "type": "text", "id": "copied_label", "label": "Copied message", "default": "Copied" },
+    { "type": "text", "id": "phone_label", "label": "Phone label", "default": "Phone" },
+    { "type": "text", "id": "gstin_label", "label": "GSTIN label", "default": "GSTIN" },
+    { "type": "text", "id": "hours_label", "label": "Hours label", "default": "Hours" },
+    { "type": "text", "id": "note_label", "label": "Note label", "default": "Note" },
+    { "type": "header", "content": "Trust" },
+    { "type": "text", "id": "trust_eyebrow", "label": "Eyebrow", "default": "Why OnidaIbibo" },
+    { "type": "text", "id": "trust_heading", "label": "Heading", "default": "Made in Jalandhar. Trusted across India." },
+    { "type": "textarea", "id": "trust_text", "label": "Text" },
+    { "type": "header", "content": "Mobile action bar" },
+    { "type": "checkbox", "id": "show_bar", "label": "Show bar after scrolling", "default": true },
+    { "type": "text", "id": "bar_call_label", "label": "Call label", "info": "Calls the main phone from Theme settings.", "default": "Call" },
+    { "type": "text", "id": "bar_enquiry_label", "label": "Enquiry label", "default": "Send an enquiry" }
+  ],
+  "blocks": [
+    { "type": "channel", "name": "Extra contact row", "limit": 4, "settings": [
+      { "type": "paragraph", "content": "For extra rows such as opening hours. Phones, email and addresses come from Theme settings." },
+      { "type": "select", "id": "icon", "label": "Icon", "options": [{ "value": "phone", "label": "Phone" }, { "value": "mail", "label": "Email" }, { "value": "location", "label": "Location" }, { "value": "whatsapp", "label": "WhatsApp" }, { "value": "clock", "label": "Clock" }, { "value": "building", "label": "Building" }], "default": "phone" },
+      { "type": "text", "id": "title", "label": "Title", "default": "Call us" },
+      { "type": "text", "id": "note", "label": "Note" },
+      { "type": "textarea", "id": "lines", "label": "Details", "info": "One per line. Each phone number or email becomes its own link." },
+      { "type": "select", "id": "link_type", "label": "Link each line as", "options": [{ "value": "tel", "label": "Phone number" }, { "value": "mailto", "label": "Email address" }, { "value": "url", "label": "Link below" }, { "value": "none", "label": "Plain text" }], "default": "tel" },
+      { "type": "url", "id": "url", "label": "Link" },
+      { "type": "text", "id": "button_label", "label": "Link label" }
+    ] },
+    { "type": "topic", "name": "Enquiry topic", "limit": 6, "settings": [
+      { "type": "select", "id": "icon", "label": "Icon", "options": [{ "value": "faucet", "label": "Faucet" }, { "value": "users", "label": "People" }, { "value": "box", "label": "Box" }, { "value": "wrench", "label": "Service" }, { "value": "document", "label": "Document" }, { "value": "truck", "label": "Delivery" }, { "value": "enquiry", "label": "Enquiry" }], "default": "faucet" },
+      { "type": "text", "id": "title", "label": "Title", "info": "Also saved as the request name with the form.", "default": "Product enquiry" },
+      { "type": "textarea", "id": "description", "label": "Description" },
+      { "type": "text", "id": "prompt", "label": "Form question", "info": "Heading of the message box in the enquiry slider." }
+    ] },
+    { "type": "stat", "name": "Stat", "limit": 4, "settings": [
+      { "type": "text", "id": "number", "label": "Number", "default": "38+" },
+      { "type": "text", "id": "label", "label": "Label", "default": "Years of making" }
+    ] },
+    { "type": "badge", "name": "Trust point", "limit": 4, "settings": [
+      { "type": "select", "id": "icon", "label": "Icon", "options": [{ "value": "shield", "label": "Shield" }, { "value": "factory", "label": "Factory" }, { "value": "receipt", "label": "Invoice" }, { "value": "users", "label": "People" }, { "value": "award", "label": "Award" }, { "value": "truck", "label": "Delivery" }], "default": "shield" },
+      { "type": "text", "id": "title", "label": "Title", "default": "Ten-year guarantee" },
+      { "type": "textarea", "id": "text", "label": "Text" }
+    ] }
+  ],
+  "presets": [{ "name": "OnidaIbibo contact page", "blocks": [{ "type": "topic" }, { "type": "stat" }, { "type": "badge" }] }]
+}
+{% endschema %}
+

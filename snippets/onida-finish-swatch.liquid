@@ -1,0 +1,39 @@
+{%- comment -%}Prints a hex colour for a finish name. Uses Theme settings > Finish colour map first.{%- endcomment -%}
+{%- liquid
+  assign key = name | downcase | strip
+  assign hex = ''
+  assign lines = settings.finish_colours | newline_to_br | split: '<br />'
+  for line in lines
+    assign pair = line | split: ':'
+    assign k = pair[0] | downcase | strip
+    if k == key
+      assign hex = pair[1] | strip
+      break
+    endif
+  endfor
+  if hex == ''
+    case key
+      when 'chrome plated' or 'chrome'
+        assign hex = '#C3C8CD'
+      when 'pvd gold'
+        assign hex = '#CBA55A'
+      when 'pvd rose gold'
+        assign hex = '#C8927E'
+      when 'pvd black chrome'
+        assign hex = '#3A3E44'
+      when 'pvd gold matte'
+        assign hex = '#B39761'
+      when 'pvd rose gold matte'
+        assign hex = '#B2887A'
+      when 'pvd bronze matte'
+        assign hex = '#6C5241'
+      when 'black matte'
+        assign hex = '#232426'
+      when 'stainless steel'
+        assign hex = '#B4B9BE'
+      else
+        assign hex = '#CFC7B8'
+    endcase
+  endif
+-%}
+{{- hex -}}

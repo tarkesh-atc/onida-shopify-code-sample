@@ -1,0 +1,72 @@
+{% render 'onida-about-motion' %}
+<section class="oa oa-fit{% case section.settings.background %}{% when 'warm' %} oa--warm{% when 'navy' %} oa--navy{% endcase %}" aria-labelledby="oa-finishes-{{ section.id }}">
+  <div class="oa-wrap oa-pad">
+    <header class="oa-head">
+      {%- if section.settings.eyebrow != blank -%}<p class="oa-kicker" data-oa-in>{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+      <h2 class="oa-h2" id="oa-finishes-{{ section.id }}" data-oa-in style="--d: .06s">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.text != blank -%}<p class="oa-lede" data-oa-in style="--d: .12s">{{ section.settings.text | escape }}</p>{%- endif -%}
+    </header>
+    <ul class="oa-fins" role="list" data-oa-stagger>
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign img = block.settings.image
+          if img == blank and block.settings.product != blank
+            assign img = block.settings.product.featured_image
+            for v in block.settings.product.variants
+              if block.settings.finish_name != blank and v.title contains block.settings.finish_name and v.featured_image
+                assign img = v.featured_image
+                break
+              endif
+            endfor
+          endif
+        -%}
+        {%- capture swatch -%}{% if block.settings.color != blank %}{{ block.settings.color }}{% else %}{% render 'onida-finish-swatch', name: block.settings.finish_name %}{% endif %}{%- endcapture -%}
+        {%- assign swatch = swatch | strip -%}
+        {%- assign bright = swatch | color_brightness -%}
+        <li class="oa-fin{% if block.settings.matte %} is-matte{% endif %}{% if bright < 110 %} is-dark{% endif %}{% if img != blank %} has-img{% endif %}" style="--c: {{ swatch }}" {{ block.shopify_attributes }}>
+          {%- if img != blank -%}<picture>{%- if block.settings.image_mobile != blank -%}<source media="(max-width: 749px)" srcset="{{ block.settings.image_mobile | image_url: width: 400 }} 400w, {{ block.settings.image_mobile | image_url: width: 700 }} 700w" sizes="33vw">{%- endif -%}{{ img | image_url: width: 800 | image_tag: loading: 'lazy', widths: '300, 500, 800', sizes: '(min-width: 1100px) 16vw, 33vw', alt: block.settings.name }}</picture>{%- endif -%}
+          <strong>{{ block.settings.name | escape }}</strong>
+          {%- if block.settings.detail != blank -%}<span>{{ block.settings.detail | escape }}</span>{%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+    {%- if section.settings.note != blank or section.settings.link != blank -%}
+      <div class="oa-fins__foot" data-oa-in>
+        {%- if section.settings.note != blank -%}<p class="oa-note">{{ section.settings.note | escape }}</p>{%- endif -%}
+        {%- if section.settings.link != blank and section.settings.link_label != blank -%}<a class="oa-link" href="{{ section.settings.link }}">{{ section.settings.link_label | escape }}{% render 'onida-icon', name: 'arrow-right' %}</a>{%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "About: finishes",
+  "tag": "div",
+  "class": "oa-section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "In-house PVD" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Six finishes, one line" },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "text", "id": "note", "label": "Note under the finishes" },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "See the range" },
+    { "type": "url", "id": "link", "label": "Link", "info": "Leave empty to hide the link." },
+    { "type": "select", "id": "background", "label": "Background", "default": "navy", "options": [{ "value": "paper", "label": "Paper" }, { "value": "warm", "label": "Warm" }, { "value": "navy", "label": "Navy" }] }
+  ],
+  "blocks": [
+    { "type": "finish", "name": "Finish", "limit": 12, "settings": [
+      { "type": "text", "id": "name", "label": "Name", "default": "Rose Gold" },
+      { "type": "text", "id": "detail", "label": "Detail", "default": "PVD" },
+      { "type": "text", "id": "finish_name", "label": "Product finish name", "info": "As written on products, e.g. PVD Rose Gold. Sets the colour from Theme settings > Finish colour map, so it matches product swatches." },
+      { "type": "color", "id": "color", "label": "Colour override" },
+      { "type": "checkbox", "id": "matte", "label": "Matte finish", "default": false },
+      { "type": "header", "content": "Photo" },
+      { "type": "image_picker", "id": "image", "label": "Photo in this finish", "info": "Fills the chip. Without a photo, the chip shows the finish colour." },
+      { "type": "image_picker", "id": "image_mobile", "label": "Photo on mobile", "info": "Optional. Without it, the photo above is used on phones too." },
+      { "type": "product", "id": "product", "label": "Or a product in this finish", "info": "Uses the photo of the variant whose name contains the product finish name." }
+    ] }
+  ],
+  "presets": [{ "name": "About: finishes" }]
+}
+{% endschema %}
+

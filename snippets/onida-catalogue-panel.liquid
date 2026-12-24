@@ -1,0 +1,53 @@
+{% doc %}
+  Slide-out panel listing every catalogue file ("Catalogue file" blocks in the header
+  section). Every catalogue button on the site opens it, through the catalogue gate.
+
+  @param {section} section - The header section.
+{% enddoc %}
+{%- assign cat_count = 0 -%}
+{%- for block in section.blocks -%}{%- if block.type == 'catalogue_file' and block.settings.url != blank -%}{%- assign cat_count = cat_count | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- if cat_count > 0 -%}
+<dialog class="onida-cat-panel" data-catalogue-panel aria-labelledby="CataloguePanelTitle-{{ section.id }}">
+  <header class="onida-cat-panel__head">
+    <div>
+      {%- if section.settings.catalogue_panel_eyebrow != blank -%}<p class="onida-cat-panel__eyebrow">{{ section.settings.catalogue_panel_eyebrow }}</p>{%- endif -%}
+      <h2 id="CataloguePanelTitle-{{ section.id }}">{{ section.settings.catalogue_panel_title }}</h2>
+      {%- if section.settings.catalogue_panel_intro != blank -%}<p class="onida-cat-panel__intro">{{ section.settings.catalogue_panel_intro }}</p>{%- endif -%}
+    </div>
+    <button class="onida-cat-panel__close" type="button" data-catalogue-close aria-label="{{ 'catalogues.close' | t }}">{% render 'onida-icon', name: 'close' %}</button>
+  </header>
+  <ul class="onida-cat-panel__list" role="list">
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'catalogue_file' and block.settings.url != blank -%}
+        <li class="onida-cat-item" data-catalogue-item {{ block.shopify_attributes }}>
+          <a class="onida-cat-item__main" href="{{ block.settings.url }}" target="_blank" rel="noopener">
+            <span class="onida-cat-item__thumb">
+              {%- if block.settings.cover != blank -%}
+                {{ block.settings.cover | image_url: width: 160 | image_tag: loading: 'lazy', alt: '', sizes: '56px' }}
+              {%- else -%}
+                <span aria-hidden="true">PDF</span>
+              {%- endif -%}
+            </span>
+            <span class="onida-cat-item__copy">
+              <strong>{{ block.settings.name }}</strong>
+              {%- if block.settings.note != blank -%}<small>{{ block.settings.note }}</small>{%- endif -%}
+              <em>{{ 'catalogues.open_new_tab' | t }} {% render 'onida-icon', name: 'arrow-up-right' %}</em>
+            </span>
+          </a>
+          <button class="onida-cat-item__download" type="button" data-catalogue-download data-url="{{ block.settings.url | escape }}" data-name="{{ block.settings.name | escape }}" aria-label="{{ 'catalogues.download' | t }}: {{ block.settings.name | escape }}">
+            {% render 'onida-icon', name: 'download' %}
+          </button>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+  {%- if cat_count > 1 -%}
+    <footer class="onida-cat-panel__foot">
+      <button class="onida-cat-panel__all" type="button" data-catalogue-download-all data-progress="{{ 'catalogues.downloading' | t }}" data-done="{{ 'catalogues.downloaded' | t }}">
+        {% render 'onida-icon', name: 'download' %}<span data-label>{{ section.settings.catalogue_download_all_label }} ({{ cat_count }})</span>
+      </button>
+      {%- if section.settings.catalogue_panel_note != blank -%}<p>{{ section.settings.catalogue_panel_note }}</p>{%- endif -%}
+    </footer>
+  {%- endif -%}
+</dialog>
+{%- endif -%}

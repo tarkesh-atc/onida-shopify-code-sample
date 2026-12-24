@@ -1,0 +1,82 @@
+{%- comment -%}
+  Resolves one image for a hero block and prints an <img>.
+  Params: block, slot (desktop_bg | mobile_bg | card | preview), auto (collection image URL at width=1800), name, first (bool), defer (bool).
+  Chain: block slot image -> other block images -> collection image (auto) -> nothing.
+{%- endcomment -%}
+{%- liquid
+  assign bs = block.settings
+  case slot
+    when 'desktop_bg'
+      assign img = bs.desktop_bg | default: bs.mobile_bg
+    when 'mobile_bg'
+      assign img = bs.mobile_bg | default: bs.desktop_bg
+    when 'card'
+      assign img = bs.card_image
+    else
+      assign img = bs.preview_image
+  endcase
+  if img == blank
+    assign img = bs.preview_image
+  endif
+  if img == blank
+    assign img = bs.card_image
+  endif
+  if img == blank and bs.collection != blank
+    assign img = bs.collection.image
+  endif
+  assign is_bg = false
+  if slot == 'desktop_bg' or slot == 'mobile_bg'
+    assign is_bg = true
+    assign widths = '480,750,1100,1500,1920,2400' | split: ','
+    assign sizes = '100vw'
+  elsif slot == 'card'
+    assign widths = '360,540,720' | split: ','
+    assign sizes = '(min-width: 990px) 20vw, 40vw'
+  else
+    assign widths = '360,540,720' | split: ','
+    assign sizes = '176px'
+  endif
+  assign loading = 'lazy'
+  assign prio = ''
+  if first and is_bg
+    assign prio = ' fetchpriority="high"'
+  endif
+  assign srcset = ''
+  assign src = ''
+  assign image_width = 1800
+  assign image_height = 1800
+  assign alt = name
+  if img != blank
+    for w in widths
+      assign wn = w | plus: 0 | at_most: img.width
+      assign wu = img | image_url: width: wn
+      assign srcset = srcset | append: wu | append: ' ' | append: wn | append: 'w'
+      unless forloop.last
+        assign srcset = srcset | append: ', '
+      endunless
+    endfor
+    assign mid = 750 | at_most: img.width
+    assign src = img | image_url: width: mid
+    assign image_width = img.width
+    assign image_height = img.height
+    if img.alt != blank
+      assign alt = img.alt
+    endif
+  elsif auto != blank
+    for w in widths
+      assign wu = auto | replace: 'width=1800', 'width=' | append: w
+      assign srcset = srcset | append: wu | append: ' ' | append: w | append: 'w'
+      unless forloop.last
+        assign srcset = srcset | append: ', '
+      endunless
+    endfor
+    assign src = auto | replace: 'width=1800', 'width=750'
+  endif
+-%}
+{%- if src != blank -%}
+  {%- if defer -%}
+    <img class="oh-img oh-img--{{ slot }}" data-src="{{ src }}" data-srcset="{{ srcset }}" sizes="{{ sizes }}" width="{{ image_width }}" height="{{ image_height }}" alt="{{ alt | escape }}" decoding="async" draggable="false">
+  {%- else -%}
+    <img class="oh-img oh-img--{{ slot }}" src="{{ src }}" srcset="{{ srcset }}" sizes="{{ sizes }}" width="{{ image_width }}" height="{{ image_height }}" alt="{{ alt | escape }}" loading="{{ loading }}"{{ prio }} decoding="async" draggable="false">
+  {%- endif -%}
+{%- endif -%}

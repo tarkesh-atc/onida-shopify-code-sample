@@ -1,0 +1,187 @@
+{
+  "sections": {
+    "contact": {
+      "type": "onida-contact",
+      "blocks": {
+        "topic_product": {
+          "type": "topic",
+          "settings": {
+            "icon": "faucet",
+            "title": "Product enquiry",
+            "description": "Prices, finishes, availability or help choosing the right fitting.",
+            "prompt": "Which products or Cat. Nos. are you interested in?"
+          }
+        },
+        "topic_dealer": {
+          "type": "topic",
+          "settings": {
+            "icon": "users",
+            "title": "Dealership and distribution",
+            "description": "Stock OnidaIbibo in your city, with range guidance and trade support.",
+            "prompt": "Tell us your city, your business and the brands you stock"
+          }
+        },
+        "topic_project": {
+          "type": "topic",
+          "settings": {
+            "icon": "box",
+            "title": "Bulk and project orders",
+            "description": "Quantities for builders, hotels and housing projects, quoted by our sales team.",
+            "prompt": "Share the project, its location and approximate quantities"
+          }
+        },
+        "topic_service": {
+          "type": "topic",
+          "settings": {
+            "icon": "wrench",
+            "title": "Warranty and service",
+            "description": "Spares, servicing or a question about a product you already own.",
+            "prompt": "Which product is it, and what do you need help with?"
+          }
+        },
+        "stat_year": {
+          "type": "stat",
+          "settings": {
+            "number": "1988",
+            "label": "Founded in Jalandhar"
+          }
+        },
+        "stat_years": {
+          "type": "stat",
+          "settings": {
+            "number": "38+",
+            "label": "Years of making"
+          }
+        },
+        "stat_products": {
+          "type": "stat",
+          "settings": {
+            "number": "1,900+",
+            "label": "Catalogue products"
+          }
+        },
+        "stat_series": {
+          "type": "stat",
+          "settings": {
+            "number": "32",
+            "label": "Coordinated series"
+          }
+        },
+        "badge_guarantee": {
+          "type": "badge",
+          "settings": {
+            "icon": "shield",
+            "title": "Ten-year guarantee",
+            "text": "Our fittings are backed by the OnidaIbibo ten-year guarantee."
+          }
+        },
+        "badge_made": {
+          "type": "badge",
+          "settings": {
+            "icon": "factory",
+            "title": "Made in Jalandhar",
+            "text": "Forged in brass and finished by hand since 1988."
+          }
+        },
+        "badge_gst": {
+          "type": "badge",
+          "settings": {
+            "icon": "receipt",
+            "title": "GST-registered business",
+            "text": "Proper GST invoices for trade, dealer and project orders."
+          }
+        },
+        "badge_direct": {
+          "type": "badge",
+          "settings": {
+            "icon": "users",
+            "title": "Direct from the maker",
+            "text": "Speak to the team that makes the product, not a call centre."
+          }
+        }
+      },
+      "block_order": [
+        "topic_product",
+        "topic_dealer",
+        "topic_project",
+        "topic_service",
+        "stat_year",
+        "stat_years",
+        "stat_products",
+        "stat_series",
+        "badge_guarantee",
+        "badge_made",
+        "badge_gst",
+        "badge_direct"
+      ],
+      "settings": {
+        "eyebrow": "Contact",
+        "heading": "Let’s talk.",
+        "intro": "Questions about a product, a project or a dealership? Our team in Jalandhar answers every call and enquiry personally.",
+        "places_eyebrow": "",
+        "places_heading": "Find us",
+        "email_title": "Email us",
+        "email_note": "For quotes, catalogues and documents.",
+        "whatsapp_label": "Chat on WhatsApp"
+      }
+    },
+    "faq": {
+      "type": "onida-home-faq",
+      "blocks": {
+        "faq_1": {
+          "type": "faq",
+          "settings": {
+            "question": "How do I find a product by Cat. No.?",
+            "answer": "<p>Use the search icon in the header and enter the Cat. No. printed in the catalogue or on the product.</p>"
+          }
+        },
+        "faq_2": {
+          "type": "faq",
+          "settings": {
+            "question": "Can I enquire about several products together?",
+            "answer": "<p>Yes. Add products to your enquiry list, set the required quantities and send one consolidated trade enquiry.</p>"
+          }
+        },
+        "faq_3": {
+          "type": "faq",
+          "settings": {
+            "question": "Where can I see OnidaIbibo products in person?",
+            "answer": "<p>Use the dealer locator above to find an authorised partner by city or pincode.</p>"
+          }
+        },
+        "faq_4": {
+          "type": "faq",
+          "settings": {
+            "question": "Are technical drawings and spec sheets available?",
+            "answer": "<p>Available product documents appear on each product page. Architects and contractors can also request missing files through an enquiry.</p>"
+          }
+        },
+        "faq_5": {
+          "type": "faq",
+          "settings": {
+            "question": "How do trade and project prices work?",
+            "answer": "<p>Listed prices are indicative. Send your quantities and project details for special or custom pricing from the OnidaIbibo sales team.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq_1",
+        "faq_2",
+        "faq_3",
+        "faq_4",
+        "faq_5"
+      ],
+      "settings": {
+        "source": "blocks",
+        "eyebrow": "Support",
+        "heading": "Before you get in touch",
+        "single_open": true
+      }
+    }
+  },
+  "order": [
+    "contact",
+    "faq"
+  ]
+}
+

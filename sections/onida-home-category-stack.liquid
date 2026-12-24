@@ -1,0 +1,162 @@
+{{ 'onida-home.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'onida-motion.js' | asset_url }}" defer></script>
+<script src="{{ 'onida-home.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign cats = section.settings.menu.links
+  if cats == blank
+    assign cats = linklists['catalogue-home-categories'].links
+  endif
+  assign schemes = 'navy_deep,stone_2,navy_card,stone' | split: ','
+  assign card_count = 0
+  for c in cats limit: 9
+    if c.object != blank and c.type == 'collection_link'
+      assign card_count = card_count | plus: 1
+    endif
+  endfor
+  assign short_guard = section.settings.card_min | plus: 40
+  assign offset_guard = card_count | minus: 1 | times: section.settings.stack_offset | times: 2
+  assign short_guard = short_guard | plus: offset_guard
+  assign short_guard_query = short_guard | minus: 1
+-%}
+
+{% if card_count > 0 %}
+  {% style %}
+    #shopify-section-{{ section.id }} { --stack-short-guard: {{ short_guard }}px; }
+    /* Cards stick near the very top of the screen. The header hides while scrolling down, so no header space is reserved; if it slides back in on scroll-up it simply overlays the stack. Depth is drawn by onida-home.js */
+    #shopify-section-{{ section.id }} .onida-home-stack__card {
+      top: calc(var(--stack-offset) * 5 + 12px);
+      transform-origin: 50% 0;
+      will-change: transform;
+    }
+    /* a short hold after the last card so it also rests in place before the page moves on */
+    #shopify-section-{{ section.id }} .onida-home-stack__cards::after {
+      content: "";
+      display: block;
+      flex: none;
+      height: 140px;
+      margin-top: -36px;
+    }
+    @supports (height: 100svh) {
+      #shopify-section-{{ section.id }} .onida-home-stack__card {
+        --h: clamp(var(--stack-min), calc(100svh - var(--stack-offset) * 5 - 48px), var(--stack-max));
+      }
+    }
+    @media (max-width: 767px) {
+      #shopify-section-{{ section.id }} .onida-home-stack__card {
+        --h: min(var(--stack-max-m), calc(100vh - 90px));
+        top: calc(var(--stack-offset-m) * 5 + 8px);
+      }
+      #shopify-section-{{ section.id }} .onida-home-stack__cards::after { margin-top: -18px; }
+    }
+    @supports (height: 100svh) {
+      @media (max-width: 767px) {
+        #shopify-section-{{ section.id }} .onida-home-stack__card {
+          --h: min(var(--stack-max-m), calc(100svh - var(--stack-offset-m) * 5 - 40px));
+        }
+      }
+    }
+    @media (max-height: {{ short_guard_query }}px) and (min-width: 768px) {
+      #shopify-section-{{ section.id }} .onida-home-stack__card { position: static; transform: none !important; }
+      #shopify-section-{{ section.id }} .onida-home-stack__cards::after { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #shopify-section-{{ section.id }} .onida-home-stack__card { transform: none !important; will-change: auto; }
+      #shopify-section-{{ section.id }} .onida-home-stack__cards::after { display: none; }
+    }
+  {% endstyle %}
+  <section
+    class="onida-home-stack"
+    data-section-id="{{ section.id }}"
+    data-home-stack
+    data-respect-header="{{ section.settings.respect_header }}"
+    data-image-zoom="{{ section.settings.image_hover_zoom }}"
+    style="--stack-pt:{{ section.settings.padding_top }}px;--stack-pt-m:{{ section.settings.padding_top_mobile }}px;--stack-min:{{ section.settings.card_min }}px;--stack-max:{{ section.settings.card_max }}px;--stack-max-m:{{ section.settings.card_max_mobile }}px;--stack-offset:{{ section.settings.stack_offset }}px;--stack-offset-m:{{ section.settings.stack_offset_mobile }}px;--stack-count:{{ card_count }};"
+  >
+    <div class="onida-home-container">
+      {% render 'onida-section-head', eyebrow: section.settings.head_eyebrow, heading: section.settings.head_heading, link_label: section.settings.head_link_label, link_url: section.settings.head_link_url, link_action: section.settings.head_link_action %}
+      <div class="onida-home-stack__cards">
+        {%- assign rendered_index = 0 -%}
+        {% for cat in cats limit: 9 %}
+          {%- assign card_collection = cat.object -%}
+          {% if card_collection != blank and cat.type == 'collection_link' %}
+            {%- liquid
+              assign rendered_index = rendered_index | plus: 1
+              assign index_zero = rendered_index | minus: 1
+              assign scheme_i = index_zero | modulo: 4
+              assign scheme = schemes[scheme_i]
+              assign dark_scheme = false
+              if scheme == 'navy_deep' or scheme == 'navy_card'
+                assign dark_scheme = true
+              endif
+              capture card_url
+                render 'onida-cat-img', collection: card_collection, width: 900
+              endcapture
+              assign card_url = card_url | strip
+            -%}
+            <article
+              class="onida-home-stack__card onida-home-stack__card--{{ scheme }}{% if dark_scheme %} is-dark{% else %} is-light{% endif %}"
+              data-stack-card
+            >
+              <div class="onida-home-stack__media" style="background:#fff">
+                {% if card_url != blank %}
+                  <img class="onida-home-stack__image" src="{{ card_url }}" srcset="{{ card_url | replace: 'width=900', 'width=500' }} 500w, {{ card_url }} 900w" sizes="(max-width: 767px) 100vw, 58vw" alt="{{ cat.title | escape }}" width="900" height="900" loading="lazy" decoding="async" style="object-fit:contain;padding:6%;background:#fff">
+                {% endif %}
+                <span class="onida-home-stack__mobile-index">{{ rendered_index | prepend: '0' | slice: -2, 2 }} / {{ card_count | prepend: '0' | slice: -2, 2 }}</span>
+              </div>
+              <div class="onida-home-stack__content">
+                <div class="onida-home-stack__meta">
+                  <span>{{ rendered_index | prepend: '0' | slice: -2, 2 }} / {{ card_count | prepend: '0' | slice: -2, 2 }}</span>
+                  {% if section.settings.show_counts %}<span>{{ card_collection.products_count }} products</span>{% endif %}
+                </div>
+                <div class="onida-home-stack__body">
+                  <h3>{{ cat.title | escape }}</h3>
+                  {% if cat.links.size > 0 and section.settings.chips_count > 0 %}
+                    <div class="onida-home-stack__chips" aria-label="{{ cat.title | escape }} collections">
+                      {% for child in cat.links limit: section.settings.chips_count %}
+                        <a href="{{ child.url }}">{{ child.title | escape }}</a>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                </div>
+                <a class="onida-home-stack__button" href="{{ cat.url }}">
+                  <span>Explore {{ cat.title | escape }}</span><span aria-hidden="true">→</span>
+                </a>
+              </div>
+            </article>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Home — Category stack",
+  "tag": "section",
+  "class": "onida-home-stack-section",
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "Category menu", "info": "One card per link. Nest links under an item to show them as chips. Empty = catalogue-home-categories." },
+    { "type": "text", "id": "head_eyebrow", "label": "Eyebrow", "default": "The catalogue" },
+    { "type": "text", "id": "head_heading", "label": "Heading", "default": "Shop by category" },
+    { "type": "text", "id": "head_link_label", "label": "Header link label", "default": "Search by Cat. No." },
+    { "type": "select", "id": "head_link_action", "label": "Header link action", "options": [{ "value": "search", "label": "Open search" }, { "value": "url", "label": "Open URL" }], "default": "search" },
+    { "type": "url", "id": "head_link_url", "label": "Header link URL" },
+    { "type": "checkbox", "id": "show_counts", "label": "Show product counts", "default": false },
+    { "type": "range", "id": "chips_count", "min": 0, "max": 4, "step": 1, "label": "Collection chips", "default": 3 },
+    { "type": "checkbox", "id": "image_hover_zoom", "label": "Image hover zoom", "default": true },
+    { "type": "checkbox", "id": "respect_header", "label": "Respect sticky header", "default": true },
+    { "type": "header", "content": "Desktop" },
+    { "type": "range", "id": "padding_top", "min": 80, "max": 180, "step": 4, "unit": "px", "label": "Top padding", "default": 80 },
+    { "type": "range", "id": "card_min", "min": 400, "max": 560, "step": 10, "unit": "px", "label": "Minimum card height", "default": 480 },
+    { "type": "range", "id": "card_max", "min": 520, "max": 720, "step": 10, "unit": "px", "label": "Maximum card height", "default": 600 },
+    { "type": "range", "id": "stack_offset", "min": 6, "max": 20, "step": 1, "unit": "px", "label": "Stack peek (how far covered cards show above)", "default": 12 },
+    { "type": "header", "content": "Mobile" },
+    { "type": "range", "id": "padding_top_mobile", "min": 96, "max": 160, "step": 4, "unit": "px", "label": "Top padding", "default": 96 },
+    { "type": "range", "id": "card_max_mobile", "min": 400, "max": 600, "step": 10, "unit": "px", "label": "Maximum card height", "default": 500 },
+    { "type": "range", "id": "stack_offset_mobile", "min": 6, "max": 16, "step": 1, "unit": "px", "label": "Stack peek (how far covered cards show above)", "default": 10 }
+  ],
+  "presets": [{ "name": "Home — Category stack" }]
+}
+{% endschema %}

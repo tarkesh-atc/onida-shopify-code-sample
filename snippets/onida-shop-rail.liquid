@@ -1,0 +1,67 @@
+{% doc %}
+  Shared left rail. Menu driven.
+  mode `category`: lists every category (level 2 of the catalogue menu) - used on All products and category pages.
+  mode `collection`: lists the sibling sub-collections of the parent category.
+
+  @param {section} section - The section that renders the rail; its settings control the layout.
+  @param {collection} [collection] - Collection being viewed, highlighted in `collection` mode.
+  @param {string} mode - `category` or `collection`.
+  @param {string} category_handles - Comma separated handles listed in `category` mode.
+  @param {string} [collection_handles] - Comma separated handles listed in `collection` mode.
+  @param {string} [parent_handle] - Handle of the parent category.
+  @param {string} [current_handle] - Handle highlighted in `category` mode.
+  @param {boolean} [all_active] - Highlights the "All products" link.
+  @param {collection} [product_hub_collection] - Collection behind the "All products" link.
+  @param {string} [product_hub_label] - Label of the "All products" link.
+{% enddoc %}
+{%- liquid
+  assign category_handle_array = category_handles | split: ','
+  assign collection_handle_array = collection_handles | split: ','
+  assign parent_collection = collections[parent_handle]
+  assign label = 'Categories'
+  if mode == 'collection' and parent_collection != blank
+    assign label = parent_collection.title
+  endif
+  if mode == 'collection'
+    assign item_handles = collection_handle_array
+  else
+    assign item_handles = category_handle_array
+  endif
+-%}
+<aside class="onida-shop-rail" data-shop-rail aria-label="{{ label | escape }}" data-mode="{{ mode }}">
+  <div class="onida-shop-rail__head">
+    <span>{{ label }}</span>
+    {% if section.settings.desktop_allow_collapse %}<button type="button" data-rail-collapse aria-expanded="true" aria-label="Collapse collection rail"><i aria-hidden="true"></i></button>{% endif %}
+    {% if section.settings.mobile_allow_hide %}<button type="button" data-rail-hide aria-expanded="true" aria-label="Hide collection rail">×</button>{% endif %}
+  </div>
+  <nav class="onida-shop-rail__items">
+    {% if mode == 'collection' and parent_collection != blank and section.settings.show_rail_head %}
+      <a class="onida-shop-rail__item onida-shop-rail__item--special" href="{{ parent_collection.url }}" data-rail-item>
+        <span class="onida-shop-rail__icon" aria-hidden="true">⌗</span>
+        <span class="onida-shop-rail__copy"><strong>All {{ parent_collection.title }}</strong><em>All {{ parent_collection.title }}</em></span>
+      </a>
+    {% endif %}
+
+    {% if section.settings.show_product_hub and product_hub_collection != blank %}
+      <a class="onida-shop-rail__item onida-shop-rail__item--special{% if all_active %} is-active{% endif %}" href="{{ product_hub_collection.url }}" data-rail-item{% if all_active %} aria-current="page"{% endif %}>
+        <span class="onida-shop-rail__icon onida-shop-rail__icon--bronze" aria-hidden="true">▦</span>
+        <span class="onida-shop-rail__copy"><strong>{{ product_hub_label | default: 'All products' }}</strong><em>Product hub</em>{% if section.settings.rail_show_counts %}<small>{{ product_hub_collection.products_count }}</small>{% endif %}</span>
+      </a>
+    {% endif %}
+
+    {% for item_handle in item_handles %}
+      {% assign rail_collection = collections[item_handle] %}
+      {% if rail_collection != blank %}
+        {% if mode == 'collection' %}
+          {% assign is_current = false %}{% if item_handle == collection.handle %}{% assign is_current = true %}{% endif %}
+        {% else %}
+          {% assign is_current = false %}{% if item_handle == current_handle %}{% assign is_current = true %}{% endif %}
+        {% endif %}
+        <a class="onida-shop-rail__item{% if is_current %} is-active{% endif %}" href="{{ rail_collection.url }}" data-rail-item{% if is_current %} aria-current="page"{% endif %}>
+          <span class="onida-shop-rail__thumb">{% render 'onida-shop-image', collection: rail_collection, class: 'onida-shop-rail__image', sizes: '112px', loading: 'lazy', fetchpriority: 'auto' %}</span>
+          <span class="onida-shop-rail__copy"><strong>{{ rail_collection.title }}</strong><em>{{ rail_collection.title }}</em>{% if section.settings.rail_show_counts %}<small>{{ rail_collection.products_count }}</small>{% endif %}</span>
+        </a>
+      {% endif %}
+    {% endfor %}
+  </nav>
+</aside>

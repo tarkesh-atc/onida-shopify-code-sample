@@ -1,0 +1,14 @@
+{%- doc -%}
+  Loads the About page styles and motion. Motion is switched on only for visitors who have not asked for reduced motion,
+  and is switched off again if the script fails to load, so content is never left hidden.
+{%- enddoc -%}
+{{ 'onida-about.css' | asset_url | stylesheet_tag }}
+<script>
+  (function (d) {
+    if (window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+      d.documentElement.classList.add('oa-motion');
+      setTimeout(function () { if (!window.OnidaAbout) d.documentElement.classList.remove('oa-motion'); }, 2500);
+    }
+  })(document);
+</script>
+<script src="{{ 'onida-about.js' | asset_url }}" defer></script>

@@ -1,0 +1,48 @@
+{% render 'onida-about-motion' %}
+{%- liquid
+  assign has_media = false
+  assign media_class = 'oa-story2__media'
+  if section.settings.image_fit == 'whole'
+    assign media_class = 'oa-story2__media oa-media--whole'
+  endif
+  if section.settings.image != blank or section.settings.image_mobile != blank or section.settings.show_placeholders
+    assign has_media = true
+  endif
+-%}
+<section class="oa oa-fit{% case section.settings.background %}{% when 'warm' %} oa--warm{% when 'navy' %} oa--navy{% endcase %}" aria-labelledby="oa-st-{{ section.id }}">
+  <div class="oa-wrap oa-pad">
+    <div class="oa-story2{% if has_media %} oa-story2--{{ section.settings.image_position }}{% else %} oa-story2--solo{% endif %}">
+      {%- if has_media -%}
+        {% render 'onida-about-media', image: section.settings.image, mobile_image: section.settings.image_mobile, label: section.settings.image_label, placeholder: section.settings.show_placeholders, class: media_class, sizes: '(min-width: 990px) 45vw, 100vw' %}
+      {%- endif -%}
+      <div class="oa-story2__body">
+        {%- if section.settings.label != blank -%}<h2 class="oa-kicker" id="oa-st-{{ section.id }}" data-oa-in>{{ section.settings.label | escape }}</h2>{%- endif -%}
+        {%- if section.settings.lead != blank -%}<p class="oa-story2__lead" data-oa-in style="--d: .06s">{{ section.settings.lead | escape }}</p>{%- endif -%}
+        {%- if section.settings.text != blank -%}<p class="oa-story2__text" data-oa-in style="--d: .12s">{{ section.settings.text | escape }}</p>{%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "About: statement",
+  "tag": "div",
+  "class": "oa-section",
+  "settings": [
+    { "type": "text", "id": "label", "label": "Label", "default": "Our vision" },
+    { "type": "textarea", "id": "lead", "label": "Lead sentence", "info": "Shown large. Keep it to one sentence." },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "header", "content": "Photo" },
+    { "type": "image_picker", "id": "image", "label": "Photo" },
+    { "type": "image_picker", "id": "image_mobile", "label": "Photo on mobile", "info": "Optional. Without it, the photo above is used on phones too." },
+    { "type": "select", "id": "image_fit", "label": "Photo fit", "default": "crop", "options": [{ "value": "crop", "label": "Fill the frame (may crop)" }, { "value": "whole", "label": "Show the whole photo (never crops)" }], "info": "Use \"Show the whole photo\" for tall or portrait photos." },
+    { "type": "select", "id": "image_position", "label": "Photo position", "default": "left", "options": [{ "value": "left", "label": "Left" }, { "value": "right", "label": "Right" }] },
+    { "type": "text", "id": "image_label", "label": "Placeholder note" },
+    { "type": "checkbox", "id": "show_placeholders", "label": "Show placeholder when no photo is picked", "default": false, "info": "With no photo and no placeholder, the text runs full width." },
+    { "type": "select", "id": "background", "label": "Background", "default": "paper", "options": [{ "value": "paper", "label": "Paper" }, { "value": "warm", "label": "Warm" }, { "value": "navy", "label": "Navy" }] }
+  ],
+  "presets": [{ "name": "About: statement" }]
+}
+{% endschema %}
+

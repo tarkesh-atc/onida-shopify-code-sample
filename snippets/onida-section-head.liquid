@@ -1,0 +1,27 @@
+{% doc %}
+  Renders the shared editorial heading used by OnidaIbibo homepage sections.
+
+  @param {string} [eyebrow] - Small contextual label.
+  @param {string} heading - Section heading.
+  @param {string} [link_label] - Optional action label.
+  @param {string} [link_url] - Optional action URL.
+  @param {string} [link_action] - Optional action behaviour: url or search.
+{% enddoc %}
+
+<header class="onida-home-head" data-reveal="up">
+  <div class="onida-home-head__copy">
+    {% if eyebrow != blank %}<p class="onida-home-eyebrow">{{ eyebrow | escape }}</p>{% endif %}
+    {% if heading != blank %}<h2>{{ heading | escape }}</h2>{% endif %}
+  </div>
+  {% if link_label != blank %}
+    <a
+      class="onida-home-head__link"
+      href="{{ link_url | default: routes.search_url }}"
+      {% if link_action == 'search' %}data-onida-open-search{% endif %}
+    >
+      <span>{{ link_label | escape }}</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  {% endif %}
+</header>
+

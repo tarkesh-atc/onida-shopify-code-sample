@@ -1,0 +1,15 @@
+{%- comment -%} Prints the image URL for a collection at `width` (collection image, else first product with an image). {%- endcomment -%}
+{%- liquid
+  assign cimg = collection.image
+  if cimg == blank
+    for p in collection.products limit: 40
+      if cimg == blank and p.featured_image != blank
+        assign cimg = p.featured_image
+        break
+      endif
+    endfor
+  endif
+  if cimg != blank
+    echo cimg | image_url: width: width
+  endif
+-%}

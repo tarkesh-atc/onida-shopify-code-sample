@@ -1,0 +1,626 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "onida-about-hero",
+      "blocks": {
+        "f1": {
+          "type": "fact",
+          "settings": {
+            "number": "38+",
+            "label": "Years of making"
+          }
+        },
+        "f2": {
+          "type": "fact",
+          "settings": {
+            "number": "1,500+",
+            "label": "Dealers across India"
+          }
+        },
+        "f3": {
+          "type": "fact",
+          "settings": {
+            "number": "15+",
+            "label": "Export countries"
+          }
+        },
+        "f4": {
+          "type": "fact",
+          "settings": {
+            "number": "100%",
+            "label": "Made in India"
+          }
+        },
+        "c1": {
+          "type": "cert",
+          "settings": {
+            "logo": "shopify://shop_images/onida-cert-isi.png",
+            "label": "ISI",
+            "detail": "Indian Standards Institution mark"
+          }
+        },
+        "c2": {
+          "type": "cert",
+          "settings": {
+            "logo": "shopify://shop_images/onida-cert-bis.png",
+            "label": "BIS",
+            "detail": "Bureau of Indian Standards"
+          }
+        },
+        "c3": {
+          "type": "cert",
+          "settings": {
+            "logo": "shopify://shop_images/onida-cert-bsb.png",
+            "label": "BSB",
+            "detail": "Bhutan Standards Bureau"
+          }
+        },
+        "c4": {
+          "type": "cert",
+          "settings": {
+            "logo": "shopify://shop_images/onida-cert-iso.png",
+            "label": "ISO 9001:2015",
+            "detail": "Quality management system"
+          }
+        }
+      },
+      "block_order": [
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "settings": {
+        "image": "",
+        "image_label": "factory or production line",
+        "show_placeholders": true,
+        "eyebrow": "",
+        "heading": "OnidaIbibo Bath Accessories & Faucets",
+        "logo": "shopify://shop_images/onidaibibo-logo-white.png",
+        "logo_white": false,
+        "subheading": "Bath fittings made start to finish at our own facility in Jalandhar, since 1988.",
+        "align_desktop": "left",
+        "align_mobile": "center",
+        "certs_label": "Certified quality"
+      }
+    },
+    "journey": {
+      "type": "onida-about-journey",
+      "blocks": {
+        "y1": {
+          "type": "milestone",
+          "settings": {
+            "year": "1988",
+            "area": 3000,
+            "plus": false,
+            "people": "10",
+            "title": "The beginning",
+            "text": "Founded under the late Shree Ved Prakash Gagneja with 10 workers."
+          }
+        },
+        "y2": {
+          "type": "milestone",
+          "settings": {
+            "year": "1994",
+            "area": 6000,
+            "plus": false,
+            "people": "30",
+            "title": "Our own plating plant",
+            "text": "Set up an in-house nickel plating plant and moved to a 6,000 sq ft factory."
+          }
+        },
+        "y3": {
+          "type": "milestone",
+          "settings": {
+            "year": "2001",
+            "area": 10000,
+            "plus": false,
+            "people": "50",
+            "title": "Diversification",
+            "text": "Added zinc casting and coating to our process."
+          }
+        },
+        "y4": {
+          "type": "milestone",
+          "settings": {
+            "year": "2005",
+            "area": 30000,
+            "plus": false,
+            "people": "",
+            "title": "Advanced casting",
+            "text": "Expanded to 30,000 sq ft and brought in electric furnaces and gravity die casting."
+          }
+        },
+        "y5": {
+          "type": "milestone",
+          "settings": {
+            "year": "2015",
+            "area": 95000,
+            "plus": false,
+            "people": "350",
+            "title": "Scale and automation",
+            "text": "Expanded to 95,000 sq ft with automated polishing lines."
+          }
+        },
+        "y6": {
+          "type": "milestone",
+          "settings": {
+            "year": "2024",
+            "area": 150000,
+            "plus": false,
+            "people": "",
+            "title": "In-house PVD",
+            "text": "Expanded to 1,50,000 sq ft and launched our own PVD coating line for colour finishes."
+          }
+        },
+        "y7": {
+          "type": "milestone",
+          "settings": {
+            "year": "2026",
+            "area": 200000,
+            "plus": true,
+            "people": "",
+            "title": "Next-level expansion",
+            "text": "Over 2,00,000 sq ft of manufacturing space, with laser cutting and laser welding."
+          }
+        },
+        "k1": {
+          "type": "capability",
+          "settings": {
+            "name": "Assembly and finishing",
+            "year": "1988"
+          }
+        },
+        "k2": {
+          "type": "capability",
+          "settings": {
+            "name": "Nickel plating",
+            "year": "1994"
+          }
+        },
+        "k3": {
+          "type": "capability",
+          "settings": {
+            "name": "Zinc casting and coating",
+            "year": "2001"
+          }
+        },
+        "k4": {
+          "type": "capability",
+          "settings": {
+            "name": "Gravity die casting",
+            "year": "2005"
+          }
+        },
+        "k5": {
+          "type": "capability",
+          "settings": {
+            "name": "Automated polishing",
+            "year": "2015"
+          }
+        },
+        "k6": {
+          "type": "capability",
+          "settings": {
+            "name": "PVD coating",
+            "year": "2024"
+          }
+        },
+        "k7": {
+          "type": "capability",
+          "settings": {
+            "name": "Laser cutting",
+            "year": "2026"
+          }
+        },
+        "k8": {
+          "type": "capability",
+          "settings": {
+            "name": "Laser welding",
+            "year": "2026"
+          }
+        }
+      },
+      "block_order": [
+        "y1",
+        "y2",
+        "y3",
+        "y4",
+        "y5",
+        "y6",
+        "y7",
+        "k1",
+        "k2",
+        "k3",
+        "k4",
+        "k5",
+        "k6",
+        "k7",
+        "k8"
+      ],
+      "settings": {
+        "eyebrow": "Our journey",
+        "heading": "From a 3,000 sq ft workshop to 2,00,000+ sq ft of manufacturing.",
+        "highlight": "2,00,000+ sq ft",
+        "text": "<p>Three generations on, every step from casting to PVD coating happens in our own facility in Jalandhar.</p>",
+        "chart_label": "Factory size by year",
+        "hint": "Tap a year to see that stage",
+        "unit": "sq ft facility",
+        "unit_short": "sq ft",
+        "people_label": "people",
+        "years_label": "Choose a year",
+        "caps_label": "of [total] manufacturing capabilities in-house",
+        "replay_label": "Replay the journey",
+        "snap": true
+      }
+    },
+    "vision": {
+      "type": "onida-about-statement",
+      "settings": {
+        "label": "Our vision",
+        "lead": "The faucets and bath accessories India trusts, and the world discovers.",
+        "text": "For 38 years, dealers, builders and homeowners have trusted the OnidaIbibo name. We keep investing in our plant, our people and our range so that every faucet and accessory looks right on installation day and is still working years later.",
+        "image": "shopify://shop_images/onida-about-vision.webp",
+        "image_position": "left",
+        "image_label": "installed OnidaIbibo bathroom or showroom display",
+        "show_placeholders": true,
+        "background": "paper",
+        "image_fit": "whole"
+      }
+    },
+    "mission": {
+      "type": "onida-about-statement",
+      "settings": {
+        "label": "Our mission",
+        "lead": "Faucets and bath accessories built to last, made under our own roof.",
+        "text": "We make our faucets and accessories in our own facility and supply them steadily to the dealers and builders who rely on us. When our partners grow, so do we. That's why every order gets consistent quality, dependable supply and straight dealing.",
+        "image": "shopify://shop_images/onida-about-mission.webp",
+        "image_position": "right",
+        "image_label": "team on the factory floor",
+        "show_placeholders": true,
+        "background": "warm",
+        "image_fit": "whole"
+      }
+    },
+    "values": {
+      "type": "onida-about-bento",
+      "blocks": {
+        "craft": {
+          "type": "tile",
+          "settings": {
+            "size": "large",
+            "tone": "navy",
+            "video": "shopify://files/videos/onida-craftsmanship.mp4",
+            "video_poster": "shopify://shop_images/onida-craftsmanship-poster.jpg",
+            "video_label": "Inside our factory in Jalandhar",
+            "image_label": "factory or polishing line",
+            "icon": "wrench",
+            "title": "Craftsmanship",
+            "text": "Casting, plating, polishing and PVD finishing all happen in our own factory. We check quality at every stage, so it isn't left to a final inspection."
+          }
+        },
+        "durability": {
+          "type": "tile",
+          "settings": {
+            "size": "small",
+            "tone": "stone",
+            "video_label": "Inside our factory in Jalandhar",
+            "image_label": "",
+            "icon": "shield",
+            "title": "Durability",
+            "text": "Solid brass and quality metals, tested to last for years, not months."
+          }
+        },
+        "trust": {
+          "type": "tile",
+          "settings": {
+            "size": "small",
+            "tone": "line",
+            "video_label": "Inside our factory in Jalandhar",
+            "image_label": "",
+            "icon": "award",
+            "title": "Trust",
+            "text": "Since 1988, dealers and builders have counted on us for fair prices and honest service."
+          }
+        },
+        "dealers": {
+          "type": "tile",
+          "settings": {
+            "size": "small",
+            "tone": "line",
+            "video_label": "Inside our factory in Jalandhar",
+            "image_label": "",
+            "icon": "users",
+            "title": "Dealer support",
+            "text": "A full range of faucets and accessories, ready stock, updated catalogues and quick after-sales help for our 1,500+ dealers."
+          }
+        },
+        "projects": {
+          "type": "tile",
+          "settings": {
+            "size": "small",
+            "tone": "stone",
+            "video_label": "Inside our factory in Jalandhar",
+            "image_label": "",
+            "icon": "truck",
+            "title": "Project supply",
+            "text": "Bulk capacity and on-time delivery of faucets and accessories for residential and commercial projects."
+          }
+        }
+      },
+      "block_order": [
+        "craft",
+        "durability",
+        "trust",
+        "dealers",
+        "projects"
+      ],
+      "settings": {
+        "eyebrow": "Why OnidaIbibo",
+        "heading": "What we stand for",
+        "intro": "",
+        "show_placeholders": true,
+        "background": "paper"
+      }
+    },
+    "finishes": {
+      "type": "onida-about-finishes",
+      "blocks": {
+        "x1": {
+          "type": "finish",
+          "settings": {
+            "name": "Rose Gold",
+            "detail": "PVD",
+            "finish_name": "PVD Rose Gold",
+            "color": "",
+            "matte": false,
+            "product": ""
+          }
+        },
+        "x2": {
+          "type": "finish",
+          "settings": {
+            "name": "Gold",
+            "detail": "PVD",
+            "finish_name": "PVD Gold",
+            "color": "",
+            "matte": false,
+            "product": ""
+          }
+        },
+        "x3": {
+          "type": "finish",
+          "settings": {
+            "name": "Black",
+            "detail": "PVD",
+            "finish_name": "Black Matte",
+            "color": "",
+            "matte": false,
+            "product": ""
+          }
+        },
+        "x4": {
+          "type": "finish",
+          "settings": {
+            "name": "Black Chrome",
+            "detail": "PVD",
+            "finish_name": "PVD Black Chrome",
+            "color": "",
+            "matte": false,
+            "product": ""
+          }
+        },
+        "x5": {
+          "type": "finish",
+          "settings": {
+            "name": "Matt Gold",
+            "detail": "PVD, matte",
+            "finish_name": "PVD Gold Matte",
+            "color": "",
+            "matte": true,
+            "product": ""
+          }
+        },
+        "x6": {
+          "type": "finish",
+          "settings": {
+            "name": "Matt Rose Gold",
+            "detail": "PVD, matte",
+            "finish_name": "PVD Rose Gold Matte",
+            "color": "",
+            "matte": true,
+            "product": ""
+          }
+        }
+      },
+      "block_order": [
+        "x1",
+        "x2",
+        "x3",
+        "x4",
+        "x5",
+        "x6"
+      ],
+      "settings": {
+        "eyebrow": "In-house PVD",
+        "heading": "Six finishes, one line",
+        "text": "Every colour is made on our own PVD coating line in Jalandhar, so a finish matches from one order to the next.",
+        "note": "Custom finishes on order.",
+        "link_label": "See the range",
+        "link": "",
+        "background": "navy"
+      }
+    },
+    "names": {
+      "type": "onida-about-names",
+      "blocks": {
+        "n1": {
+          "type": "name",
+          "settings": {
+            "name": "Prestige",
+            "detail": ""
+          }
+        },
+        "n2": {
+          "type": "name",
+          "settings": {
+            "name": "Godrej Properties",
+            "detail": ""
+          }
+        },
+        "n3": {
+          "type": "name",
+          "settings": {
+            "name": "Lodha",
+            "detail": ""
+          }
+        },
+        "n4": {
+          "type": "name",
+          "settings": {
+            "name": "Oberoi Realty",
+            "detail": ""
+          }
+        },
+        "n5": {
+          "type": "name",
+          "settings": {
+            "name": "Salarpuria Sattva",
+            "detail": ""
+          }
+        },
+        "n6": {
+          "type": "name",
+          "settings": {
+            "name": "Ozone",
+            "detail": ""
+          }
+        },
+        "n7": {
+          "type": "name",
+          "settings": {
+            "name": "My Home Group",
+            "detail": ""
+          }
+        },
+        "n8": {
+          "type": "name",
+          "settings": {
+            "name": "Merlin",
+            "detail": ""
+          }
+        },
+        "n9": {
+          "type": "name",
+          "settings": {
+            "name": "Akshaya",
+            "detail": ""
+          }
+        },
+        "n10": {
+          "type": "name",
+          "settings": {
+            "name": "Omkar",
+            "detail": ""
+          }
+        },
+        "n11": {
+          "type": "name",
+          "settings": {
+            "name": "Bhashyam",
+            "detail": ""
+          }
+        }
+      },
+      "block_order": [
+        "n1",
+        "n2",
+        "n3",
+        "n4",
+        "n5",
+        "n6",
+        "n7",
+        "n8",
+        "n9",
+        "n10",
+        "n11"
+      ],
+      "settings": {
+        "eyebrow": "Trusted by",
+        "heading": "Specified in India's leading projects",
+        "intro": "",
+        "more_label": "And many more projects",
+        "note": "",
+        "background": "paper"
+      }
+    },
+    "cta": {
+      "type": "onida-about-cta",
+      "blocks": {
+        "dealer": {
+          "type": "path",
+          "settings": {
+            "tone": "navy",
+            "icon": "users",
+            "title": "Become a dealer",
+            "text": "Bring OnidaIbibo to your showroom. Tell us your city and the brands you stock, and our sales team will call you back.",
+            "button_label": "Apply as a dealer",
+            "link": "",
+            "prompt": "Tell us your city, your business and the brands you stock",
+            "prefix": "DLR"
+          }
+        },
+        "project": {
+          "type": "path",
+          "settings": {
+            "tone": "line",
+            "icon": "building",
+            "title": "Supply a project",
+            "text": "Planning a residential or commercial build? Send us the project details and we will prepare a bulk quote.",
+            "button_label": "Request a project quote",
+            "link": "",
+            "prompt": "Tell us the project, its location, and the products and quantities you need",
+            "prefix": "PRJ"
+          }
+        }
+      },
+      "block_order": [
+        "dealer",
+        "project"
+      ],
+      "settings": {
+        "eyebrow": "Work with us",
+        "heading": "Let's grow together.",
+        "text": "",
+        "secondary_label": "Contact us",
+        "secondary_link": "shopify://pages/contact",
+        "whatsapp_label": "Chat on WhatsApp",
+        "whatsapp_message": "Hi, I want to know more about OnidaIbibo",
+        "background": "clear"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "journey",
+    "vision",
+    "mission",
+    "values",
+    "finishes",
+    "names",
+    "cta"
+  ]
+}

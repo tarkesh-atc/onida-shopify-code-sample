@@ -1,0 +1,50 @@
+<!doctype html>
+<html class="no-js" lang="{{ request.locale.iso_code }}" dir="{{ request.locale.direction }}">
+  <head>
+    {% render 'meta-tags' %}
+    {% render 'css-variables' %}
+
+    {% unless settings.type_body_font.system? and settings.type_heading_font.system? %}
+      <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+    {% endunless %}
+
+    {% if settings.favicon != blank %}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {% endif %}
+
+    {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
+    {{ 'design-system.css' | asset_url | stylesheet_tag }}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    {{ 'onida-enquiry.css' | asset_url | stylesheet_tag }}
+    {{ 'onida-pages.css' | asset_url | stylesheet_tag }}
+    <script>document.documentElement.classList.replace('no-js', 'js');</script>
+    <script src="{{ 'theme.js' | asset_url }}" defer></script>
+    <script src="{{ 'onida-enquiry.js' | asset_url }}" defer></script>
+    {{ content_for_header }}
+  </head>
+
+  {%- liquid
+    assign onida_motion_level = settings.motion_level | default: 'full'
+    if settings.motion_enabled == false
+      assign onida_motion_level = 'off'
+    endif
+  -%}
+  <body
+    class="template-{{ request.page_type | handle }} card-style-{{ settings.card_style }} motion-{{ settings.motion_intensity }}"
+    data-motion="{{ onida_motion_level }}"
+    data-motion-enabled="{{ settings.motion_enabled }}"
+    data-smooth-scroll="{{ settings.smooth_anchor_scroll }}"
+  >
+    <a class="skip-link" href="#MainContent">{{ 'accessibility.skip_to_content' | t }}</a>
+    {% sections 'header-group' %}
+
+    <main id="MainContent" tabindex="-1">
+      {{ content_for_layout }}
+      {%- if request.page_type == 'policy' -%}{% render 'onida-policy-nav' %}{%- endif -%}
+    </main>
+
+    {% sections 'footer-group' %}
+    {% render 'onida-whatsapp-float' %}
+    <div class="visually-hidden" aria-live="polite" aria-atomic="true" data-live-region></div>
+  </body>
+</html>

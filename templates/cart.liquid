@@ -1,0 +1,34 @@
+{% if settings.disable_cart %}
+  <section class="section-space"><div class="page-width">
+    <h1>Product enquiries</h1>
+    <p>OnidaIbibo supports project, trade and dealer enquiries rather than online checkout.</p>
+    <button class="onida-btn onida-btn--primary" type="button" data-enquiry-open>Open enquiry list</button>
+  </div></section>
+{% else %}
+  <section class="section-space"><div class="page-width">
+    <h1>{{ 'cart.title' | t }}</h1>
+
+  <form action="{{ routes.cart_url }}" method="post">
+    <table>
+      {% for item in cart.items %}
+        <tr>
+          <td>
+            {% render 'image', image: item.image, url: item.url %}
+          </td>
+          <td>
+            <p>{{ item.product.title }}</p>
+            {{ 'cart.remove' | t | link_to: item.url_to_remove }}
+          </td>
+          <td>
+            <input type="text" name="updates[]" value="{{ item.quantity }}">
+            <input type="submit" value="{{ 'cart.update' | t }}">
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+
+    <input type="submit" name="checkout" value="{{ 'cart.checkout' | t }}">
+  </form>
+  </div></section>
+{% endif %}
+

@@ -1,0 +1,36 @@
+{% doc %}
+  Resolves and renders a collection image with a safe placeholder fallback.
+
+  @param {collection} collection - The collection whose image should be rendered.
+  @param {image} [override_image] - Optional image that takes priority.
+  @param {string} [sizes] - Responsive sizes attribute.
+  @param {string} [class] - CSS class for the image or placeholder.
+  @param {string} [loading] - Image loading mode.
+
+  @example
+  {% render 'onida-collection-image', collection: collection, loading: 'eager' %}
+{% enddoc %}
+
+{%- liquid
+  assign resolved_image = override_image
+  if resolved_image == blank
+    assign resolved_image = collection.image
+  endif
+  if resolved_image == blank
+    assign resolved_image = collection.featured_image
+  endif
+  if resolved_image == blank
+    assign resolved_image = collection.products.first.featured_media.preview_image
+  endif
+  assign resolved_sizes = sizes | default: '(max-width: 749px) 100vw, 50vw'
+  assign resolved_widths = '360,540,720,900,1200,1600,2000'
+  assign resolved_loading = loading | default: 'lazy'
+  assign resolved_class = class | default: 'onida-collection-image'
+-%}
+
+{%- if resolved_image != blank -%}
+  {%- assign resolved_alt = resolved_image.alt | default: collection.title -%}
+  {{ resolved_image | image_url: width: 2000 | image_tag: widths: resolved_widths, sizes: resolved_sizes, loading: resolved_loading, class: resolved_class, alt: resolved_alt }}
+{%- else -%}
+  <div class="{{ resolved_class }} onida-collection-image--placeholder" role="img" aria-label="{{ collection.title | escape }}"></div>
+{%- endif -%}

@@ -1,0 +1,114 @@
+{% doc %}
+  Renders a catalogue or editorial collection card for an OnidaIbibo category carousel.
+
+  @param {collection} card_collection - Destination collection.
+  @param {string} card_style - Either catalogue or editorial.
+  @param {number} index - One-based card index.
+  @param {boolean} show_index - Whether to show the card index.
+  @param {boolean} show_counts - Whether to show the collection product count.
+  @param {boolean} show_included_types - Whether to show included type names.
+  @param {string} [title_override] - Optional merchant-entered title.
+  @param {image} [image_override] - Optional merchant-entered image.
+  @param {string} [count_override] - Optional merchant-entered count text.
+  @param {string} [included_types_text] - Optional merchant-entered included types.
+  @param {object} [block] - Optional section block for editor attributes.
+
+  @example
+  {% render 'onida-carousel-card', card_collection: collection, card_style: 'catalogue', index: 1, show_index: true, show_counts: true %}
+{% enddoc %}
+
+{%- liquid
+  assign image_loading = 'lazy'
+  if index <= 4
+    assign image_loading = 'eager'
+  endif
+  assign card_title = title_override | default: card_collection.metafields.custom.card_title.value | default: card_collection.title
+  if title_override == blank and card_collection.metafields.custom.card_title.value == blank
+    if card_style == 'catalogue' and card_title contains ' – '
+      assign card_title_parts = card_title | split: ' – '
+      assign card_title = card_title_parts | last
+    elsif card_style == 'editorial'
+      assign title_words = card_title | split: ' '
+      assign handle_parts = card_collection.handle | split: '-'
+      assign title_last_word = title_words | last | downcase
+      assign handle_first_word = handle_parts | first | downcase
+      if title_words.size > 1 and title_last_word == handle_first_word
+        assign title_word_limit = title_words.size | minus: 1
+        capture concise_title
+          for title_word in title_words limit: title_word_limit
+            unless forloop.first
+              echo ' '
+            endunless
+            echo title_word
+          endfor
+        endcapture
+        assign card_title = concise_title | strip
+      endif
+    endif
+  endif
+  assign count_text = count_override
+  if count_text == blank
+    capture count_text
+      echo card_collection.products_count
+      echo ' '
+      echo 'onida_category.pieces' | t
+    endcapture
+  endif
+  assign included_text = included_types_text
+  if included_text == blank and card_collection.metafields.custom.included_types.value != blank
+    assign included_values = card_collection.metafields.custom.included_types.value
+    assign included_count = included_values | size
+    if included_count > 4
+      assign extra_count = included_count | minus: 4
+      capture included_text
+        for included_type in included_values limit: 4
+          unless forloop.first
+            echo ' · '
+          endunless
+          echo included_type
+        endfor
+        echo ' +'
+        echo extra_count
+        echo ' '
+        echo 'onida_category.more' | t
+      endcapture
+    else
+      assign included_text = included_values | join: ' · '
+    endif
+  endif
+-%}
+
+<a
+  class="onida-carousel-card onida-carousel-card--{{ card_style }}"
+  href="{{ card_collection.url }}"
+  data-onida-card
+  {% if block != blank %}{{ block.shopify_attributes }}{% endif %}
+>
+  {%- if card_style == 'editorial' -%}
+    <div class="onida-carousel-card__media">
+      {% render 'onida-collection-image', collection: card_collection, override_image: image_override, sizes: '(max-width: 749px) 80vw, 440px', class: 'onida-carousel-card__image', loading: image_loading %}
+    </div>
+    <div class="onida-carousel-card__shade"></div>
+    <div class="onida-carousel-card__top">
+      {% if show_index %}<span>{{ index | prepend: '0' | slice: -2, 2 }}</span>{% endif %}
+      {% if show_counts %}<span>{{ count_text | strip }}</span>{% endif %}
+    </div>
+    <div class="onida-carousel-card__bottom">
+      <h3>{{ card_title | escape }}</h3>
+      {% if show_included_types and included_text != blank %}<p>{{ included_text | escape }}</p>{% endif %}
+    </div>
+  {%- else -%}
+    <div class="onida-carousel-card__catalogue-media">
+      {% render 'onida-collection-image', collection: card_collection, override_image: image_override, sizes: '(max-width: 749px) 74vw, 340px', class: 'onida-carousel-card__image', loading: image_loading %}
+    </div>
+    <div class="onida-carousel-card__info">
+      <div class="onida-carousel-card__copy">
+        {% if show_index %}<span class="onida-carousel-card__index">{{ index | prepend: '0' | slice: -2, 2 }}</span>{% endif %}
+        <h3>{{ card_title | escape }}</h3>
+        {% if show_counts %}<p>{{ count_text | strip }}</p>{% endif %}
+      </div>
+      <span class="onida-carousel-card__button" aria-hidden="true">→</span>
+    </div>
+  {%- endif -%}
+</a>
+

@@ -1,0 +1,114 @@
+{% render 'onida-about-motion' %}
+{%- liquid
+  assign steps = section.blocks | where: 'type', 'milestone'
+  assign caps = section.blocks | where: 'type', 'capability'
+  assign last = steps | last
+  assign max_area = 1
+  for s in steps
+    if s.settings.area > max_area
+      assign max_area = s.settings.area
+    endif
+  endfor
+  assign heading = section.settings.heading | escape
+  if section.settings.highlight != blank
+    assign hl = section.settings.highlight | escape
+    assign hl_html = '<em>' | append: hl | append: '</em>'
+    assign heading = heading | replace: hl, hl_html
+  endif
+  assign total = caps.size | append: ''
+  assign caps_line = section.settings.caps_label | replace: '[total]', total
+-%}
+<section class="oa oa--navy oa-jy-stage{% if section.settings.snap %} oa-snap{% endif %}" aria-labelledby="oa-journey-{{ section.id }}">
+  <div class="oa-wrap oa-jy-stage__inner">
+    <header class="oa-jy__head">
+      <div>
+        {%- if section.settings.eyebrow != blank -%}<p class="oa-kicker" data-oa-in>{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+        <h2 class="oa-jy__title" id="oa-journey-{{ section.id }}" data-oa-in style="--d: .06s">{{ heading }}</h2>
+      </div>
+      {%- if section.settings.text != blank -%}<div class="oa-jy__text" data-oa-in style="--d: .12s">{{ section.settings.text }}</div>{%- endif -%}
+    </header>
+
+    {%- if steps.size > 0 -%}
+      <div class="oa-jy" data-oa-journey data-unit="{{ section.settings.unit_short | escape }}" data-people-label="{{ section.settings.people_label | escape }}" data-oa-in style="--d: .1s">
+        <div class="oa-jy__read" data-jy-read>
+          <p class="oa-jy__when"><span data-jy="year">{{ last.settings.year | escape }}</span><span data-jy="title">{{ last.settings.title | escape }}</span></p>
+          <p class="oa-jy__big"><strong data-jy="area">{{ last.settings.area }}{% if last.settings.plus %}+{% endif %}</strong><span>{{ section.settings.unit | escape }}</span></p>
+          <p class="oa-jy__people" data-jy="people"{% if last.settings.people == blank %} hidden{% endif %}>{{ last.settings.people | escape }} {{ section.settings.people_label | escape }}</p>
+          <p class="oa-jy__desc" data-jy="desc">{{ last.settings.text | escape }}</p>
+        </div>
+        <div class="oa-jy__chart">
+          {%- if section.settings.chart_label != blank or section.settings.hint != blank -%}<div class="oa-jy__chart-head"><span>{{ section.settings.chart_label | escape }}</span><span>{{ section.settings.hint | escape }}</span></div>{%- endif -%}
+          <ol class="oa-jy__bars" role="list" style="--n: {{ steps.size }}" aria-hidden="true">
+            {%- for s in steps -%}
+              <li class="is-on{% if forloop.last %} is-act{% endif %}" data-jy-step
+                data-year="{{ s.settings.year | escape }}" data-area="{{ s.settings.area }}" data-plus="{{ s.settings.plus }}"
+                data-title="{{ s.settings.title | escape }}" data-people="{{ s.settings.people | escape }}" data-desc="{{ s.settings.text | escape }}" style="--h: {{ s.settings.area | times: 1.0 | divided_by: max_area }}" {{ s.shopify_attributes }}>
+                <span class="oa-jy__val"></span><i></i>
+              </li>
+            {%- endfor -%}
+          </ol>
+          <div class="oa-jy__years" role="group" aria-label="{{ section.settings.years_label | escape }}" style="--n: {{ steps.size }}">
+            {%- for s in steps -%}
+              <button type="button" data-jy-go="{{ forloop.index0 }}" aria-pressed="{% if forloop.last %}true{% else %}false{% endif %}">{{ s.settings.year | escape }}</button>
+            {%- endfor -%}
+          </div>
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if caps.size > 0 -%}
+      <div class="oa-caps" data-oa-in style="--d: .14s">
+        <div class="oa-caps__head">
+          <p><strong data-jy="count">{{ caps.size }}</strong> {{ caps_line | escape }}</p>
+          {%- if section.settings.replay_label != blank -%}<button type="button" class="oa-link" data-jy-replay hidden>{{ section.settings.replay_label | escape }}</button>{%- endif -%}
+        </div>
+        <ul class="oa-caps__list" role="list" style="--n: {{ caps.size }}">
+          {%- for c in caps -%}
+            <li class="is-on" data-since="{{ c.settings.year | escape }}" {{ c.shopify_attributes }}><span class="oa-caps__meta">{% render 'onida-icon', name: 'check' %}{{ c.settings.year | escape }}</span><span class="oa-caps__name">{{ c.settings.name | escape }}</span></li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "About: journey",
+  "tag": "div",
+  "class": "oa-section",
+  "settings": [
+    { "type": "header", "content": "Story" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Our journey" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "From a 3,000 sq ft workshop to 2,00,000+ sq ft of manufacturing." },
+    { "type": "text", "id": "highlight", "label": "Words to highlight in the heading", "info": "Must match the heading exactly.", "default": "2,00,000+ sq ft" },
+    { "type": "richtext", "id": "text", "label": "Text", "info": "Keep it to one or two sentences so the section fits one screen." },
+    { "type": "header", "content": "Growth chart" },
+    { "type": "paragraph", "content": "Plays once through the years when it comes into view. Visitors can also pick any year." },
+    { "type": "text", "id": "chart_label", "label": "Chart title", "default": "Factory size by year" },
+    { "type": "text", "id": "hint", "label": "Hint for visitors", "default": "Tap a year to see that stage" },
+    { "type": "text", "id": "unit", "label": "Unit under the big number", "default": "sq ft facility" },
+    { "type": "text", "id": "unit_short", "label": "Unit on the bars", "default": "sq ft" },
+    { "type": "text", "id": "people_label", "label": "People label", "default": "people" },
+    { "type": "text", "id": "years_label", "label": "Year buttons name (screen readers)", "default": "Choose a year" },
+    { "type": "text", "id": "caps_label", "label": "Capabilities line", "info": "[total] is replaced by the number of capabilities.", "default": "of [total] manufacturing capabilities in-house" },
+    { "type": "text", "id": "replay_label", "label": "Replay link", "default": "Replay the journey" },
+    { "type": "checkbox", "id": "snap", "label": "Full-screen snap scrolling", "info": "On desktop the page snaps section by section, so this section always lands in full view.", "default": true }
+  ],
+  "blocks": [
+    { "type": "milestone", "name": "Year", "limit": 10, "settings": [
+      { "type": "text", "id": "year", "label": "Year", "default": "1988" },
+      { "type": "number", "id": "area", "label": "Facility size (sq ft)", "default": 3000 },
+      { "type": "checkbox", "id": "plus", "label": "Show a + after the size", "default": false },
+      { "type": "text", "id": "people", "label": "People (optional)" },
+      { "type": "text", "id": "title", "label": "Title", "default": "The beginning" },
+      { "type": "textarea", "id": "text", "label": "Text" }
+    ] },
+    { "type": "capability", "name": "Capability", "limit": 10, "settings": [
+      { "type": "text", "id": "name", "label": "Name", "default": "Assembly and finishing" },
+      { "type": "text", "id": "year", "label": "In-house since", "default": "1988" }
+    ] }
+  ],
+  "presets": [{ "name": "About: journey" }]
+}
+{% endschema %}

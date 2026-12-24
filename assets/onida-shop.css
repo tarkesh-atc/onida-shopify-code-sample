@@ -1,0 +1,2635 @@
+.onida-shop,
+.onida-shop-search-fragment {
+  --shop-navy: #09304c;
+  --shop-deep: #0b2233;
+  --shop-paper: #f7f5f0;
+  --shop-card: #efece6;
+  --shop-placeholder: #ece8e1;
+  --shop-rail: #fbf9f4;
+  --shop-popover: #faf8f4;
+  --shop-line: #e3ddd2;
+  --shop-line-strong: #d6cfc2;
+  --shop-body: #4a6273;
+  --shop-muted: #6b7f8e;
+  --shop-muted-2: #8c9ca8;
+  --shop-bronze: #7a5c2e;
+  --shop-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  background: var(--shop-surface, var(--shop-paper));
+  color: var(--shop-text, var(--shop-navy));
+  font-family: var(--font-body-family, 'Helvetica Neue', Arial, sans-serif);
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+}
+.onida-shop *,
+.onida-shop *:before,
+.onida-shop *:after,
+.onida-shop-search-fragment * {
+  box-sizing: border-box;
+}
+.onida-shop a {
+  color: inherit;
+}
+.onida-shop button,
+.onida-shop input,
+.onida-shop select {
+  font: inherit;
+}
+.onida-shop button,
+.onida-shop a {
+  -webkit-tap-highlight-color: transparent;
+}
+.onida-shop button:focus-visible,
+.onida-shop a:focus-visible,
+.onida-shop input:focus-visible,
+.onida-shop select:focus-visible {
+  outline: 2px solid var(--shop-navy);
+  outline-offset: 2px;
+}
+.onida-shop__shell {
+  display: grid;
+  grid-template-columns: var(--shop-rail-expanded, 260px) minmax(0, 1fr);
+  max-width: var(--shop-max, 1560px);
+  margin: auto;
+  border-top: 1px solid var(--shop-line);
+  transition: grid-template-columns calc(0.6s * var(--shop-motion-scale, 1)) var(--shop-ease);
+}
+.onida-shop.is-rail-collapsed .onida-shop__shell {
+  grid-template-columns: var(--shop-rail-collapsed, 108px) minmax(0, 1fr);
+}
+.onida-shop.has-no-rail .onida-shop__shell {
+  display: block;
+}
+.onida-shop__main {
+  min-width: 0;
+  padding: 0 var(--shop-main-pad, 40px) 72px;
+}
+.onida-shop-rail {
+  position: sticky;
+  z-index: 5;
+  top: var(--shop-header-offset, var(--onida-header-height-desktop, 84px));
+  align-self: start;
+  height: calc(100vh - var(--shop-header-offset, var(--onida-header-height-desktop, 84px)));
+  padding: 22px 0 48px;
+  border-right: 1px solid var(--shop-line);
+  background: var(--shop-rail);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--shop-line-strong) transparent;
+  scrollbar-width: thin;
+  transition: top 0.4s var(--shop-ease);
+}
+.onida-shop-rail__head {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 14px 10px 20px;
+  color: var(--shop-muted);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.onida-shop-rail__head button {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--shop-line-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--shop-navy);
+}
+.onida-shop-rail__head [data-rail-hide] {
+  display: none;
+  font-size: 21px;
+}
+.onida-shop-rail__head [data-rail-collapse] i {
+  width: 18px;
+  height: 15px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  box-shadow: inset 5px 0 0 transparent;
+  transition: transform 0.5s var(--shop-ease);
+}
+.onida-shop-rail__head [data-rail-collapse] i:before {
+  display: block;
+  width: 1px;
+  height: 100%;
+  margin-left: 5px;
+  background: currentColor;
+  content: '';
+}
+.onida-shop-rail__items {
+  display: grid;
+}
+.onida-shop-rail__item {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 8px 20px;
+  color: var(--shop-body);
+  text-decoration: none;
+  transition: background 0.25s;
+}
+.onida-shop-rail__item:hover,
+.onida-shop-rail__item.is-active {
+  background: var(--shop-card);
+}
+.onida-shop-rail__item.is-active {
+  box-shadow: inset -3px 0 0 var(--shop-navy);
+  color: var(--shop-navy);
+}
+.onida-shop-rail__thumb,
+.onida-shop-rail__icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--shop-line);
+  overflow: hidden;
+}
+.onida-shop-rail__item.is-active .onida-shop-rail__thumb {
+  box-shadow: inset 0 0 0 1.5px var(--shop-navy);
+}
+.onida-shop-rail__image,
+.onida-shop-rail__thumb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.onida-shop-rail__copy {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+}
+.onida-shop-rail__copy strong {
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1.3;
+}
+.onida-shop-rail__item.is-active strong {
+  font-weight: 400;
+}
+.onida-shop-rail__copy em {
+  display: none;
+}
+.onida-shop-rail__copy small {
+  color: var(--shop-muted-2);
+  font-size: 12px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.onida-shop-rail__copy b {
+  grid-column: 1/-1;
+  width: max-content;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--shop-bronze);
+  color: white;
+  font-size: 9px;
+  font-weight: 400;
+}
+.onida-shop-rail__icon--bronze {
+  color: var(--shop-bronze);
+  font-size: 22px;
+}
+.onida-shop.is-rail-collapsed .onida-shop-rail__head {
+  justify-content: center;
+  padding-inline: 0;
+}
+.onida-shop.is-rail-collapsed .onida-shop-rail__head > span {
+  display: none;
+}
+.onida-shop.is-rail-collapsed [data-rail-collapse] i {
+  transform: rotate(180deg);
+}
+.onida-shop.is-rail-collapsed .onida-shop-rail__item {
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 6px;
+  text-align: center;
+}
+.onida-shop.is-rail-collapsed .onida-shop-rail__thumb,
+.onida-shop.is-rail-collapsed .onida-shop-rail__icon {
+  width: 52px;
+  height: 52px;
+}
+.onida-shop.is-rail-collapsed .onida-shop-rail__copy {
+  display: block;
+}
+.onida-shop.is-rail-collapsed .onida-shop-rail__copy strong,
+.onida-shop.is-rail-collapsed .onida-shop-rail__copy small {
+  display: none;
+}
+.onida-shop.is-rail-collapsed .onida-shop-rail__copy em {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--shop-body);
+  font-size: 11.5px;
+  font-style: normal;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.onida-shop-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 20px 0 14px;
+  color: var(--shop-muted);
+  font-size: 13px;
+}
+.onida-shop-breadcrumb a {
+  text-decoration: underline;
+  text-decoration-color: var(--shop-line-strong);
+  text-underline-offset: 4px;
+}
+.onida-shop-collection-head {
+  padding-bottom: 20px;
+}
+.onida-shop-collection-head > div {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.onida-shop-collection-head h1 {
+  margin: 0;
+  font-size: var(--shop-title-size, 48px);
+  font-weight: 300;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.onida-shop-collection-head p {
+  margin: 0 0 4px;
+  color: var(--shop-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.onida-shop-eyebrow {
+  display: none;
+}
+.onida-shop-banner {
+  position: relative;
+  height: var(--shop-banner-height, 220px);
+  border-radius: var(--shop-banner-radius, 12px);
+  background: var(--shop-deep);
+  color: var(--shop-paper);
+  overflow: hidden;
+}
+.onida-shop-banner__image,
+.onida-shop-banner__image svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s var(--shop-ease);
+}
+.onida-shop-banner:hover .onida-shop-banner__image {
+  transform: scale(1.035);
+}
+.onida-shop-banner__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(11, 34, 51, 0.92),
+    rgba(11, 34, 51, 0.55) 45%,
+    rgba(11, 34, 51, 0) 80%
+  );
+}
+.onida-shop-banner > div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  padding: 30px 34px;
+}
+.onida-shop-banner h1 {
+  max-width: 14ch;
+  margin: 0;
+  font-size: var(--shop-title-size, 54px);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.onida-shop-banner p {
+  margin: 12px 0 0;
+  color: rgba(247, 245, 240, 0.82);
+  font-size: 15px;
+}
+.onida-shop-toolbar {
+  position: relative;
+  z-index: 15;
+  display: flex;
+  min-height: 70px;
+  align-items: center;
+  gap: 10px;
+  margin: 18px calc(var(--shop-main-pad, 40px) * -1) 0;
+  padding: 12px var(--shop-main-pad, 40px);
+  border-block: 1px solid var(--shop-line);
+  background: rgba(247, 245, 240, 0.94);
+  backdrop-filter: blur(14px);
+  transition: top 0.4s var(--shop-ease);
+}
+.onida-shop-toolbar.is-sticky {
+  position: sticky;
+  top: var(--shop-header-offset, var(--onida-header-height-desktop, 84px));
+}
+.onida-shop-search {
+  display: flex;
+  height: 46px;
+  min-width: 220px;
+  max-width: 560px;
+  flex: 1 1 320px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px 0 16px;
+  border-radius: 999px;
+  background: var(--shop-card);
+}
+.onida-shop-search__icon {
+  position: relative;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  border: 1.7px solid var(--shop-navy);
+  border-radius: 50%;
+}
+.onida-shop-search__icon:after {
+  position: absolute;
+  width: 7px;
+  height: 1.5px;
+  right: -5px;
+  bottom: -2px;
+  background: var(--shop-navy);
+  content: '';
+  transform: rotate(45deg);
+}
+.onida-shop-search input {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--shop-navy);
+  font-size: 14px;
+}
+.onida-shop-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.onida-shop-search__clear {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--shop-navy);
+  color: var(--shop-paper);
+  font-size: 18px;
+}
+.onida-shop-search kbd {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--shop-line-strong);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--shop-muted);
+  font: 12px inherit;
+}
+.onida-shop-controls {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+}
+.onida-shop-pill,
+.onida-shop-category-sort {
+  display: inline-flex;
+  height: 44px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 1px solid var(--shop-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--shop-navy);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.onida-shop-pill.is-active {
+  border-color: var(--shop-navy);
+  background: var(--shop-navy);
+  color: var(--shop-paper);
+}
+.onida-shop-filter-open b {
+  display: grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--shop-navy);
+  color: var(--shop-paper);
+  font-size: 11px;
+  font-weight: 300;
+}
+.onida-shop-filter-icon {
+  width: 17px;
+  height: 13px;
+  background:
+    linear-gradient(var(--shop-navy), var(--shop-navy)) 0 1px/17px 1px no-repeat,
+    linear-gradient(var(--shop-navy), var(--shop-navy)) 0 6px/17px 1px no-repeat,
+    linear-gradient(var(--shop-navy), var(--shop-navy)) 0 11px/17px 1px no-repeat;
+}
+.onida-shop-toolbar__count {
+  margin: 0 0 0 auto;
+  color: var(--shop-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.onida-shop-rail-reopen {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--shop-line-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--shop-navy);
+  animation: plpChip 0.4s;
+}
+.onida-shop-category-sort {
+  padding: 4px;
+}
+.onida-shop-category-sort button {
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--shop-muted);
+}
+.onida-shop-category-sort button.is-active {
+  background: var(--shop-navy);
+  color: var(--shop-paper);
+}
+.onida-shop-sort {
+  position: relative;
+}
+.onida-shop-sort__trigger i,
+.onida-shop-quick__menu > .onida-shop-pill i {
+  width: 7px;
+  height: 7px;
+  border-right: 1px solid;
+  border-bottom: 1px solid;
+  transform: rotate(45deg) translateY(-2px);
+}
+.onida-shop-sort__native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.onida-shop-quick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.onida-shop-quick__menu {
+  position: relative;
+}
+.onida-shop-quick__popover {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 8px);
+  left: 0;
+  display: grid;
+  width: 280px;
+  max-height: 360px;
+  padding: 10px;
+  border: 1px solid var(--shop-line);
+  border-radius: 12px;
+  background: var(--shop-popover);
+  box-shadow: 0 30px 60px -24px rgba(9, 48, 76, 0.3);
+  overflow: auto;
+  animation: plpPop 0.35s var(--shop-ease);
+}
+.onida-shop-quick__popover label,
+.onida-shop-quick__popover button {
+  display: grid;
+  min-height: 40px;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--shop-body);
+  text-align: left;
+}
+.onida-shop-quick__popover input {
+  position: absolute;
+  opacity: 0;
+}
+.onida-shop-quick__popover i {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--shop-navy);
+  border-radius: 4px;
+}
+.onida-shop-quick__popover input:checked + i {
+  background: var(--shop-navy);
+  box-shadow: inset 0 0 0 3px var(--shop-paper);
+}
+.onida-shop-quick__popover small {
+  color: var(--shop-muted-2);
+}
+.onida-shop-quick__popover .is-zero {
+  opacity: 0.4;
+}
+.onida-shop-quick__popover > a {
+  min-height: 38px;
+  padding: 10px 8px 2px;
+  color: var(--shop-navy);
+  font-size: 13px;
+}
+.onida-shop-quick__toggle {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  padding: 0 16px;
+  border: 1px solid var(--shop-line-strong);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.onida-shop-quick__toggle input {
+  position: absolute;
+  opacity: 0;
+}
+.onida-shop-quick__toggle.is-active {
+  border-color: var(--shop-navy);
+  background: var(--shop-navy);
+  color: var(--shop-paper);
+}
+.onida-shop-quick-mobile {
+  display: none;
+}
+.onida-shop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 16px;
+}
+.onida-shop-chip {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--shop-navy);
+  color: var(--shop-paper);
+  font-size: 13px;
+  text-decoration: none;
+  animation: plpChip 0.45s var(--shop-ease);
+}
+.onida-shop-chip b {
+  font-size: 16px;
+  font-weight: 300;
+}
+.onida-shop-clear {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  padding: 0 6px;
+  color: var(--shop-navy);
+  font-size: 13px;
+}
+.onida-shop-clear:only-child {
+  display: none;
+}
+.onida-shop-mobile-meta {
+  display: none;
+}
+.onida-shop-product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--shop-grid-min, 210px), 1fr));
+  gap: var(--shop-row-gap, 34px) var(--shop-col-gap, 22px);
+  padding-top: 26px;
+}
+.onida-shop-product-card {
+  position: relative;
+  min-width: 0;
+  animation: plpInA calc(0.7s * var(--shop-motion-scale, 1)) var(--shop-ease) backwards;
+  animation-delay: calc(min(var(--shop-i), 11) * 0.04s);
+}
+.onida-shop-product-card__link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.onida-shop-product-card__media {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: var(--shop-card);
+  overflow: hidden;
+}
+.onida-shop-product-card__image,
+.onida-shop-product-card__placeholder,
+.onida-shop-product-card__placeholder svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    transform 0.9s var(--shop-ease),
+    opacity 0.4s;
+}
+.onida-shop-product-card__image--secondary {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.onida-shop-product-card:hover .onida-shop-product-card__image--primary {
+  transform: scale(1.045);
+}
+.onida-shop-product-card:hover .onida-shop-product-card__image--secondary {
+  opacity: 1;
+  transform: scale(1.045);
+}
+.onida-shop-product-card__badge,
+.onida-shop-product-card__sold {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  left: 10px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(247, 245, 240, 0.92);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.onida-shop-product-card__sold {
+  right: 10px;
+  left: auto;
+}
+.onida-shop-product-card__body {
+  display: grid;
+  gap: var(--shop-body-gap, 5px);
+  padding: 12px 2px 4px;
+}
+.onida-shop-product-card__sku,
+.onida-shop-product-card__title,
+.onida-shop-product-card__price {
+  margin: 0;
+}
+.onida-shop-product-card__sku {
+  color: var(--shop-sku);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.onida-shop-product-card__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--shop-card-title, 15px);
+  font-weight: 300;
+  line-height: 1.38;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.onida-shop-product-card__price-row {
+  display: flex;
+  min-height: 26px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.onida-shop-product-card__price {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: var(--shop-card-price, 16px);
+  font-variant-numeric: tabular-nums;
+}
+.onida-shop-product-card__price s {
+  color: var(--shop-muted-2);
+  font-size: 0.8em;
+}
+.onida-shop-product-card__cart {
+  position: absolute;
+  z-index: 4;
+  right: 12px;
+  top: calc((100% - 94px) * var(--media-share, 1));
+  transform: translateY(calc(-100% - 12px));
+}
+.onida-shop-product-card__add {
+  display: grid;
+  width: var(--shop-add-size, 44px);
+  height: var(--shop-add-size, 44px);
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--shop-add);
+  color: var(--shop-add-icon);
+  box-shadow:
+    0 0 0 var(--shop-ring) var(--shop-ring-color),
+    0 10px 24px -8px rgba(4, 18, 28, 0.55);
+  font-size: 25px;
+  transition: transform 0.4s var(--shop-ease);
+}
+.onida-shop-product-card__add:hover {
+  transform: scale(1.1) rotate(90deg);
+}
+.onida-shop-product-card__add:disabled {
+  opacity: 0.4;
+}
+.onida-shop-product-card__stepper {
+  display: grid;
+  height: var(--shop-add-size, 44px);
+  grid-template-columns: var(--shop-add-size) 38px var(--shop-add-size);
+  align-items: center;
+  border-radius: 999px;
+  background: var(--shop-add);
+  color: var(--shop-add-icon);
+  box-shadow:
+    0 0 0 var(--shop-ring) var(--shop-ring-color),
+    0 10px 24px -8px rgba(4, 18, 28, 0.55);
+  overflow: hidden;
+  animation: shopStep 0.5s var(--shop-ease);
+}
+.onida-shop-product-card__stepper button {
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+}
+.onida-shop-product-card__stepper span {
+  text-align: center;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.onida-shop-product-card__swatches {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 1px;
+  margin-top: 2px;
+}
+.onida-shop-product-card__swatches button {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.onida-shop-product-card__swatches button i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--swatch, #cfc7b8);
+  box-shadow: inset 0 0 0 1px rgba(9, 48, 76, 0.22);
+  transform: scale(0.88);
+  transition: 0.3s;
+}
+.onida-shop-product-card__swatches button[aria-checked='true'] i {
+  box-shadow:
+    0 0 0 2px var(--shop-paper),
+    0 0 0 3px var(--shop-navy);
+  transform: scale(1);
+}
+.onida-shop-product-card__swatches > a {
+  padding: 3px 5px;
+  font-size: 11px;
+}
+.onida-shop-category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--shop-grid-min, 240px), 1fr));
+  gap: var(--shop-row-gap, 36px) var(--shop-col-gap, 22px);
+  padding-top: 28px;
+}
+.onida-shop-collection-card {
+  min-width: 0;
+  animation: plpInA calc(0.7s * var(--shop-motion-scale, 1)) var(--shop-ease) backwards;
+  animation-delay: calc(min(var(--shop-i), 11) * 0.05s);
+}
+.onida-shop-collection-card a {
+  display: block;
+  text-decoration: none;
+}
+.onida-shop-collection-card__media {
+  aspect-ratio: 4/3;
+  border-radius: 10px;
+  background: var(--shop-placeholder);
+  overflow: hidden;
+}
+.onida-shop-collection-card__image,
+.onida-shop-collection-card__image svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s var(--shop-ease);
+}
+.onida-shop-collection-card:hover .onida-shop-collection-card__image {
+  transform: scale(1.05);
+}
+.onida-shop-collection-card__body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 2px 0;
+}
+.onida-shop-collection-card__body > span {
+  display: grid;
+  gap: 3px;
+}
+.onida-shop-collection-card__body strong {
+  font-size: 17px;
+  font-weight: 300;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+.onida-shop-collection-card__body small {
+  color: var(--shop-muted-2);
+  font-size: 13px;
+}
+.onida-shop-collection-card__body i {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--shop-line-strong);
+  border-radius: 50%;
+  font-style: normal;
+}
+.onida-shop mark {
+  border-radius: 2px;
+  background: rgba(201, 163, 106, 0.38);
+  color: inherit;
+}
+.onida-shop-load-more {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 48px 0 8px;
+  color: var(--shop-muted);
+  font-size: 13px;
+}
+.onida-shop-load-more p {
+  margin: 0;
+}
+.onida-shop-load-progress {
+  width: 160px;
+  height: 2px;
+  background: var(--shop-line);
+}
+.onida-shop-load-progress i {
+  display: block;
+  height: 100%;
+  background: var(--shop-navy);
+  transition: width 0.7s var(--shop-ease);
+}
+.onida-shop-button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 22px;
+  border: 1px solid var(--shop-navy);
+  border-radius: 999px;
+  background: var(--shop-navy);
+  color: var(--shop-paper);
+  text-decoration: none;
+}
+.onida-shop-button--outline {
+  background: transparent;
+  color: var(--shop-navy);
+}
+.onida-shop-button--outline:hover {
+  background: var(--shop-navy);
+  color: var(--shop-paper);
+}
+.onida-shop-pagination {
+  padding: 40px 0;
+  text-align: center;
+}
+.onida-shop-empty {
+  display: grid;
+  justify-items: center;
+  padding: 90px 20px;
+  text-align: center;
+}
+.onida-shop-empty h2 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 300;
+}
+.onida-shop-empty p {
+  color: var(--shop-muted);
+}
+.onida-shop-cart-pill {
+  position: sticky;
+  z-index: 12;
+  bottom: 24px;
+  display: flex;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  height: 58px;
+  align-items: center;
+  gap: 22px;
+  margin: 32px auto 0;
+  padding: 0 7px 0 24px;
+  border-radius: 999px;
+  background: var(--shop-deep);
+  color: var(--shop-paper);
+  box-shadow: 0 24px 50px -18px rgba(4, 18, 28, 0.6);
+  text-decoration: none;
+  animation: plpChip 0.45s;
+}
+.onida-shop-cart-pill > span {
+  display: grid;
+}
+.onida-shop-cart-pill strong {
+  font-size: 15px;
+  font-weight: 300;
+}
+.onida-shop-cart-pill small {
+  color: rgba(247, 245, 240, 0.72);
+  font-size: 12px;
+}
+.onida-shop-cart-pill i {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--shop-paper);
+  color: var(--shop-navy);
+  font-style: normal;
+}
+.onida-shop-dialog-backdrop {
+  position: fixed;
+  z-index: 70;
+  inset: 0;
+  background: rgba(11, 34, 51, 0.45);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.onida-shop-dialog-backdrop.is-open {
+  opacity: 1;
+}
+.onida-shop-filter-sheet,
+.onida-shop-sort-sheet {
+  position: fixed;
+  z-index: 71;
+  top: 0;
+  right: 0;
+  display: grid;
+  width: min(440px, 100vw);
+  height: 100dvh;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  border: 0;
+  background: var(--shop-paper);
+  box-shadow: -30px 0 70px -30px rgba(4, 18, 28, 0.5);
+  transform: translateX(105%);
+  transition: transform 0.7s var(--shop-ease);
+}
+.onida-shop-filter-sheet.is-open,
+.onida-shop-sort-sheet.is-open {
+  transform: none;
+}
+.onida-shop-filter-sheet > header,
+.onida-shop-sort-sheet > header {
+  display: flex;
+  min-height: 84px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--shop-line);
+}
+.onida-shop-filter-sheet h2,
+.onida-shop-sort-sheet h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 300;
+}
+.onida-shop-filter-sheet header button,
+.onida-shop-sort-sheet header button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--shop-line-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--shop-navy);
+  font-size: 22px;
+}
+.onida-shop-sheet__handle {
+  display: none;
+}
+.onida-shop-filter-sheet__body {
+  padding: 0 28px 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.onida-shop-filter-group {
+  margin: 0;
+  padding: 0 0 20px;
+  border: 0;
+  border-bottom: 1px solid var(--shop-line);
+}
+.onida-shop-filter-group legend {
+  padding: 24px 0 10px;
+  color: var(--shop-muted);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.onida-shop-filter-values {
+  display: grid;
+}
+.onida-shop-filter-values label {
+  display: grid;
+  min-height: 42px;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.onida-shop-filter-values input {
+  position: absolute;
+  opacity: 0;
+}
+.onida-shop-filter-values i,
+.onida-shop-price-presets i {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--shop-navy);
+  border-radius: 4px;
+}
+.onida-shop-filter-values input:checked + i {
+  background: var(--shop-navy);
+  box-shadow: inset 0 0 0 3px var(--shop-paper);
+}
+.onida-shop-filter-values small {
+  color: var(--shop-muted-2);
+}
+.onida-shop-filter-values .is-zero {
+  opacity: 0.4;
+}
+.onida-shop-filter-values.is-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.onida-shop-filter-values.is-swatches label {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--shop-line-strong);
+  border-radius: 999px;
+}
+.onida-shop-filter-values i.is-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--swatch, #cfc7b8);
+}
+.onida-shop-price-presets {
+  display: grid;
+}
+.onida-shop-price-presets button {
+  display: grid;
+  min-height: 42px;
+  grid-template-columns: 18px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.onida-shop-price-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.onida-shop-price-inputs label {
+  display: grid;
+  gap: 5px;
+  color: var(--shop-muted);
+  font-size: 12px;
+}
+.onida-shop-price-inputs b {
+  display: flex;
+  height: 42px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px;
+  border: 1px solid var(--shop-line-strong);
+  border-radius: 8px;
+  color: var(--shop-navy);
+  font-weight: 300;
+}
+.onida-shop-price-inputs input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+}
+.onida-shop-filter-sheet > footer {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+  padding: 16px 28px 20px;
+  border-top: 1px solid var(--shop-line);
+}
+.onida-shop-filter-sheet > footer a,
+.onida-shop-filter-sheet > footer button {
+  display: flex;
+  height: 52px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--shop-navy);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--shop-navy);
+  text-decoration: none;
+}
+.onida-shop-filter-sheet > footer button {
+  background: var(--shop-navy);
+  color: var(--shop-paper);
+}
+.onida-shop-sort-sheet {
+  width: min(420px, 100vw);
+  grid-template-rows: auto 1fr;
+}
+.onida-shop-sort-sheet__options {
+  padding: 0 28px;
+  overflow: auto;
+}
+.onida-shop-sort-sheet__options button {
+  display: grid;
+  width: 100%;
+  min-height: 56px;
+  grid-template-columns: 20px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--shop-line);
+  background: transparent;
+  color: var(--shop-navy);
+  text-align: left;
+}
+.onida-shop-sort-sheet__options i {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--shop-navy);
+  border-radius: 50%;
+}
+.onida-shop-sort-sheet__options .is-active i {
+  box-shadow: inset 0 0 0 4px var(--shop-paper);
+  background: var(--shop-navy);
+}
+.onida-shop-search-results {
+  padding-top: 24px;
+}
+.onida-shop-search-results__group {
+  padding-bottom: 36px;
+}
+.onida-shop-search-results__group > header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  padding-bottom: 16px;
+}
+.onida-shop-search-results__group h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 300;
+}
+.onida-shop-search-results__group p {
+  color: var(--shop-muted);
+}
+.onida-shop-search-fragment__count {
+  display: none;
+}
+.onida-shop-toast {
+  position: fixed;
+  z-index: 90;
+  right: 20px;
+  bottom: 20px;
+  max-width: 320px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--shop-deep);
+  color: white;
+  box-shadow: 0 15px 40px rgba(4, 18, 28, 0.3);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: 0.3s;
+  pointer-events: none;
+}
+.onida-shop-toast.is-visible {
+  opacity: 1;
+  transform: none;
+}
+.is-shop-scroll-locked {
+  overflow: hidden;
+}
+.hide-desktop {
+  display: none !important;
+}
+@keyframes plpInA {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+@keyframes plpChip {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes plpPop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes shopStep {
+  from {
+    clip-path: inset(0 0 0 calc(100% - 44px) round 999px);
+  }
+  to {
+    clip-path: inset(0 round 999px);
+  }
+}
+@media (max-width: 989px) {
+  .onida-shop__shell {
+    display: flex;
+    align-items: flex-start;
+  }
+  .onida-shop__main {
+    flex: 1;
+    min-width: 0;
+    padding-inline: var(--shop-main-pad, 0);
+  }
+  .onida-shop-rail {
+    top: var(--shop-header-offset, var(--onida-header-height-mobile, 72px));
+    width: var(--shop-rail-mobile, 84px);
+    height: calc(100dvh - var(--shop-header-offset, var(--onida-header-height-mobile, 72px)));
+    flex: 0 0 var(--shop-rail-mobile, 84px);
+    padding: 8px 0 96px;
+    scrollbar-width: none;
+    transition:
+      width 0.5s var(--shop-ease),
+      flex-basis 0.5s var(--shop-ease),
+      top 0.4s var(--shop-ease);
+  }
+  .onida-shop-rail::-webkit-scrollbar {
+    display: none;
+  }
+  .onida-shop.is-rail-hidden .onida-shop-rail {
+    width: 0;
+    flex-basis: 0;
+    padding-inline: 0;
+    border: 0;
+    overflow: hidden;
+  }
+  .onida-shop-rail__head {
+    justify-content: center;
+    padding: 2px 0 8px;
+  }
+  .onida-shop-rail__head > span,
+  .onida-shop-rail__head [data-rail-collapse] {
+    display: none;
+  }
+  .onida-shop-rail__head [data-rail-hide] {
+    display: grid;
+  }
+  .onida-shop-rail__item {
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 6px;
+    text-align: center;
+  }
+  .onida-shop-rail__thumb,
+  .onida-shop-rail__icon {
+    width: 56px;
+    height: 56px;
+  }
+  .onida-shop-rail__copy {
+    display: block;
+  }
+  .onida-shop-rail__copy strong,
+  .onida-shop-rail__copy small {
+    display: none;
+  }
+  .onida-shop-rail__copy em {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--shop-body);
+    font-size: 11.5px;
+    font-style: normal;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  .onida-shop-rail__item.is-active {
+    background: #f1ede5;
+  }
+  .onida-shop-breadcrumb {
+    display: none;
+  }
+  .onida-shop-banner {
+    margin: 10px 10px 12px;
+  }
+  .onida-shop-banner__overlay {
+    background: linear-gradient(
+      90deg,
+      rgba(11, 34, 51, 0.9),
+      rgba(11, 34, 51, 0.45) 60%,
+      rgba(11, 34, 51, 0.1)
+    );
+  }
+  .onida-shop-banner > div {
+    padding: 18px;
+  }
+  .onida-shop-banner h1 {
+    font-size: var(--shop-title-size, 24px);
+  }
+  .onida-shop-banner p {
+    margin-top: 7px;
+    font-size: 11.5px;
+  }
+  .onida-shop-collection-head {
+    padding: 14px 10px 12px;
+  }
+  .onida-shop-eyebrow {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--shop-bronze);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .onida-shop-collection-head > div {
+    align-items: end;
+  }
+  .onida-shop-collection-head h1 {
+    font-size: var(--shop-title-size, 22px);
+    line-height: 1.1;
+  }
+  .onida-shop-collection-head p {
+    font-size: 12px;
+  }
+  .onida-shop-toolbar {
+    min-height: 61px;
+    gap: 6px;
+    margin: 0;
+    padding: 8px 10px;
+    flex-wrap: wrap;
+  }
+  .onida-shop-toolbar.is-sticky {
+    top: var(--shop-header-offset, var(--onida-header-height-mobile, 72px));
+  }
+  .onida-shop-search {
+    height: 44px;
+    min-width: 0;
+    flex: 1 1 150px;
+    padding-inline: 13px;
+  }
+  .onida-shop-search kbd {
+    display: none;
+  }
+  .onida-shop-search input {
+    font-size: 16px;
+  }
+  .onida-shop-controls {
+    display: contents;
+  }
+  .onida-shop-filter-open,
+  .onida-shop-sort__trigger {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .onida-shop-filter-label,
+  .onida-shop-sort__trigger > span {
+    display: none;
+  }
+  .onida-shop-filter-open b {
+    position: absolute;
+    margin: -30px 0 0 30px;
+  }
+  .onida-shop-sort__trigger i {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    background: linear-gradient(135deg, transparent 45%, var(--shop-navy) 46% 54%, transparent 55%);
+  }
+  .onida-shop-sort__prefix {
+    display: none;
+  }
+  .onida-shop-quick,
+  .onida-shop-toolbar__count {
+    display: none;
+  }
+  .onida-shop-quick-mobile {
+    order: 10;
+    display: flex;
+    width: calc(100% + 20px);
+    gap: 6px;
+    margin: 0 -10px -8px;
+    padding: 0 10px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .onida-shop-quick-mobile::-webkit-scrollbar {
+    display: none;
+  }
+  .onida-shop-quick-mobile label {
+    display: inline-flex;
+    height: 36px;
+    flex: 0 0 auto;
+    align-items: center;
+    padding: 0 13px;
+    border: 1px solid var(--shop-line-strong);
+    border-radius: 999px;
+    background: var(--shop-paper);
+    font-size: 13px;
+  }
+  .onida-shop-quick-mobile label.is-active {
+    border-color: var(--shop-navy);
+    background: var(--shop-navy);
+    color: var(--shop-paper);
+  }
+  .onida-shop-quick-mobile input {
+    position: absolute;
+    opacity: 0;
+  }
+  .onida-shop-category-sort {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .onida-shop-category-sort button {
+    display: none;
+  }
+  .onida-shop-category-sort button.is-active {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    padding: 0;
+    background: transparent;
+    color: transparent;
+  }
+  .onida-shop-category-sort button.is-active:after {
+    color: var(--shop-navy);
+    content: '↕';
+    font-size: 21px;
+  }
+  .onida-shop-chips {
+    flex-wrap: nowrap;
+    padding: 10px 10px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .onida-shop-chips > * {
+    flex: 0 0 auto;
+  }
+  .onida-shop-mobile-meta {
+    display: flex;
+    justify-content: space-between;
+    padding: 14px 10px 0;
+    color: var(--shop-muted);
+    font-size: 12px;
+  }
+  .onida-shop-product-grid {
+    grid-template-columns: repeat(var(--shop-mobile-cols, 2), minmax(0, 1fr));
+    gap: var(--shop-row-gap, 18px) var(--shop-col-gap, 10px);
+    padding: 18px 10px 0;
+  }
+  .onida-shop-product-card__media {
+    aspect-ratio: 1;
+  }
+  .onida-shop-product-card__badge {
+    top: 6px;
+    left: 6px;
+    font-size: 9.5px;
+  }
+  .onida-shop-product-card__body {
+    gap: var(--shop-body-gap, 4px);
+    padding: 9px 1px 2px;
+  }
+  .onida-shop-product-card__sku {
+    font-size: 11px;
+  }
+  .onida-shop-product-card__title {
+    font-size: var(--shop-card-title, 13px);
+    line-height: 1.35;
+  }
+  .onida-shop-product-card__price {
+    font-size: var(--shop-card-price, 14px);
+  }
+  .onida-shop-product-card__cart {
+    right: 8px;
+    transform: translateY(calc(-100% - 8px));
+  }
+  .onida-shop-product-card__swatches button {
+    margin: -8px 0;
+    width: 40px;
+    height: 44px;
+  }
+  .onida-shop-category-grid {
+    grid-template-columns: repeat(var(--shop-mobile-cols, 2), minmax(0, 1fr));
+    gap: var(--shop-row-gap, 16px) var(--shop-col-gap, 10px);
+    padding: 6px 10px 0;
+  }
+  .onida-shop-collection-card__media {
+    aspect-ratio: 1;
+    border-radius: 8px;
+  }
+  .onida-shop-collection-card__body {
+    padding-top: 9px;
+  }
+  .onida-shop-collection-card__body strong {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 13px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .onida-shop-collection-card__body small {
+    font-size: 11px;
+  }
+  .onida-shop-collection-card__body i {
+    display: none;
+  }
+  .onida-shop-filter-sheet,
+  .onida-shop-sort-sheet {
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+    max-height: 88dvh;
+    border-radius: 20px 20px 0 0;
+    grid-template-rows: auto auto minmax(0, 56vh) auto;
+    transform: translateY(110%);
+    transition-duration: 0.6s;
+  }
+  .onida-shop-sort-sheet {
+    grid-template-rows: auto auto minmax(0, 70vh);
+  }
+  .onida-shop-sheet__handle {
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: 16px auto 0;
+    border-radius: 4px;
+    background: var(--shop-line-strong);
+  }
+  .onida-shop-filter-sheet > header,
+  .onida-shop-sort-sheet > header {
+    min-height: 70px;
+    padding: 0 18px;
+  }
+  .onida-shop-filter-sheet__body,
+  .onida-shop-sort-sheet__options {
+    padding-inline: 18px;
+  }
+  .onida-shop-filter-sheet > footer {
+    padding: 14px 18px max(14px, env(safe-area-inset-bottom));
+  }
+  .onida-shop-cart-pill {
+    bottom: 16px;
+    height: 52px;
+  }
+  .onida-shop-empty {
+    padding: 64px 20px;
+  }
+  .onida-shop-empty h2 {
+    font-size: 20px;
+  }
+  .hide-desktop {
+    display: initial !important;
+  }
+  .hide-mobile {
+    display: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .onida-shop *,
+  .onida-shop *:before,
+  .onida-shop *:after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.001ms !important;
+  }
+  .onida-shop-product-card {
+    filter: none !important;
+  }
+}
+.onida-shop[data-motion='off'] * {
+  animation: none !important;
+  transition: none !important;
+}
+.onida-shop[data-motion='subtle'] .onida-shop-product-card {
+  filter: none;
+  animation-duration: calc(0.42s * var(--shop-motion-scale, 1));
+  animation-delay: calc(min(var(--shop-i), 5) * 0.025s);
+}
+.onida-shop-collection-head h1 {
+  font-size: clamp(34px, 3.4vw, 48px);
+}
+.onida-shop-debug {
+  position: relative;
+  z-index: 22;
+  display: grid;
+  max-width: 1560px;
+  gap: 4px;
+  margin: 0 auto;
+  padding: 12px 54px 12px 18px;
+  border: 1px solid #d6cfc2;
+  background: #fff8df;
+  color: #09304c;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.onida-shop-debug p {
+  margin: 0;
+}
+.onida-shop-debug button {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid #d6cfc2;
+  border-radius: 50%;
+  background: #fff;
+  color: #09304c;
+  font-size: 18px;
+}
+.onida-shop-editor-notice {
+  margin: 24px 0;
+  padding: 16px;
+  border: 1px dashed #b68d4c;
+  border-radius: 8px;
+  background: #fff8df;
+  color: #4a6273;
+}
+.onida-shop-empty__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.onida-shop-empty__suggestions a {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid var(--shop-line-strong);
+  border-radius: 999px;
+  text-decoration: none;
+}
+.onida-shop [hidden],
+.onida-shop-search-fragment [hidden] {
+  display: none !important;
+}
+@media (max-width: 989px) {
+  .onida-shop-filter-sheet,
+  .onida-shop-sort-sheet {
+    top: 12dvh;
+    bottom: auto;
+    height: 88dvh;
+    max-height: 88dvh;
+  }
+}
+
+/* Shop-rail refinement: enquiry cards, stable search focus and uncropped catalogue media. */
+.onida-shop,
+.onida-shop-search-fragment {
+  --shop-add: #09304c;
+  --shop-add-icon: #f7f5f0;
+  --shop-ring: 2px;
+  --shop-ring-color: #fff;
+  --shop-sku: #8c9ca8;
+}
+.onida-shop-search:focus-within {
+  box-shadow: inset 0 0 0 1px rgba(9, 48, 76, 0.28);
+}
+.onida-shop-search input:focus,
+.onida-shop-search input:focus-visible {
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+.onida-shop-product-card__visual {
+  position: relative;
+}
+.onida-shop-product-card__media {
+  aspect-ratio: 4/5;
+  background: #fff;
+}
+.onida-shop-product-card__image,
+.onida-shop-product-card__placeholder,
+.onida-shop-product-card__placeholder svg {
+  object-fit: contain;
+  background: #fff;
+  padding: 18px;
+}
+.onida-shop-product-card__image--secondary {
+  background: #fff;
+}
+.onida-shop-product-card__cart {
+  right: 16px;
+  top: auto;
+  bottom: 16px;
+  transform: none;
+}
+.onida-shop-product-card__add {
+  background: var(--shop-add, #09304c);
+  color: var(--shop-add-icon, #f7f5f0);
+  box-shadow:
+    0 0 0 var(--shop-ring, 2px) var(--shop-ring-color, #fff),
+    0 10px 24px -8px rgba(4, 18, 28, 0.55);
+}
+.onida-shop-product-card__stepper {
+  background: var(--shop-add, #09304c);
+  color: var(--shop-add-icon, #f7f5f0);
+  box-shadow:
+    0 0 0 var(--shop-ring, 2px) var(--shop-ring-color, #fff),
+    0 10px 24px -8px rgba(4, 18, 28, 0.55);
+}
+.onida-shop-product-card__link--copy {
+  min-height: 70px;
+}
+.onida-shop-product-card__price-row {
+  align-items: flex-start;
+}
+.onida-shop-product-card__price {
+  color: var(--shop-navy);
+}
+.onida-shop-product-card__sku {
+  color: var(--shop-sku, #8c9ca8);
+}
+.onida-shop-collection-card__media {
+  background: #fff;
+}
+.onida-shop-collection-card__image,
+.onida-shop-collection-card__image svg {
+  object-fit: contain;
+  background: #fff;
+  padding: 14px;
+}
+.onida-shop .onida-shop-cart-pill {
+  border: 0;
+  background: var(--shop-deep, #0b2233);
+  color: #f7f5f0;
+  cursor: pointer;
+}
+.onida-shop .onida-shop-cart-pill strong {
+  color: #f7f5f0;
+}
+.onida-shop .onida-shop-cart-pill small {
+  color: rgba(247, 245, 240, 0.76);
+}
+.onida-shop .onida-shop-cart-pill i {
+  background: #f7f5f0;
+  color: #09304c;
+}
+.onida-shop-quick__popover [data-local-price].is-active {
+  border-radius: 7px;
+  background: var(--shop-navy);
+  color: var(--shop-paper);
+}
+.onida-shop-quick__popover [data-local-price].is-active i {
+  border-color: var(--shop-paper);
+  background: var(--shop-paper);
+  box-shadow: inset 0 0 0 4px var(--shop-navy);
+}
+@media (min-width: 1200px) {
+  .onida-shop-product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 990px) and (max-width: 1199px) {
+  .onida-shop-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 989px) {
+  .onida-shop-product-card__media {
+    aspect-ratio: 1;
+    background: #fff;
+  }
+  .onida-shop-product-card__image,
+  .onida-shop-product-card__placeholder,
+  .onida-shop-product-card__placeholder svg {
+    padding: 10px;
+  }
+  .onida-shop-product-card__cart {
+    right: 10px;
+    bottom: 10px;
+    transform: none;
+  }
+  .onida-shop-product-card__add {
+    --shop-add-size: 40px;
+  }
+  .onida-shop-product-card__stepper {
+    --shop-add-size: 40px;
+    grid-template-columns: 40px 30px 40px;
+  }
+  .onida-shop-collection-card__image,
+  .onida-shop-collection-card__image svg {
+    padding: 8px;
+  }
+}
+
+/* Responsive catalogue controls, editor-driven product media, and mobile rail handoff. */
+.onida-shop-filter-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  background: none;
+}
+.onida-shop-filter-icon svg,
+.onida-shop-sort-icon,
+.onida-shop-category-sort__mobile svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  overflow: visible;
+  fill: var(--shop-paper);
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.onida-shop-filter-icon svg circle {
+  fill: var(--shop-paper);
+}
+.onida-shop-sort-icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+}
+.onida-shop-category-sort__mobile {
+  display: none;
+}
+.onida-shop-product-card__media {
+  display: block;
+  width: 100%;
+}
+.onida-shop-product-card__media > .onida-shop-product-card__image,
+.onida-shop-product-card__media > .onida-shop-product-card__placeholder {
+  position: absolute;
+  inset: 0;
+}
+@media (min-width: 990px) {
+  .onida-shop-product-grid {
+    grid-template-columns: repeat(var(--shop-desktop-cols, 3), minmax(0, 1fr));
+  }
+  .onida-shop-product-card__media {
+    aspect-ratio: var(--shop-card-ratio-d, 4 / 5);
+  }
+}
+@media (max-width: 989px) {
+  .onida-shop-rail {
+    overscroll-behavior-y: auto;
+    touch-action: pan-y;
+  }
+  .onida-shop-quick-mobile {
+    width: 100%;
+    max-width: 100%;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .onida-shop-quick-mobile label {
+    position: relative;
+  }
+  .onida-shop-quick-mobile input {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+  .onida-shop-collection-head > div {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+  }
+  .onida-shop-collection-head h1 {
+    width: 100%;
+    font-size: clamp(29px, 7.4vw, 36px);
+    line-height: 1.04;
+    text-wrap: pretty;
+  }
+  .onida-shop-collection-head p {
+    margin: 0;
+    font-size: 12px;
+  }
+  .onida-shop-product-card__media {
+    aspect-ratio: var(--shop-card-ratio-m, 1 / 1);
+  }
+  .onida-shop-filter-open,
+  .onida-shop-sort__trigger {
+    position: relative;
+  }
+  .onida-shop-sort__trigger > i {
+    display: none;
+  }
+  .onida-shop-sort-icon {
+    display: block;
+  }
+  .onida-shop-filter-icon svg,
+  .onida-shop-sort-icon {
+    width: 20px;
+    height: 20px;
+  }
+  .onida-shop-category-sort {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .onida-shop-category-sort > button[data-category-sort] {
+    display: none !important;
+  }
+  .onida-shop-category-sort .onida-shop-category-sort__mobile {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--shop-navy);
+  }
+}
+
+/* Keep the enquiry quantity control stable at every card width. */
+.onida-shop-product-card__stepper {
+  --shop-add-size: 44px;
+  width: calc((var(--shop-add-size) * 2) + 38px);
+  grid-template-columns: var(--shop-add-size) 38px var(--shop-add-size);
+}
+.onida-shop-product-card__stepper button {
+  display: grid;
+  width: var(--shop-add-size);
+  min-width: var(--shop-add-size);
+  place-items: center;
+}
+@media (max-width: 989px) {
+  .onida-shop-product-card__stepper {
+    --shop-add-size: 40px;
+    width: 110px;
+    grid-template-columns: 40px 30px 40px;
+  }
+}
+
+/* Search results use the exact same card rhythm as the collection grid. */
+.onida-shop-search-results {
+  min-width: 0;
+  padding-top: 28px;
+}
+.onida-shop-search-results__group {
+  min-width: 0;
+  padding-bottom: 44px;
+}
+.onida-shop-search-results__group > header {
+  gap: 18px;
+  margin: 0;
+  padding: 0 2px 18px;
+  border-bottom: 1px solid var(--shop-line);
+}
+.onida-shop-search-results__group > header h2 {
+  min-width: 0;
+  font-size: clamp(22px, 2vw, 30px);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+.onida-shop-search-results__group > header p {
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--shop-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.onida-shop-search-results__group > .onida-shop-product-grid {
+  padding-top: 24px;
+}
+.onida-shop-search-results__group .onida-shop-product-card__title {
+  font-size: var(--shop-card-title, 15px);
+  line-height: 1.38;
+  letter-spacing: normal;
+  text-wrap: initial;
+}
+
+/* Prevent narrow cards from collapsing the enquiry stepper. */
+.onida-shop-product-card__cart {
+  max-width: calc(100% - 20px);
+}
+.onida-shop-product-card__stepper {
+  min-width: 126px;
+  min-height: 44px;
+  flex: 0 0 126px;
+  line-height: 1;
+}
+.onida-shop-product-card__stepper button {
+  box-sizing: border-box;
+  line-height: 1;
+}
+.onida-shop-product-card__stepper span {
+  display: grid;
+  width: 38px;
+  height: 100%;
+  place-items: center;
+  line-height: 1;
+}
+
+@media (max-width: 989px) {
+  .onida-shop-search-results {
+    padding-top: 18px;
+  }
+  .onida-shop-search-results__group {
+    padding-bottom: 32px;
+  }
+  .onida-shop-search-results__group > header {
+    align-items: baseline;
+    gap: 12px;
+    margin-inline: 10px;
+    padding: 0 0 12px;
+  }
+  .onida-shop-search-results__group > header h2 {
+    font-size: 20px;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+  }
+  .onida-shop-search-results__group > header p {
+    font-size: 12px;
+  }
+  .onida-shop-search-results__group > .onida-shop-product-grid {
+    padding-top: 16px;
+  }
+  .onida-shop-search-results__group .onida-shop-product-card__title {
+    font-size: var(--shop-card-title, 13px);
+    line-height: 1.35;
+  }
+  .onida-shop-product-card__stepper {
+    min-width: 110px;
+    min-height: 40px;
+    flex-basis: 110px;
+  }
+  .onida-shop-product-card__stepper span {
+    width: 30px;
+  }
+}
+
+@media (max-width: 430px) {
+  .onida-shop-search-results__group > header h2 {
+    font-size: 18px;
+  }
+  .onida-shop-search-results__group > header p {
+    font-size: 11px;
+  }
+}
+.onida-search-coll-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  padding-top: 16px;
+}
+.onida-search-coll {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--shop-line, rgba(9, 48, 76, 0.12));
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s,
+    transform 0.25s;
+}
+.onida-search-coll:hover,
+.onida-search-coll:focus-visible {
+  border-color: var(--shop-navy, #09304c);
+  box-shadow: 0 10px 24px -16px rgba(9, 48, 76, 0.45);
+  transform: translateY(-1px);
+}
+.onida-search-coll__thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(9, 48, 76, 0.08);
+}
+.onida-search-coll__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.onida-search-coll__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.onida-search-coll__text strong {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.onida-search-coll__text small {
+  color: var(--shop-muted-2, #6b7a86);
+  font-size: 12px;
+}
+.onida-search-coll__arrow {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  opacity: 0.5;
+}
+@media (max-width: 749px) {
+  .onida-search-coll-grid {
+    grid-template-columns: 1fr;
+    padding: 12px 10px 0;
+  }
+}
+
+.onida-shop-chip,
+.onida-shop-chip span,
+.onida-shop-chip b {
+  color: #fff !important;
+}
+.onida-shop-chip {
+  background: #0c2c44 !important;
+}
+.onida-shop-chip:hover {
+  background: #143f5f !important;
+}
+.onida-shop-clear {
+  color: #0c2c44;
+}
+.onida-cat-cards-wrap {
+  padding: 8px 0 4px;
+}
+.onida-cat-cards__title {
+  margin: 20px 0 14px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6b7f8e;
+}
+.onida-cat-cards__title--products {
+  margin-top: 30px;
+}
+.onida-cat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 22px 18px;
+}
+.onida-cat-cards .onida-shop-collection-card__media {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(9, 48, 76, 0.08);
+}
+.onida-cat-cards .onida-shop-collection-card__image {
+  object-fit: contain;
+  padding: 12px;
+  box-sizing: border-box;
+  background: #fff;
+}
+.onida-cat-cards .onida-shop-collection-card:hover .onida-shop-collection-card__image {
+  transform: scale(1.03);
+}
+@media (max-width: 989px) {
+  .onida-cat-cards-wrap {
+    padding: 8px 14px 4px;
+  }
+  .onida-cat-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+  }
+  .onida-cat-cards .onida-shop-collection-card__body strong {
+    font-size: 14.5px;
+  }
+  .onida-cat-cards .onida-shop-collection-card__body i {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* ===== Collection card: price + swatches (no overflow) ===== */
+.onida-shop-product-card__price-row {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.onida-shop-product-card__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  max-width: 100%;
+  margin: 2px 0 0;
+  padding: 0;
+}
+.onida-shop-product-card__swatches button {
+  position: relative;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  flex: 0 0 auto;
+}
+.onida-shop-product-card__swatches button:before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.onida-shop-product-card__swatches button i {
+  width: 18px;
+  height: 18px;
+  transform: none;
+  border-radius: 50%;
+  background: var(--swatch, #cfc7b8);
+  box-shadow:
+    inset 0 0 0 1px rgba(9, 48, 76, 0.22),
+    inset 0 1px 1px rgba(255, 255, 255, 0.55);
+}
+.onida-shop-product-card__swatches button[aria-checked='true'] i {
+  box-shadow:
+    0 0 0 2px var(--shop-paper, #f7f5f0),
+    0 0 0 3px var(--shop-navy, #09304c);
+}
+.onida-shop-product-card__swatches > a {
+  padding: 2px 2px;
+  font-size: 11px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+.onida-shop-product-card__swatches button[data-swatch-value*='chrome' i] i {
+  background: linear-gradient(135deg, #fff, #cdd2d7 32%, #868d95 52%, #eceff1 72%, #aab0b6);
+}
+.onida-shop-product-card__swatches button[data-swatch-value*='steel' i] i,
+.onida-shop-product-card__swatches button[data-swatch-value*='ss' i] i {
+  background: linear-gradient(135deg, #f0f2f3, #b4b9be 45%, #8a9096 58%, #d6dadd);
+}
+.onida-shop-product-card__swatches button[data-swatch-value*='nickel' i] i {
+  background: linear-gradient(135deg, #e3e5e7, #b8bcc0 50%, #979ca1);
+}
+.onida-shop-product-card__swatches button[data-swatch-value*='brass' i] i {
+  background: linear-gradient(135deg, #efd78f, #c9a24a 45%, #8d6e22 60%, #e0c26f);
+}
+.onida-shop-product-card__swatches button[data-swatch-value*='copper' i] i {
+  background: linear-gradient(135deg, #f0b595, #c3703f 45%, #8d4a25 60%, #dd9a73);
+}
+.onida-shop-product-card__swatches button[data-swatch-value*='matt' i] i {
+  background: linear-gradient(135deg, #dcdcd8, #c5c5c1);
+}
+.onida-shop-product-card__swatches button[data-swatch-value*='gold' i] i {
+  background: linear-gradient(135deg, #fbe9ad, #d8b340 38%, #a57c1a 58%, #f2d77f);
+}
+.onida-shop-product-card__swatches button[data-swatch-value*='rose' i] i {
+  background: linear-gradient(135deg, #f8d9cc, #d99a85 38%, #a9674f 58%, #efbfae);
+}
+.onida-shop-product-card__swatches button[data-swatch-value*='bronze' i] i {
+  background: linear-gradient(135deg, #917058, #6c5241 55%, #4f382a);
+}
+.onida-shop-product-card__swatches button[data-swatch-value*='black' i] i {
+  background: linear-gradient(135deg, #46474a, #232426 55%, #141516);
+}
+.onida-shop-product-card__swatches button[data-swatch-value*='white' i] i {
+  background: linear-gradient(135deg, #fff, #eceae6);
+}
+.onida-shop-product-card__swatches button[data-swatch-value*='black' i][data-swatch-value*='chrome' i] i {
+  background: linear-gradient(135deg, #767b83, #2d3035 42%, #0f1011 60%, #555a62);
+}
+.onida-shop-product-card__swatches button[data-swatch-value*='gold' i][data-swatch-value*='matt' i] i {
+  background: linear-gradient(135deg, #c9b07e, #b39761 50%, #9a8049);
+}
+.onida-shop-product-card__swatches button[data-swatch-value*='rose' i][data-swatch-value*='matt' i] i {
+  background: linear-gradient(135deg, #d3ab9c, #b2887a 50%, #97705f);
+}
+
+/* ===== Rail: full height, sticky from the top of the viewport (header is not sticky) ===== */
+.onida-shop-rail {
+  top: 0 !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  box-sizing: border-box;
+}
+.onida-shop__shell {
+  align-items: flex-start;
+}
+
+/* ===== Horizontal-overflow safety ===== */
+.onida-shop__main,
+.onida-shop-product-card,
+.onida-shop-product-card__body {
+  min-width: 0;
+  max-width: 100%;
+}
+.onida-shop-product-card__body * {
+  max-width: 100%;
+}
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* ===== Product card: no category badge on the image ===== */
+.onida-shop-product-card__badge {
+  display: none !important;
+}
+
+/* ===== Hide the left rail from section settings (desktop / mobile separately) ===== */
+@media (min-width: 990px) {
+  .onida-shop.rail-off-d .onida-shop-rail,
+  .onida-shop.rail-off-d [data-rail-reopen] {
+    display: none !important;
+  }
+  .onida-shop.rail-off-d .onida-shop__shell {
+    display: block;
+  }
+}
+@media (max-width: 989px) {
+  .onida-shop.rail-off-m .onida-shop-rail,
+  .onida-shop.rail-off-m [data-rail-reopen] {
+    display: none !important;
+  }
+  .onida-shop.rail-off-m .onida-shop__shell {
+    display: block;
+  }
+}
+
+/* ===== All Categories back button ===== */
+.onida-shop-allcats {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin: 18px 0 0;
+  padding: 0 18px 0 12px;
+  border: 1px solid var(--shop-line-strong, #d6cfc2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--shop-navy, #09304c);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: background 0.25s;
+}
+.onida-shop-allcats:hover {
+  background: var(--shop-card, #efece6);
+}
+.onida-shop-allcats svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 989px) {
+  .onida-shop-allcats {
+    margin: 12px 10px 0;
+  }
+}
+
+/* ===== Pages that only show collection cards: no search/filter bar, cards sized like product cards ===== */
+.onida-shop.is-cards-only [data-shop-toolbar],
+.onida-shop.is-cards-only [data-search-results],
+.onida-shop.is-cards-only .onida-shop-mobile-meta {
+  display: none !important;
+}
+.onida-cat-cards-wrap {
+  padding: 0;
+}
+@media (min-width: 990px) {
+  .onida-cat-cards {
+    grid-template-columns: repeat(var(--shop-desktop-cols, 3), minmax(0, 1fr));
+    gap: var(--shop-row-gap, 34px) var(--shop-col-gap, 22px);
+    padding-top: 12px;
+  }
+  .onida-cat-cards .onida-shop-collection-card__media {
+    aspect-ratio: var(--shop-card-ratio-d, 4 / 5);
+  }
+}
+@media (max-width: 989px) {
+  .onida-cat-cards-wrap {
+    padding: 0;
+  }
+  .onida-cat-cards {
+    grid-template-columns: repeat(var(--shop-mobile-cols, 2), minmax(0, 1fr));
+    gap: var(--shop-row-gap, 18px) var(--shop-col-gap, 10px);
+    padding: 10px 10px 0;
+  }
+  .onida-cat-cards .onida-shop-collection-card__media {
+    aspect-ratio: var(--shop-card-ratio-m, 1 / 1);
+  }
+  .onida-cat-cards__title {
+    padding: 0 10px;
+  }
+}
+.onida-cat-cards__title {
+  margin: 8px 0 6px;
+}
+
+/* ===== Collection page ===== */
+/* narrow banner from the collection image */
+.onida-coll-banner {
+  margin: 18px 0 0;
+  height: clamp(120px, 13vw, 200px);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #e9e5dc;
+}
+.onida-coll-banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 989px) {
+  .onida-coll-banner {
+    margin: 12px 10px 0;
+    height: 110px;
+    border-radius: 10px;
+  }
+}
+/* 'All Categories' button: clear breathing room above and below */
+html body .onida-shop-allcats {
+  display: inline-flex;
+  width: fit-content;
+  margin: 18px 0 14px;
+}
+@media (max-width: 989px) {
+  html body .onida-shop-collection-head {
+    padding-top: 2px;
+  }
+  html body .onida-shop-allcats {
+    margin: 16px 0 22px;
+    min-height: 38px;
+    padding: 0 16px 0 11px;
+    font-size: 13px;
+    background: rgba(9, 48, 76, 0.04);
+  }
+  html body .onida-shop-collection-head .onida-shop-eyebrow {
+    display: block;
+    margin-top: 0;
+  }
+}
+/* search bar stays on category / collection-card pages; filters and sort do not */
+html body .onida-shop.is-cards-only .onida-shop-toolbar {
+  display: block !important;
+  position: static !important;
+  margin-top: 0 !important;
+  padding: 4px var(--shop-main-pad, 40px) 20px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+html body .onida-shop.is-cards-only .onida-shop-toolbar .onida-shop-search {
+  width: 100%;
+  max-width: 640px;
+}
+html body .onida-shop.is-cards-only .onida-shop-controls,
+html body .onida-shop.is-cards-only .onida-shop-rail-reopen {
+  display: none !important;
+}
+html body .onida-shop.is-cards-only [data-search-results]:not([hidden]) {
+  display: block !important;
+}
+@media (max-width: 989px) {
+  html body .onida-shop.is-cards-only .onida-shop-toolbar {
+    padding: 2px 10px 16px;
+  }
+  html body .onida-shop.is-cards-only .onida-shop-toolbar .onida-shop-search {
+    max-width: none;
+  }
+  html body .onida-shop.is-cards-only [data-search-results]:not([hidden]) {
+    padding: 0 10px;
+  }
+}
+
+/* ===== No product / collection / result counts anywhere ===== */
+.onida-shop-collection-head p,
+.onida-shop-toolbar__count,
+.onida-shop-mobile-meta > span:first-child,
+.onida-shop-collection-card__body small,
+.onida-shop-rail__copy small,
+.onida-header-search__result-head > span,
+.onida-shop-load-more p,
+.onida-shop-load-progress,
+.onida-shop-banner p,
+.onida-shop-search-fragment__count,
+[class*='search-results__group'] header p,
+.onida-shop-quick__popover small,
+.onida-shop-filter-sheet small,
+.onida-shop-sort-sheet small {
+  display: none !important;
+}
+.onida-shop-mobile-meta {
+  justify-content: flex-end;
+}

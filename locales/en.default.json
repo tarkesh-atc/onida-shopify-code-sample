@@ -1,0 +1,65 @@
+{
+  "blog": {
+    "article_comments": "Comments",
+    "article_metadata_html": "{{ date }} by {{ author }}",
+    "comment_form_body": "Comment",
+    "comment_form_email": "Email",
+    "comment_form_name": "Name",
+    "comment_form_submit": "Post",
+    "comment_form_title": "Add a comment"
+  },
+  "cart": {
+    "checkout": "Checkout",
+    "title": "Cart",
+    "update": "Update",
+    "remove": "Remove"
+  },
+  "onida_category": {
+    "more": "more",
+    "next": "Next",
+    "pause_autoplay": "Pause carousel autoplay",
+    "pieces": "pieces",
+    "play_autoplay": "Play carousel autoplay",
+    "previous": "Previous"
+  },
+  "gift_card": {
+    "add_to_apple_wallet": "Add to Apple Wallet",
+    "card": "Gift card",
+    "expired": "This gift card has expired",
+    "expires_on": "Expires on {{ expires_on }}",
+    "use_at_checkout": "Use this gift card at checkout"
+  },
+  "password": {
+    "title": "This shop is private",
+    "password": "Password",
+    "enter": "Enter"
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search articles, pages, or products",
+    "submit": "Search",
+    "no_results_html": "No results found for {{ terms }}",
+    "results_for_html": "{{ count }} results found for {{ terms }}"
+  },
+  "accessibility": {
+    "skip_to_content": "Skip to content"
+  },
+  "general": {
+    "search": "Search",
+    "cart": "Cart"
+  },
+  "header": {
+    "open_menu": "Open menu",
+    "close_menu": "Close menu",
+    "primary_navigation": "Primary navigation",
+    "mobile_navigation": "Mobile navigation",
+    "quick_links": "Quick links"
+  },
+  "catalogues": {
+    "close": "Close catalogues",
+    "open_new_tab": "Opens in a new tab",
+    "download": "Download",
+    "downloading": "Downloading {n} of {total}",
+    "downloaded": "All downloaded"
+  }
+}

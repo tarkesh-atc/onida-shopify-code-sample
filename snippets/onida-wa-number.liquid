@@ -1,0 +1,18 @@
+{%- doc -%}
+  Outputs the store's WhatsApp number in wa.me format (digits only, with country code).
+  Uses Theme settings > WhatsApp number, or the main phone when that is empty.
+  An Indian number typed with a leading 0 (09876543210) or without a code (9876543210) gets 91 added.
+{%- enddoc -%}
+{%- liquid
+  capture main_phone
+    render 'onida-main-phone'
+  endcapture
+  assign n = settings.whatsapp_number | default: main_phone | remove: '+' | remove: ' ' | remove: '-' | remove: '(' | remove: ')' | strip
+  assign lead = n | slice: 0
+  if n.size == 11 and lead == '0'
+    assign n = n | slice: 1, 10 | prepend: '91'
+  elsif n.size == 10
+    assign n = n | prepend: '91'
+  endif
+  echo n
+-%}

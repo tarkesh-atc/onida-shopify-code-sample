@@ -1,0 +1,218 @@
+{{ 'onida-footer.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'onida-footer.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign catalogue_url = section.settings.catalogue_url | default: settings.catalogue_file
+  if section.settings.logo != blank
+    assign logo_url = section.settings.logo | image_url: width: 1200
+    assign logo_invert = false
+  elsif settings.logo != blank
+    assign logo_url = settings.logo | image_url: width: 1200
+    assign logo_invert = true
+  else
+    assign logo_url = 'onida-wordmark.png' | asset_url
+    assign logo_invert = true
+  endif
+  assign nav_count = 0
+  assign unit_count = 0
+  for block in section.blocks
+    if block.type == 'menu' and block.settings.show
+      assign nav_count = nav_count | plus: 1
+    endif
+  endfor
+  assign num = 0
+  assign shown_navs = 0
+  assign unit_count = 0
+  for i in (1..3)
+    assign kc = 'unit_' | append: i | append: '_company'
+    assign ka = 'unit_' | append: i | append: '_address'
+    if settings[kc] != blank or settings[ka] != blank
+      assign unit_count = unit_count | plus: 1
+    endif
+  endfor
+-%}
+
+<footer class="of" data-of data-of-animate="{{ section.settings.animate }}" data-of-logo="{{ logo_url }}" style="--of-logo-w: {{ section.settings.logo_width }}px;{% unless section.settings.show_fade %} --fade: 0px;{% endunless %}">
+  <canvas class="of__scene" data-of-scene aria-hidden="true"></canvas>
+  <canvas class="of__light" data-of-light aria-hidden="true"></canvas>
+  <canvas class="of__fx" data-of-fx aria-hidden="true"></canvas>
+
+  <div class="of-air" data-of-air>
+    <div class="of-wrap">
+      <div>
+        <a class="of-logo{% if logo_invert %} of-logo--invert{% endif %}" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">
+          <img src="{{ logo_url }}" width="748" height="294" alt="{{ shop.name | escape }}" loading="lazy">
+        </a>
+        {% if section.settings.heading != blank %}<h2 class="of-title">{{ section.settings.heading | escape }}</h2>{% endif %}
+        {% if section.settings.text != blank %}<div class="of-lede">{{ section.settings.text }}</div>{% endif %}
+        <div class="of-ctas">
+          {% if section.settings.cta_label != blank %}
+            <button
+              type="button"
+              class="of-btn of-btn--light"
+              data-enquiry-request="{{ section.settings.cta_label | handleize }}"
+              data-request-key="footer-{{ section.id }}"
+              data-request-label="{{ section.settings.cta_label | escape }}"
+              data-request-audience="Footer"
+              data-request-prefix="FTR"
+              data-request-prompt="{{ section.settings.cta_prompt | escape }}"
+            >{{ section.settings.cta_label | escape }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/><path d="M5 12h10"/></svg></button>
+          {% endif %}
+          {% if section.settings.catalogue_label != blank and catalogue_url != blank %}
+            <a class="of-btn" href="{{ catalogue_url }}" target="_blank" rel="noopener" data-catalogue-gate><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5"/><path d="M4 19h16"/></svg>{{ section.settings.catalogue_label | escape }}<span class="visually-hidden"> (opens in a new tab)</span></a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="of-water" data-of-water>
+    <div class="of-wrap">
+      {%- capture footer_wa -%}{% render 'onida-wa-number' %}{%- endcapture -%}
+      <div class="of-contact of-contact--units of-contact--u{{ unit_count }}">
+        {% if settings.sales_email != blank %}
+          {%- assign num = num | plus: 1 -%}
+          <div class="of-item">
+            <h3 class="of-label"><i>{{ num | prepend: '0' | slice: -2, 2 }}</i>{{ section.settings.write_label | escape }}</h3>
+            <a class="of-big" href="mailto:{{ settings.sales_email | strip }}">{{ settings.sales_email | escape }}</a>
+            {% if section.settings.email_note != blank %}<p class="of-note">{{ section.settings.email_note | escape }}</p>{% endif %}
+            {% if section.settings.show_whatsapp and footer_wa != blank %}
+              <a class="of-dir" href="https://wa.me/{{ footer_wa }}" target="_blank" rel="noopener">{{ section.settings.whatsapp_label | escape }} <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+            {% endif %}
+          </div>
+        {% endif %}
+        {% for i in (1..3) %}
+          {%- liquid
+            assign k = 'unit_' | append: i
+            assign k_label = k | append: '_label'
+            assign k_company = k | append: '_company'
+            assign k_address = k | append: '_address'
+            assign k_phones = k | append: '_phones'
+            assign k_map = k | append: '_map_url'
+            assign u_company = settings[k_company]
+            assign u_address = settings[k_address]
+            assign u_phones = settings[k_phones]
+            assign u_map = settings[k_map]
+          -%}
+          {% if u_company != blank or u_address != blank %}
+            {%- assign num = num | plus: 1 -%}
+            {%- assign unit_phones = u_phones | newline_to_br | split: '<br />' -%}
+            <div class="of-item of-unit">
+              <h3 class="of-label"><i>{{ num | prepend: '0' | slice: -2, 2 }}</i>{{ settings[k_label] | escape }}</h3>
+              {% if u_company != blank %}<p class="of-unit__co">{{ u_company | escape }}</p>{% endif %}
+              {% if u_address != blank %}<p class="of-addr">{{ u_address | escape | newline_to_br }}</p>{% endif %}
+              {% if u_phones != blank %}
+                <ul class="of-unit__phones" role="list">
+                  {% for raw in unit_phones %}
+                    {%- assign line = raw | strip -%}
+                    {% if line != blank %}<li><a href="tel:{{ line | remove: ' ' | remove: '-' | remove: '(' | remove: ')' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 4 5c0 8 7 15 15 15l2-3-5-3-2 2c-3-1-5-3-6-6l2-2z"/></svg>{{ line | escape }}</a></li>{% endif %}
+                  {% endfor %}
+                </ul>
+              {% endif %}
+              {% if u_map != blank and section.settings.directions_label != blank %}
+                <a class="of-dir" href="{{ u_map }}" target="_blank" rel="noopener">{{ section.settings.directions_label | escape }} <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+              {% endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      {% if nav_count > 0 %}
+        <div class="of-navs of-navs--n{{ nav_count }}">
+          {% for block in section.blocks %}
+            {%- if block.type != 'menu' or block.settings.show == false -%}{%- continue -%}{%- endif -%}
+            {%- liquid
+              assign menu = block.settings.menu
+              if menu == blank and block.settings.heading == 'Shop'
+                assign menu = linklists['shop-categories']
+              endif
+              assign num = num | plus: 1
+              assign shown_navs = shown_navs | plus: 1
+            -%}
+            <details class="of-nav{% if block.settings.columns == '2' %} of-nav--wide{% endif %}" open {{ block.shopify_attributes }}>
+              <summary><span class="of-label"><i>{{ num | prepend: '0' | slice: -2, 2 }}</i>{{ block.settings.heading | escape }}</span><b class="of-pm" aria-hidden="true"></b></summary>
+              <ul class="of-links{% if block.settings.columns == '2' %} of-links--2col{% endif %}" role="list">
+                {% if menu != blank %}
+                  {% for link in menu.links %}
+                    <li><a href="{{ link.url }}"{% if link.type == 'http_link' %} target="_blank" rel="noopener"{% endif %}>{{ link.title | escape }}</a></li>
+                  {% endfor %}
+                {% endif %}
+                {% if shown_navs == nav_count and section.settings.show_policies %}
+                  {% for policy in shop.policies %}{% if policy.url contains 'privacy-policy' or policy.url contains 'terms-of-service' %}<li><a href="{{ policy.url }}">{{ policy.title | escape }}</a></li>{% endif %}{% endfor %}
+                {% endif %}
+              </ul>
+            </details>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <div class="of-mark" data-of-mark aria-hidden="true"></div>
+
+      {%- capture socials -%}
+        {% if section.settings.instagram != blank %}<a href="{{ section.settings.instagram }}" target="_blank" rel="noopener" aria-label="Instagram">{% render 'onida-icon', name: 'instagram' %}</a>{% endif %}
+        {% if section.settings.facebook != blank %}<a href="{{ section.settings.facebook }}" target="_blank" rel="noopener" aria-label="Facebook">{% render 'onida-icon', name: 'facebook' %}</a>{% endif %}
+        {% if section.settings.youtube != blank %}<a href="{{ section.settings.youtube }}" target="_blank" rel="noopener" aria-label="YouTube">{% render 'onida-icon', name: 'youtube' %}</a>{% endif %}
+        {% if section.settings.linkedin != blank %}<a href="{{ section.settings.linkedin }}" target="_blank" rel="noopener" aria-label="LinkedIn">{% render 'onida-icon', name: 'linkedin' %}</a>{% endif %}
+      {%- endcapture -%}
+
+      <div class="of-bottom">
+        <p>&copy; {{ 'now' | date: '%Y' }} {{ shop.name | escape }}{% if section.settings.legal_text != blank %} · {{ section.settings.legal_text | escape }}{% endif %}</p>
+        {% if nav_count == 0 and section.settings.show_policies %}<nav class="of-legal" aria-label="Policies">{% for policy in shop.policies %}{% if policy.url contains 'privacy-policy' or policy.url contains 'terms-of-service' %}<a href="{{ policy.url }}">{{ policy.title | escape }}</a>{% endif %}{% endfor %}</nav>{% endif %}
+        <div class="of-end">
+          {% if socials != blank %}<div class="of-social">{{ socials }}</div>{% endif %}
+          {% if section.settings.top_label != blank %}<a class="of-top" href="#MainContent" data-of-top>{{ section.settings.top_label | escape }}<b aria-hidden="true">↑</b></a>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "t:sections.footer.name",
+  "class": "section-footer",
+  "max_blocks": 10,
+  "settings": [
+    { "type": "header", "content": "Brand" },
+    { "type": "image_picker", "id": "logo", "label": "Footer logo", "info": "Use a white logo with a transparent background. If blank, the store logo is shown in white." },
+    { "type": "range", "id": "logo_width", "min": 100, "max": 280, "step": 4, "unit": "px", "label": "Logo width", "default": 168 },
+    { "type": "text", "id": "heading", "label": "t:common.heading", "default": "Built around everyday water." },
+    { "type": "richtext", "id": "text", "label": "t:common.text", "default": "<p>Faucets, showers and bath fittings forged in brass and finished by hand in Jalandhar since 1988.</p>" },
+    { "type": "text", "id": "cta_label", "label": "Enquiry button", "info": "Opens the enquiry slider.", "default": "Send an enquiry" },
+    { "type": "text", "id": "cta_prompt", "label": "Enquiry form question", "default": "How can we help you?" },
+    { "type": "text", "id": "catalogue_label", "label": "Catalogue button", "default": "Download catalogue" },
+    { "type": "url", "id": "catalogue_url", "label": "Catalogue link", "info": "Falls back to the catalogue URL in theme settings." },
+    { "type": "header", "content": "Water scene" },
+    { "type": "checkbox", "id": "animate", "label": "Animate water", "info": "Visitors who prefer reduced motion always see a still scene.", "default": true },
+    { "type": "checkbox", "id": "show_fade", "label": "Fade in from the section above", "default": true },
+    { "type": "header", "content": "Contact" },
+    { "type": "paragraph", "content": "Email, phone numbers and unit addresses come from Theme settings > OnidaIbibo — Contact details & Enquiry, so they stay the same on every page." },
+    { "type": "checkbox", "id": "show_whatsapp", "label": "Show WhatsApp link", "info": "Uses the WhatsApp number in Theme settings (the main phone if that is empty).", "default": false },
+    { "type": "text", "id": "whatsapp_label", "label": "WhatsApp label", "info": "Shown under the email.", "default": "Chat on WhatsApp" },
+    { "type": "text", "id": "write_label", "label": "Email label", "default": "Write" },
+    { "type": "text", "id": "email_note", "label": "Email note", "default": "Quotes, catalogues and trade enquiries" },
+    { "type": "text", "id": "directions_label", "label": "Directions label", "default": "Get directions" },
+    { "type": "header", "content": "Social" },
+    { "type": "url", "id": "instagram", "label": "Instagram" },
+    { "type": "url", "id": "facebook", "label": "Facebook" },
+    { "type": "url", "id": "youtube", "label": "YouTube" },
+    { "type": "url", "id": "linkedin", "label": "LinkedIn" },
+    { "type": "header", "content": "Bottom" },
+    { "type": "checkbox", "id": "show_policies", "label": "Show privacy and terms links", "info": "Added to the last menu column, or to the bottom bar when all menu columns are hidden.", "default": true },
+    { "type": "text", "id": "legal_text", "label": "Legal line" },
+    { "type": "text", "id": "top_label", "label": "Back to top label", "default": "Back to the surface" }
+  ],
+  "blocks": [
+    {
+      "type": "menu",
+      "name": "t:sections.footer.blocks.menu",
+      "settings": [
+        { "type": "checkbox", "id": "show", "label": "Show this column", "default": true },
+        { "type": "text", "id": "heading", "label": "t:common.heading" },
+        { "type": "link_list", "id": "menu", "label": "t:sections.header.settings.menu" },
+        { "type": "select", "id": "columns", "label": "Columns on desktop", "options": [{ "value": "1", "label": "1" }, { "value": "2", "label": "2" }], "default": "1" }
+      ]
+    }
+  ]
+}
+{% endschema %}
+

@@ -1,0 +1,17 @@
+{% doc %}
+  Renders a small inline interface icon.
+
+  @param {string} name - Icon name: menu, close, search, cart, account, arrow, filter.
+{% enddoc %}
+
+<svg class="icon icon--{{ name }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  {% case name %}
+    {% when 'menu' %}<path d="M3 6h18M3 12h18M3 18h18"/>
+    {% when 'close' %}<path d="m5 5 14 14M19 5 5 19"/>
+    {% when 'search' %}<circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/>
+    {% when 'cart' %}<path d="M4 7h16l-1.5 13h-13L4 7Zm4 0a4 4 0 0 1 8 0"/>
+    {% when 'account' %}<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
+    {% when 'filter' %}<path d="M4 7h16M7 12h10M10 17h4"/>
+    {% else %}<path d="m9 5 7 7-7 7"/>
+  {% endcase %}
+</svg>

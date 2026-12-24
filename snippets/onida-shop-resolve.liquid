@@ -1,0 +1,121 @@
+{% doc %}
+  Resolves the shop rail from the catalogue menus, so every collection page knows its place in the catalogue.
+  1) Main menu (Theme settings > OnidaIbibo: navigation > Main menu): first top-level link with children (All Products) > categories > sub-collections.
+  2) Home categories menu (catalogue-home-categories): the 9 hero groups > their collections. Group pages show the 9 groups in the rail;
+     collections that sit under a group but not in the main menu show that group's collections as siblings.
+  Output (separated by |~|): 0 category handles, 1 current category, 2 parent category, 3 list handles
+  (sibling subs, or child cards), 4 source (theme editor diagnostics), 5 kind (root|category|sub|none), 6 hub handle.
+
+  @param {collection} [collection] - The collection being viewed. Empty on page templates.
+{% enddoc %}
+{%- liquid
+  assign nav = settings.nav_menu
+  if nav == blank
+    assign nav = linklists['catalogue-main-menu']
+  endif
+  assign trigger = ''
+  for l in nav.links
+    if l.links.size > 0
+      assign trigger = l
+      break
+    endif
+  endfor
+  assign kind = 'none'
+  assign category_handles = ''
+  assign current_handle = ''
+  assign parent_handle = ''
+  assign list_handles = ''
+  assign hub_handle = ''
+  assign source_menu = nav.handle
+  assign cur_url = collection.url
+  if trigger != blank
+    assign hub_handle = trigger.url | split: '/collections/' | last | split: '?' | first
+    for cat in trigger.links
+      assign ch = cat.url | split: '/collections/' | last | split: '?' | first
+      assign category_handles = category_handles | append: ch | append: ','
+    endfor
+    if cur_url == trigger.url
+      assign kind = 'root'
+      assign list_handles = category_handles
+    else
+      for cat in trigger.links
+        if kind == 'none'
+          assign ch = cat.url | split: '/collections/' | last | split: '?' | first
+          if cat.url == cur_url
+            assign kind = 'category'
+            assign current_handle = ch
+            assign parent_handle = ch
+            for sub in cat.links
+              assign sh = sub.url | split: '/collections/' | last | split: '?' | first
+              if sub.url contains '/collections/'
+                assign list_handles = list_handles | append: sh | append: ','
+              endif
+            endfor
+          else
+            for sub in cat.links
+              if sub.url == cur_url
+                assign kind = 'sub'
+                assign current_handle = ch
+                assign parent_handle = ch
+                break
+              endif
+            endfor
+            if kind == 'sub'
+              for sub in cat.links
+                assign sh = sub.url | split: '/collections/' | last | split: '?' | first
+                if sub.url contains '/collections/'
+                  assign list_handles = list_handles | append: sh | append: ','
+                endif
+              endfor
+            endif
+          endif
+        endif
+      endfor
+    endif
+  endif
+  if kind == 'none'
+    assign home = linklists['catalogue-home-categories']
+    assign group_handles = ''
+    for g in home.links
+      assign gh = g.url | split: '/collections/' | last | split: '?' | first
+      assign group_handles = group_handles | append: gh | append: ','
+    endfor
+    for g in home.links
+      if kind == 'none'
+        assign gh = g.url | split: '/collections/' | last | split: '?' | first
+        if g.url == cur_url
+          assign kind = 'category'
+          assign source_menu = home.handle
+          assign category_handles = group_handles
+          assign current_handle = gh
+          assign parent_handle = gh
+          for sub in g.links
+            assign sh = sub.url | split: '/collections/' | last | split: '?' | first
+            assign list_handles = list_handles | append: sh | append: ','
+          endfor
+        else
+          for sub in g.links
+            if sub.url == cur_url
+              assign kind = 'sub'
+              assign source_menu = home.handle
+              assign category_handles = group_handles
+              assign current_handle = gh
+              assign parent_handle = gh
+              break
+            endif
+          endfor
+          if kind == 'sub'
+            for sub in g.links
+              assign sh = sub.url | split: '/collections/' | last | split: '?' | first
+              assign list_handles = list_handles | append: sh | append: ','
+            endfor
+          endif
+        endif
+      endif
+    endfor
+  endif
+  assign separator = '|~|'
+  assign source_text = 'Menu: ' | append: source_menu | append: ' (kind: ' | append: kind | append: ')'
+-%}
+{{- category_handles -}}{{- separator -}}{{- current_handle -}}{{- separator -}}{{- parent_handle -}}{{- separator -}}{{- list_handles -}}{{- separator -}}{{- source_text -}}{{- separator -}}{{- kind -}}{{- separator -}}{{- hub_handle -}}
+

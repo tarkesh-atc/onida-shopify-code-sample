@@ -1,0 +1,6 @@
+<nav class="onida-pdp-breadcrumb" aria-label="Breadcrumb">
+  <a href="{{ routes.root_url }}">Home</a>
+  {% if category_title != blank %}<span aria-hidden="true">/</span><a href="{{ category_url }}">{{ category_title }}</a>{% endif %}
+  {% if primary_collection != blank %}<span aria-hidden="true">/</span><a href="{{ primary_collection.url }}">{{ primary_collection.title }}</a>{% endif %}
+  {% if sku != blank %}<span aria-hidden="true">/</span><span aria-current="page">Cat. No. {{ sku }}</span>{% endif %}
+</nav>

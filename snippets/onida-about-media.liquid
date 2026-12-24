@@ -1,0 +1,30 @@
+{%- doc -%}
+  Renders a photo for the About page, or a labelled placeholder when no photo is picked.
+  On phones (749px and narrower) the mobile photo is used when one is picked; otherwise the desktop photo.
+  @param {image} [image] - Picked image
+  @param {image} [mobile_image] - Optional photo for phones
+  @param {string} [label] - What photo belongs here, shown on the placeholder
+  @param {boolean} [placeholder] - Show a placeholder when no image is picked
+  @param {string} [class] - Extra classes
+  @param {string} [sizes] - sizes attribute
+{%- enddoc -%}
+{%- liquid
+  assign main = image
+  if main == blank
+    assign main = mobile_image
+  endif
+-%}
+{%- if main != blank -%}
+  <div class="oa-media {{ class }}" data-oa-in>
+    <picture>
+      {%- if mobile_image != blank and image != blank -%}
+        <source media="(max-width: 749px)" srcset="{{ mobile_image | image_url: width: 600 }} 600w, {{ mobile_image | image_url: width: 900 }} 900w, {{ mobile_image | image_url: width: 1200 }} 1200w" sizes="100vw">
+      {%- endif -%}
+      {{ main | image_url: width: 2000 | image_tag: loading: 'lazy', sizes: sizes, widths: '480, 720, 960, 1200, 1600, 2000', alt: main.alt | default: label }}
+    </picture>
+  </div>
+{%- elsif placeholder -%}
+  <div class="oa-media oa-ph {{ class }}" data-oa-in role="img" aria-label="Photo coming soon">
+    <span class="oa-ph__tag"><b>Photo</b>{{ label | escape }}</span>
+  </div>
+{%- endif -%}

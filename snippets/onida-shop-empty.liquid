@@ -1,0 +1,12 @@
+{% doc %}
+  Renders the collection/search empty state.
+
+  @param {collection} collection - Current collection.
+  @param {string} label - Clear-action label. Omit the action by passing blank.
+{% enddoc %}
+{% assign clear_label = label | default: 'Clear search & filters' %}
+<div class="onida-shop-empty" data-shop-empty>
+  <h2 data-empty-title>No products found</h2>
+  <p>Try a series name, Cat. No. or a simpler word.</p>
+  {% if clear_label != blank %}<a href="{{ collection.url }}" class="onida-shop-button" data-clear-all>{{ clear_label }}</a>{% endif %}
+</div>

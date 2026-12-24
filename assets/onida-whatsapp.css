@@ -1,0 +1,250 @@
+/* Onidaibibo floating WhatsApp button. Settings: Theme settings > Onidaibibo — WhatsApp button */
+.onida-wa {
+  --wa-navy: #09304c;
+  --wa-paper: #f7f5f0;
+  --wa-bronze: #7a5c2e;
+  --wa-green: #25d366;
+  --wa-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --wa-size: var(--wa-size-d, 60px);
+  position: fixed;
+  z-index: 45;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: var(--wa-size);
+  min-width: var(--wa-size);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font:
+    300 14px/1 'Helvetica Neue',
+    Helvetica,
+    Arial,
+    sans-serif;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transform: translate3d(0, var(--wa-shift, 0px), 0) scale(var(--wa-scale, 1));
+  transition:
+    transform 0.45s var(--wa-ease),
+    opacity 0.6s ease,
+    visibility 0s linear 0s,
+    box-shadow 0.35s ease,
+    background-color 0.35s ease,
+    color 0.35s ease,
+    border-color 0.35s ease;
+  will-change: transform;
+}
+.onida-wa[data-drag='true'] {
+  touch-action: none;
+  cursor: grab;
+}
+.onida-wa__icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: calc(var(--wa-size) * 0.46);
+  height: calc(var(--wa-size) * 0.46);
+  place-items: center;
+}
+.onida-wa__icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+.onida-wa__label {
+  display: none;
+  position: relative;
+}
+.onida-wa:focus-visible {
+  outline: 2px solid var(--wa-navy);
+  outline-offset: 3px;
+}
+
+/* starting positions */
+@media (min-width: 750px) {
+  .onida-wa {
+    --wa-size: var(--wa-size-d, 60px);
+  }
+  .onida-wa[data-show-d='false'] {
+    display: none;
+  }
+  .onida-wa[data-pos-d$='right'] {
+    right: var(--wa-x-d);
+  }
+  .onida-wa[data-pos-d$='left'] {
+    left: var(--wa-x-d);
+  }
+  .onida-wa[data-pos-d^='bottom'] {
+    bottom: calc(var(--wa-y-d) + env(safe-area-inset-bottom, 0px));
+  }
+  .onida-wa[data-pos-d^='middle'] {
+    top: calc(50% - var(--wa-size) / 2 + var(--wa-y-d));
+  }
+  .onida-wa[data-pos-d^='top'] {
+    top: calc(var(--onida-header-height-desktop, 84px) + var(--wa-y-d));
+  }
+  .onida-wa[data-label='desktop'],
+  .onida-wa[data-label='always'] {
+    padding: 0 22px 0 calc((var(--wa-size) - var(--wa-size) * 0.46) / 2 - 1px);
+  }
+  .onida-wa[data-label='desktop'] .onida-wa__label,
+  .onida-wa[data-label='always'] .onida-wa__label {
+    display: block;
+  }
+}
+@media (max-width: 749px) {
+  .onida-wa {
+    --wa-size: var(--wa-size-m, 54px);
+  }
+  .onida-wa[data-show-m='false'] {
+    display: none;
+  }
+  .onida-wa[data-pos-m$='right'] {
+    right: var(--wa-x-m);
+  }
+  .onida-wa[data-pos-m$='left'] {
+    left: var(--wa-x-m);
+  }
+  .onida-wa[data-pos-m^='bottom'] {
+    bottom: calc(var(--wa-y-m) + env(safe-area-inset-bottom, 0px));
+  }
+  .onida-wa[data-pos-m^='middle'] {
+    top: calc(50% - var(--wa-size) / 2 + var(--wa-y-m));
+  }
+  .onida-wa[data-pos-m^='top'] {
+    top: calc(var(--onida-header-height-mobile, 64px) + var(--wa-y-m));
+  }
+  .onida-wa[data-label='always'] {
+    padding: 0 18px 0 calc((var(--wa-size) - var(--wa-size) * 0.46) / 2 - 1px);
+    font-size: 13px;
+  }
+  .onida-wa[data-label='always'] .onida-wa__label {
+    display: block;
+  }
+}
+
+/* styles */
+.onida-wa--glass {
+  background: rgba(247, 245, 240, var(--wa-tint, 0.5));
+  -webkit-backdrop-filter: blur(var(--wa-blur, 18px)) saturate(1.7);
+  backdrop-filter: blur(var(--wa-blur, 18px)) saturate(1.7);
+  border-color: rgba(255, 255, 255, 0.6);
+  color: var(--wa-navy);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(9, 48, 76, 0.08),
+    0 14px 34px -14px rgba(9, 48, 76, 0.5),
+    0 2px 8px rgba(9, 48, 76, 0.08);
+  overflow: hidden;
+}
+.onida-wa--glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 28% 0%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 60%);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .onida-wa--glass {
+    background: rgba(247, 245, 240, 0.94);
+  }
+}
+.onida-wa--paper {
+  background: var(--wa-paper);
+  border-color: #d6cfc2;
+  color: var(--wa-navy);
+  box-shadow: 0 12px 30px -16px rgba(9, 48, 76, 0.45);
+}
+.onida-wa--glass[data-icon='green'] .onida-wa__icon,
+.onida-wa--paper[data-icon='green'] .onida-wa__icon {
+  color: var(--wa-green);
+}
+.onida-wa--glass[data-icon='green'] .onida-wa__icon svg {
+  filter: drop-shadow(0 1px 1px rgba(9, 48, 76, 0.12));
+}
+.onida-wa--navy {
+  background: var(--wa-navy);
+  border-color: var(--wa-navy);
+  color: var(--wa-paper);
+  box-shadow: 0 14px 32px -16px rgba(9, 48, 76, 0.7);
+}
+.onida-wa--green {
+  background: var(--wa-green);
+  border-color: var(--wa-green);
+  color: #fff;
+  box-shadow: 0 14px 32px -16px rgba(18, 140, 74, 0.75);
+}
+
+@media (hover: hover) {
+  .onida-wa:hover {
+    --wa-scale: 1.05;
+  }
+  .onida-wa--navy:hover {
+    background: var(--wa-bronze);
+    border-color: var(--wa-bronze);
+  }
+  .onida-wa--green:hover {
+    background: #1ebe5a;
+    border-color: #1ebe5a;
+  }
+  .onida-wa--glass:hover {
+    background: rgba(247, 245, 240, calc(var(--wa-tint, 0.5) + 0.18));
+  }
+  .onida-wa--paper:hover {
+    border-color: var(--wa-navy);
+  }
+}
+
+/* states */
+html.js .onida-wa:not(.is-ready) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.6s ease,
+    visibility 0s linear 0.6s;
+}
+.onida-wa.is-dragging {
+  --wa-scale: 1.08;
+  cursor: grabbing;
+  transition:
+    opacity 0.3s ease,
+    box-shadow 0.3s ease;
+  box-shadow:
+    0 24px 44px -16px rgba(9, 48, 76, 0.55),
+    0 4px 12px rgba(9, 48, 76, 0.12);
+}
+.onida-wa.is-snapping {
+  transition:
+    left 0.45s var(--wa-ease),
+    top 0.45s var(--wa-ease),
+    transform 0.45s var(--wa-ease),
+    box-shadow 0.35s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .onida-wa,
+  .onida-wa.is-snapping {
+    transition:
+      opacity 0.2s linear,
+      visibility 0s;
+  }
+  .onida-wa:hover {
+    --wa-scale: 1;
+  }
+}
+@media print {
+  .onida-wa {
+    display: none !important;
+  }
+}

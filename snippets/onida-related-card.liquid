@@ -1,0 +1,12 @@
+{% assign related_variant = card_product.selected_or_first_available_variant %}
+<article class="onida-related-card">
+  <a href="{{ card_product.url }}">
+    <div class="onida-related-card__media">
+      {% if card_product.featured_media != blank %}{{ card_product.featured_media.preview_image | image_url: width: 720 | image_tag: widths: '240, 360, 540, 720', sizes: '(max-width:749px) 62vw, 25vw', loading: 'lazy', alt: card_product.featured_media.alt | default: card_product.title }}{% endif %}
+      {% if tag != blank %}<span>{{ tag }}</span>{% endif %}
+    </div>
+    {% if related_variant.sku != blank %}<p>Cat. No. {{ related_variant.sku }}</p>{% endif %}
+    <h3>{{ card_product.title }}</h3>
+    {% if show_price %}<div class="onida-related-card__price">₹{{ card_product.price | money_without_currency }}</div>{% endif %}
+  </a>
+</article>

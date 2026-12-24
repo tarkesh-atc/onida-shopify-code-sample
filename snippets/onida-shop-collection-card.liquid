@@ -1,0 +1,22 @@
+{% doc %}
+  Renders a type-collection card used by the category template. Product counts are intentionally not shown.
+
+  @param {collection} collection - Collection to render.
+  @param {image} [image] - Optional image override.
+  @param {string} [title] - Optional title override.
+  @param {number} index - One-based card index.
+{% enddoc %}
+{% assign derived_title = collection.title %}
+{% if derived_title contains ' – ' %}{% assign derived_title = derived_title | split: ' – ' | last %}{% elsif derived_title contains ' - ' %}{% assign derived_title = derived_title | split: ' - ' | last %}{% endif %}
+{% assign card_title = title | default: collection.metafields.custom.short_title.value | default: derived_title %}
+<article class="onida-shop-collection-card" data-collection-card data-title="{{ card_title | downcase | escape }}" style="--shop-i:{{ index | minus: 1 }}">
+  <a href="{{ collection.url }}">
+    <div class="onida-shop-collection-card__media">
+      {% render 'onida-shop-image', collection: collection, image: image, class: 'onida-shop-collection-card__image', sizes: '(max-width: 989px) 46vw, 280px', loading: 'lazy', fetchpriority: 'auto' %}
+    </div>
+    <div class="onida-shop-collection-card__body">
+      <span><strong data-highlight>{{ card_title }}</strong></span>
+      <i aria-hidden="true">→</i>
+    </div>
+  </a>
+</article>

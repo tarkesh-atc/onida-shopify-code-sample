@@ -1,0 +1,25 @@
+{% doc %}
+  Renders a responsive Shopify CDN image with explicit dimensions.
+
+  @param {image} image - Shopify image object.
+  @param {string} [sizes] - Responsive sizes attribute.
+  @param {string} [loading] - Loading strategy, defaults to lazy.
+  @param {number} [width] - Maximum rendered source width.
+{% enddoc %}
+
+{%- liquid
+  assign image_width = width | default: 2400
+  assign image_loading = loading | default: 'lazy'
+  assign image_sizes = sizes | default: '100vw'
+-%}
+
+{%- if image != blank -%}
+  {{ image
+    | image_url: width: image_width
+    | image_tag:
+      widths: '320, 480, 640, 800, 960, 1200, 1440, 1800, 2200, 2400',
+      sizes: image_sizes,
+      loading: image_loading,
+      alt: image.alt
+  }}
+{%- endif -%}

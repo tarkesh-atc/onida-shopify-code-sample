@@ -1,0 +1,1099 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Onida Bath Fitting",
+    "theme_version": "1.0.0",
+    "theme_author": "Tarkesh Chaturvedi",
+    "theme_documentation_url": "https://shopify.dev/docs/storefronts/themes",
+    "theme_support_url": "https://help.shopify.com/manual/online-store/themes"
+  },
+  {
+    "name": "t:settings_schema.brand.name",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "t:settings_schema.brand.logo"
+      },
+      {
+        "type": "range",
+        "id": "logo_width",
+        "min": 80,
+        "max": 320,
+        "step": 8,
+        "unit": "px",
+        "label": "t:settings_schema.brand.logo_width",
+        "default": 144
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "t:settings_schema.brand.favicon"
+      }
+    ]
+  },
+  {
+    "name": "t:settings_schema.typography.name",
+    "settings": [
+      {
+        "type": "font_picker",
+        "id": "type_body_font",
+        "default": "work_sans_n4",
+        "label": "t:settings_schema.typography.body"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_heading_font",
+        "default": "work_sans_n4",
+        "label": "t:settings_schema.typography.heading"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_accent_font",
+        "default": "work_sans_n5",
+        "label": "t:settings_schema.typography.accent"
+      },
+      {
+        "type": "range",
+        "id": "type_body_scale",
+        "min": 90,
+        "max": 120,
+        "step": 2,
+        "unit": "%",
+        "label": "t:settings_schema.typography.body_scale",
+        "default": 100
+      },
+      {
+        "type": "range",
+        "id": "type_heading_scale",
+        "min": 90,
+        "max": 140,
+        "step": 2,
+        "unit": "%",
+        "label": "t:settings_schema.typography.heading_scale",
+        "default": 100
+      },
+      {
+        "type": "range",
+        "id": "type_heading_tracking",
+        "min": -4,
+        "max": 4,
+        "step": 1,
+        "unit": "px",
+        "label": "t:settings_schema.typography.heading_tracking",
+        "default": -1
+      }
+    ]
+  },
+  {
+    "name": "t:settings_schema.colors.name",
+    "settings": [
+      {
+        "type": "header",
+        "content": "t:settings_schema.colors.primary"
+      },
+      {
+        "type": "color",
+        "id": "color_primary_background",
+        "default": "#F7F5F0",
+        "label": "t:settings_schema.colors.background"
+      },
+      {
+        "type": "color",
+        "id": "color_primary_text",
+        "default": "#0A3552",
+        "label": "t:settings_schema.colors.text"
+      },
+      {
+        "type": "color",
+        "id": "color_primary_accent",
+        "default": "#0A3552",
+        "label": "t:settings_schema.colors.accent"
+      },
+      {
+        "type": "header",
+        "content": "t:settings_schema.colors.secondary"
+      },
+      {
+        "type": "color",
+        "id": "color_secondary_background",
+        "default": "#09304C",
+        "label": "t:settings_schema.colors.background"
+      },
+      {
+        "type": "color",
+        "id": "color_secondary_text",
+        "default": "#F8F6F1",
+        "label": "t:settings_schema.colors.text"
+      },
+      {
+        "type": "color",
+        "id": "color_secondary_accent",
+        "default": "#D6A66D",
+        "label": "t:settings_schema.colors.accent"
+      },
+      {
+        "type": "header",
+        "content": "t:settings_schema.colors.neutral"
+      },
+      {
+        "type": "color",
+        "id": "color_neutral_background",
+        "default": "#F1EDE6",
+        "label": "t:settings_schema.colors.background"
+      },
+      {
+        "type": "color",
+        "id": "color_neutral_text",
+        "default": "#172B38",
+        "label": "t:settings_schema.colors.text"
+      },
+      {
+        "type": "color",
+        "id": "color_neutral_accent",
+        "default": "#6E7F89",
+        "label": "t:settings_schema.colors.accent"
+      },
+      {
+        "type": "color",
+        "id": "color_border",
+        "default": "#DCD8CF",
+        "label": "t:settings_schema.colors.border"
+      },
+      {
+        "type": "color",
+        "id": "color_focus",
+        "default": "#1674A5",
+        "label": "t:settings_schema.colors.focus"
+      }
+    ]
+  },
+  {
+    "name": "t:settings_schema.layout.name",
+    "settings": [
+      {
+        "type": "range",
+        "id": "page_width",
+        "min": 1120,
+        "max": 1800,
+        "step": 40,
+        "unit": "px",
+        "label": "t:settings_schema.layout.page_width",
+        "default": 1440
+      },
+      {
+        "type": "range",
+        "id": "page_gutter_desktop",
+        "min": 16,
+        "max": 80,
+        "step": 4,
+        "unit": "px",
+        "label": "t:settings_schema.layout.gutter_desktop",
+        "default": 40
+      },
+      {
+        "type": "range",
+        "id": "page_gutter_mobile",
+        "min": 12,
+        "max": 32,
+        "step": 2,
+        "unit": "px",
+        "label": "t:settings_schema.layout.gutter_mobile",
+        "default": 20
+      },
+      {
+        "type": "range",
+        "id": "grid_gap_desktop",
+        "min": 8,
+        "max": 48,
+        "step": 4,
+        "unit": "px",
+        "label": "t:settings_schema.layout.grid_gap_desktop",
+        "default": 24
+      },
+      {
+        "type": "range",
+        "id": "grid_gap_mobile",
+        "min": 8,
+        "max": 28,
+        "step": 2,
+        "unit": "px",
+        "label": "t:settings_schema.layout.grid_gap_mobile",
+        "default": 14
+      },
+      {
+        "type": "range",
+        "id": "section_spacing_desktop",
+        "min": 40,
+        "max": 160,
+        "step": 8,
+        "unit": "px",
+        "label": "t:settings_schema.layout.section_spacing_desktop",
+        "default": 80
+      },
+      {
+        "type": "range",
+        "id": "section_spacing_mobile",
+        "min": 24,
+        "max": 96,
+        "step": 4,
+        "unit": "px",
+        "label": "t:settings_schema.layout.section_spacing_mobile",
+        "default": 56
+      }
+    ]
+  },
+  {
+    "name": "t:settings_schema.components.name",
+    "settings": [
+      {
+        "type": "range",
+        "id": "radius_small",
+        "min": 0,
+        "max": 20,
+        "step": 2,
+        "unit": "px",
+        "label": "t:settings_schema.components.radius_small",
+        "default": 6
+      },
+      {
+        "type": "range",
+        "id": "radius_large",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "unit": "px",
+        "label": "t:settings_schema.components.radius_large",
+        "default": 6
+      },
+      {
+        "type": "range",
+        "id": "button_radius",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "unit": "px",
+        "label": "t:settings_schema.components.button_radius",
+        "default": 28
+      },
+      {
+        "type": "select",
+        "id": "card_style",
+        "label": "t:settings_schema.components.card_style",
+        "options": [
+          {
+            "value": "minimal",
+            "label": "t:settings_schema.options.minimal"
+          },
+          {
+            "value": "bordered",
+            "label": "t:settings_schema.options.bordered"
+          },
+          {
+            "value": "elevated",
+            "label": "t:settings_schema.options.elevated"
+          }
+        ],
+        "default": "minimal"
+      },
+      {
+        "type": "select",
+        "id": "image_fit",
+        "label": "t:settings_schema.components.image_fit",
+        "options": [
+          {
+            "value": "cover",
+            "label": "t:settings_schema.options.cover"
+          },
+          {
+            "value": "contain",
+            "label": "t:settings_schema.options.contain"
+          }
+        ],
+        "default": "cover"
+      }
+    ]
+  },
+  {
+    "name": "t:settings_schema.motion.name",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "motion_enabled",
+        "label": "t:settings_schema.motion.enabled",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "motion_level",
+        "label": "OnidaIbibo motion level",
+        "options": [
+          {
+            "value": "full",
+            "label": "Full"
+          },
+          {
+            "value": "subtle",
+            "label": "Subtle"
+          },
+          {
+            "value": "off",
+            "label": "Off"
+          }
+        ],
+        "default": "full"
+      },
+      {
+        "type": "select",
+        "id": "motion_intensity",
+        "label": "t:settings_schema.motion.intensity",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "t:settings_schema.options.subtle"
+          },
+          {
+            "value": "balanced",
+            "label": "t:settings_schema.options.balanced"
+          },
+          {
+            "value": "expressive",
+            "label": "t:settings_schema.options.expressive"
+          }
+        ],
+        "default": "balanced"
+      },
+      {
+        "type": "range",
+        "id": "motion_duration",
+        "min": 140,
+        "max": 500,
+        "step": 20,
+        "unit": "ms",
+        "label": "t:settings_schema.motion.duration",
+        "default": 260
+      },
+      {
+        "type": "checkbox",
+        "id": "smooth_anchor_scroll",
+        "label": "t:settings_schema.motion.smooth_scroll",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "OnidaIbibo — Contact details & Enquiry",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "disable_cart",
+        "label": "Replace cart with enquiry list",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Contact details"
+      },
+      {
+        "type": "paragraph",
+        "content": "The one place for OnidaIbibo's contact details. The footer, contact page, header call icon, product pages, About page and enquiry form all read from here."
+      },
+      {
+        "type": "text",
+        "id": "sales_email",
+        "label": "Email"
+      },
+      {
+        "type": "text",
+        "id": "sales_phone",
+        "label": "Main phone",
+        "info": "Used by the header call icon and product pages. Leave empty to use the first Unit 1 number."
+      },
+      {
+        "type": "text",
+        "id": "whatsapp_number",
+        "label": "WhatsApp number",
+        "info": "Leave empty to use the main phone. A leading 0 or a 10-digit Indian number gets +91 added."
+      },
+      {
+        "type": "header",
+        "content": "Unit 1"
+      },
+      {
+        "type": "text",
+        "id": "unit_1_label",
+        "label": "Label",
+        "default": "Unit 1"
+      },
+      {
+        "type": "text",
+        "id": "unit_1_company",
+        "label": "Company name"
+      },
+      {
+        "type": "textarea",
+        "id": "unit_1_address",
+        "label": "Address",
+        "info": "One address line per line."
+      },
+      {
+        "type": "textarea",
+        "id": "unit_1_phones",
+        "label": "Phone numbers",
+        "info": "One per line. Shown with this address."
+      },
+      {
+        "type": "url",
+        "id": "unit_1_map_url",
+        "label": "Google Maps link"
+      },
+      {
+        "type": "text",
+        "id": "unit_1_map_search",
+        "label": "Map search",
+        "info": "Place shown on the contact page map. Uses the address if empty."
+      },
+      {
+        "type": "text",
+        "id": "unit_1_gstin",
+        "label": "GSTIN"
+      },
+      {
+        "type": "text",
+        "id": "unit_1_note",
+        "label": "Note",
+        "info": "Shown on the contact page."
+      },
+      {
+        "type": "header",
+        "content": "Unit 2"
+      },
+      {
+        "type": "text",
+        "id": "unit_2_label",
+        "label": "Label",
+        "default": "Unit 2"
+      },
+      {
+        "type": "text",
+        "id": "unit_2_company",
+        "label": "Company name"
+      },
+      {
+        "type": "textarea",
+        "id": "unit_2_address",
+        "label": "Address",
+        "info": "One address line per line."
+      },
+      {
+        "type": "textarea",
+        "id": "unit_2_phones",
+        "label": "Phone numbers",
+        "info": "One per line. Shown with this address."
+      },
+      {
+        "type": "url",
+        "id": "unit_2_map_url",
+        "label": "Google Maps link"
+      },
+      {
+        "type": "text",
+        "id": "unit_2_map_search",
+        "label": "Map search",
+        "info": "Place shown on the contact page map. Uses the address if empty."
+      },
+      {
+        "type": "text",
+        "id": "unit_2_gstin",
+        "label": "GSTIN"
+      },
+      {
+        "type": "text",
+        "id": "unit_2_note",
+        "label": "Note",
+        "info": "Shown on the contact page."
+      },
+      {
+        "type": "header",
+        "content": "Unit 3 (optional)"
+      },
+      {
+        "type": "paragraph",
+        "content": "Leave the company name and address empty to hide Unit 3."
+      },
+      {
+        "type": "text",
+        "id": "unit_3_label",
+        "label": "Label",
+        "default": "Unit 3"
+      },
+      {
+        "type": "text",
+        "id": "unit_3_company",
+        "label": "Company name"
+      },
+      {
+        "type": "textarea",
+        "id": "unit_3_address",
+        "label": "Address",
+        "info": "One address line per line."
+      },
+      {
+        "type": "textarea",
+        "id": "unit_3_phones",
+        "label": "Phone numbers",
+        "info": "One per line. Shown with this address."
+      },
+      {
+        "type": "url",
+        "id": "unit_3_map_url",
+        "label": "Google Maps link"
+      },
+      {
+        "type": "text",
+        "id": "unit_3_map_search",
+        "label": "Map search"
+      },
+      {
+        "type": "text",
+        "id": "unit_3_gstin",
+        "label": "GSTIN"
+      },
+      {
+        "type": "text",
+        "id": "unit_3_note",
+        "label": "Note"
+      },
+      {
+        "type": "header",
+        "content": "Enquiries and catalogue"
+      },
+      {
+        "type": "url",
+        "id": "catalogue_file",
+        "label": "Product catalogue URL"
+      },
+      {
+        "type": "checkbox",
+        "id": "catalogue_gate",
+        "label": "Catalogue: ask for contact details before download",
+        "default": true,
+        "info": "Off = every catalogue button opens the catalogue straight away in a new tab, no form."
+      },
+      {
+        "type": "checkbox",
+        "id": "catalogue_mobile_download",
+        "label": "Catalogue: also start a download on mobile (when the gate is off or already unlocked)",
+        "default": true
+      },
+      {
+        "type": "url",
+        "id": "dealer_page_url",
+        "label": "Dealer page URL"
+      },
+      {
+        "type": "textarea",
+        "id": "default_warranty_text",
+        "label": "Default warranty text"
+      },
+      {
+        "type": "text",
+        "id": "enquiry_webhook_url",
+        "label": "Optional enquiry webhook URL",
+        "info": "Leave blank to use Shopify contact email only."
+      },
+      {
+        "type": "textarea",
+        "id": "enquiry_success_text",
+        "label": "Enquiry success message",
+        "default": "We'll call you within one working day."
+      },
+      {
+        "type": "textarea",
+        "id": "enquiry_roles",
+        "label": "Buyer roles (comma separated)",
+        "default": "Dealer / Retailer, Plumber / Contractor, Architect / Designer, Builder / Developer, Homeowner"
+      },
+      {
+        "type": "checkbox",
+        "id": "ask_quantity",
+        "label": "Ask quantity per product",
+        "default": false
+      },
+      {
+        "type": "textarea",
+        "id": "finish_colours",
+        "label": "Finish colour map",
+        "info": "One per line, for example Chrome plated:#C9CED3"
+      }
+    ]
+  },
+  {
+    "name": "OnidaIbibo: navigation (catalogue)",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Menus. Everything in the header, mega menu and mobile drawer comes from these Shopify menus."
+      },
+      {
+        "type": "link_list",
+        "id": "nav_menu",
+        "label": "Main menu (header, mega menu, mobile drawer)",
+        "info": "The first top level item that has sub items opens the mega menu. Levels: item > categories > sub-collections."
+      },
+      {
+        "type": "text",
+        "id": "mega_column_sizes",
+        "label": "Mega menu: links per column",
+        "default": "5,9,3",
+        "info": "How many category links go in each column of the mega menu, in menu order, separated by commas (e.g. 5,9,3). Extra links go in the last column. Leave empty for an even 3-column grid."
+      },
+      {
+        "type": "text",
+        "id": "mega_featured_label",
+        "label": "Mega menu: featured group label",
+        "default": "Featured",
+        "info": "Shown above the featured sub-collections when a submenu has a divider link (URL #more). The divider link's own title is used as the heading of the second group."
+      },
+      {
+        "type": "header",
+        "content": "Mega menu search"
+      },
+      {
+        "type": "checkbox",
+        "id": "mega_search_desktop",
+        "label": "Show search in mega menu on desktop",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "mega_search_mobile",
+        "label": "Show search in mobile menu",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "mega_search_placeholder",
+        "label": "Mega menu search placeholder",
+        "default": "Find a category, e.g. tap, jali, shower"
+      },
+      {
+        "type": "textarea",
+        "id": "mega_search_synonyms",
+        "label": "Mega menu search: other words people use",
+        "info": "One line per category or collection: words, separated by commas = exact menu name. Spelling mistakes are handled automatically.",
+        "default": "tap, taps, nal, nalka, tonti, faucet, mixer, cock = Faucets\nsink, sink tap, sink mixer, kitchen tap, pull out, pull down = Kitchen Faucets\nbasin tap, wash basin, washbasin, pillar cock, single lever, basin mixer = Basin Mixers\nspout, bath spout, tub spout = Basin Spout\ndiverter, divertor, concealed, wall mixer, high flow = Diverter & Concealed Body\ncartridge, aerator, spindle, spare, spares, ceramic disc, flange, sleeve = Faucet Fittings\nshower, overhead shower, rain shower, shower head, telephone shower, shower arm, shower rod, fawara = Showers and Shower Arms\njet, jet spray, health faucet, bidet, muslim shower, toilet spray, toilet jet = Health Faucets and Spray Jets\npipe, pipes, hose, connector, connection, flexible, shower tube, tube = Connection Pipes and Shower Tubes\nvalve, stop cock, angle cock, angle valve, ball valve, bib cock, gas valve, foot valve, flush valve = Valves and Cocks\nbottle trap, waste coupling, waste pipe, pop up, coupling, trap, sink coupling = Bottle Traps and Basin Couplings\ndrain, drainer, jali, jaali, nali, grating, floor trap, floor drain, gutter, cockroach, channel = Drainers\ngarden, gun, spray gun, sprinkler, car wash, water gun = Garden Products\ngrab bar, grab rail, support rail, handrail, safety bar, elderly, disabled = Grab Bars\ntowel rod, towel rail, towel rack, soap dish, soap dispenser, tumbler holder, paper holder, toilet roll, hook, mirror, shelf, basket, brush holder = Bathroom Accessories\naccessory set, bath set, matching set, range, series, by range, bath accessories by range = Bath Accessories By Range\nhand dryer, dryer, tissue dispenser, urinal, commercial, hotel, office, hospital = Commercial Accessories\nplumbing, fitting, fittings, washer, plug, teflon, ro, washing machine, tank, pressure = Plumbing Accessories"
+      },
+      {
+        "type": "link_list",
+        "id": "featured_menu",
+        "label": "Featured tabs menu",
+        "info": "One item per tab. Each item must be a collection link."
+      },
+      {
+        "type": "link_list",
+        "id": "quick_links_menu",
+        "label": "Quick links menu"
+      },
+      {
+        "type": "header",
+        "content": "Mobile drawer button"
+      },
+      {
+        "type": "text",
+        "id": "drawer_cta_label",
+        "label": "Button label",
+        "default": "Request a quote"
+      },
+      {
+        "type": "url",
+        "id": "drawer_cta_url",
+        "label": "Button link",
+        "info": "Leave empty to open the enquiry list."
+      },
+      {
+        "type": "header",
+        "content": "Look"
+      },
+      {
+        "type": "color",
+        "id": "mega_accent",
+        "label": "Accent colour",
+        "default": "#D9CEB4"
+      },
+      {
+        "type": "range",
+        "id": "mega_glass",
+        "min": 60,
+        "max": 96,
+        "step": 2,
+        "unit": "%",
+        "label": "Panel opacity",
+        "default": 82
+      }
+    ]
+  },
+  {
+    "name": "OnidaIbibo — WhatsApp button",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "A floating WhatsApp button on every page. It uses the WhatsApp number from \"OnidaIbibo — Contact details & Enquiry\". Visitors can drag it anywhere, and it moves out of the way of sticky bars (like the product page enquiry bar)."
+      },
+      {
+        "type": "checkbox",
+        "id": "wa_enable",
+        "label": "Show WhatsApp button",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "wa_show_desktop",
+        "label": "Show on desktop",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "wa_show_mobile",
+        "label": "Show on mobile",
+        "default": true
+      },
+      {
+        "type": "textarea",
+        "id": "wa_hide_paths",
+        "label": "Hide on pages",
+        "info": "One page address per line, e.g. /pages/contact. A line with just / hides it on the homepage only."
+      },
+      {
+        "type": "header",
+        "content": "Message"
+      },
+      {
+        "type": "paragraph",
+        "content": "Fill-ins: {page_title} page name, {page_url} link of the page they're on, {product} product name, {sku} catalogue number of the selected variant."
+      },
+      {
+        "type": "textarea",
+        "id": "wa_message",
+        "label": "Default message",
+        "default": "Hi OnidaIbibo, I'd like to know more about your bath fittings.\n\nI was viewing: {page_title}\n{page_url}"
+      },
+      {
+        "type": "textarea",
+        "id": "wa_message_product",
+        "label": "Message on product pages",
+        "info": "Leave empty to use the default message.",
+        "default": "Hi OnidaIbibo, I'm interested in {product} (Cat. No. {sku}). Please share the price and availability.\n\n{page_url}"
+      },
+      {
+        "type": "checkbox",
+        "id": "wa_always_url",
+        "label": "Always add the page link",
+        "info": "Adds the page link at the end when the message has no {page_url}.",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "wa_new_tab",
+        "label": "Open WhatsApp in a new tab",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Look"
+      },
+      {
+        "type": "select",
+        "id": "wa_style",
+        "label": "Style",
+        "options": [
+          {
+            "value": "glass",
+            "label": "Glass"
+          },
+          {
+            "value": "navy",
+            "label": "OnidaIbibo navy"
+          },
+          {
+            "value": "paper",
+            "label": "Paper (light)"
+          },
+          {
+            "value": "green",
+            "label": "WhatsApp green"
+          }
+        ],
+        "default": "glass"
+      },
+      {
+        "type": "select",
+        "id": "wa_icon_color",
+        "label": "Icon colour (Glass and Paper)",
+        "options": [
+          {
+            "value": "green",
+            "label": "WhatsApp green"
+          },
+          {
+            "value": "navy",
+            "label": "OnidaIbibo navy"
+          }
+        ],
+        "default": "green"
+      },
+      {
+        "type": "range",
+        "id": "wa_glass_blur",
+        "min": 4,
+        "max": 40,
+        "step": 2,
+        "unit": "px",
+        "label": "Glass blur",
+        "default": 18
+      },
+      {
+        "type": "range",
+        "id": "wa_glass_tint",
+        "min": 10,
+        "max": 90,
+        "step": 5,
+        "unit": "%",
+        "label": "Glass tint",
+        "default": 50
+      },
+      {
+        "type": "range",
+        "id": "wa_size_desktop",
+        "min": 44,
+        "max": 76,
+        "step": 2,
+        "unit": "px",
+        "label": "Size — desktop",
+        "default": 60
+      },
+      {
+        "type": "range",
+        "id": "wa_size_mobile",
+        "min": 44,
+        "max": 68,
+        "step": 2,
+        "unit": "px",
+        "label": "Size — mobile",
+        "default": 54
+      },
+      {
+        "type": "text",
+        "id": "wa_label",
+        "label": "Button text",
+        "info": "Also read out by screen readers.",
+        "default": "Chat on WhatsApp"
+      },
+      {
+        "type": "select",
+        "id": "wa_label_display",
+        "label": "Show button text",
+        "options": [
+          {
+            "value": "none",
+            "label": "Never (icon only)"
+          },
+          {
+            "value": "desktop",
+            "label": "Desktop only"
+          },
+          {
+            "value": "always",
+            "label": "Desktop and mobile"
+          }
+        ],
+        "default": "none"
+      },
+      {
+        "type": "range",
+        "id": "wa_delay",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "unit": "s",
+        "label": "Appear after",
+        "info": "One soft fade-in.",
+        "default": 1
+      },
+      {
+        "type": "header",
+        "content": "Starting position — desktop"
+      },
+      {
+        "type": "select",
+        "id": "wa_pos_desktop",
+        "label": "Position",
+        "options": [
+          {
+            "value": "bottom-right",
+            "label": "Bottom right"
+          },
+          {
+            "value": "bottom-left",
+            "label": "Bottom left"
+          },
+          {
+            "value": "middle-right",
+            "label": "Middle right"
+          },
+          {
+            "value": "middle-left",
+            "label": "Middle left"
+          },
+          {
+            "value": "top-right",
+            "label": "Top right (below header)"
+          },
+          {
+            "value": "top-left",
+            "label": "Top left (below header)"
+          }
+        ],
+        "default": "bottom-right"
+      },
+      {
+        "type": "range",
+        "id": "wa_x_desktop",
+        "min": 0,
+        "max": 120,
+        "step": 2,
+        "unit": "px",
+        "label": "Distance from side",
+        "default": 28
+      },
+      {
+        "type": "range",
+        "id": "wa_y_desktop",
+        "min": 0,
+        "max": 200,
+        "step": 2,
+        "unit": "px",
+        "label": "Distance from top / bottom",
+        "info": "For middle positions, moves it down from the centre.",
+        "default": 28
+      },
+      {
+        "type": "header",
+        "content": "Starting position — mobile"
+      },
+      {
+        "type": "select",
+        "id": "wa_pos_mobile",
+        "label": "Position",
+        "options": [
+          {
+            "value": "bottom-right",
+            "label": "Bottom right"
+          },
+          {
+            "value": "bottom-left",
+            "label": "Bottom left"
+          },
+          {
+            "value": "middle-right",
+            "label": "Middle right"
+          },
+          {
+            "value": "middle-left",
+            "label": "Middle left"
+          },
+          {
+            "value": "top-right",
+            "label": "Top right (below header)"
+          },
+          {
+            "value": "top-left",
+            "label": "Top left (below header)"
+          }
+        ],
+        "default": "bottom-right"
+      },
+      {
+        "type": "range",
+        "id": "wa_x_mobile",
+        "min": 0,
+        "max": 80,
+        "step": 2,
+        "unit": "px",
+        "label": "Distance from side",
+        "default": 16
+      },
+      {
+        "type": "range",
+        "id": "wa_y_mobile",
+        "min": 0,
+        "max": 200,
+        "step": 2,
+        "unit": "px",
+        "label": "Distance from top / bottom",
+        "info": "For middle positions, moves it down from the centre.",
+        "default": 20
+      },
+      {
+        "type": "header",
+        "content": "Dragging"
+      },
+      {
+        "type": "checkbox",
+        "id": "wa_drag",
+        "label": "Visitors can drag the button",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "wa_drop",
+        "label": "When dropped",
+        "options": [
+          {
+            "value": "stay",
+            "label": "Stay where dropped"
+          },
+          {
+            "value": "snap",
+            "label": "Glide to the nearest side"
+          }
+        ],
+        "default": "stay"
+      },
+      {
+        "type": "checkbox",
+        "id": "wa_remember",
+        "label": "Remember the dragged position on every page",
+        "info": "Saved separately for mobile and desktop on the visitor's browser. Changing a starting position above resets everyone to the new start. In the theme editor the starting position is always used.",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Smart positioning"
+      },
+      {
+        "type": "checkbox",
+        "id": "wa_avoid",
+        "label": "Move out of the way of sticky bars",
+        "info": "Finds fixed and sticky bars (enquiry bar, banners, app widgets) and slides the button clear of them, then back when they go.",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "wa_safe",
+        "min": 0,
+        "max": 48,
+        "step": 2,
+        "unit": "px",
+        "label": "Safe distance",
+        "default": 16
+      },
+      {
+        "type": "textarea",
+        "id": "wa_avoid_selectors",
+        "label": "Also avoid these elements",
+        "info": "Optional. CSS selectors, one per line, for anything it should also keep clear of."
+      }
+    ]
+  }
+]

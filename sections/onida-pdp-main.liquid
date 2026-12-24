@@ -1,0 +1,284 @@
+{{ 'onida-pdp.css' | asset_url | stylesheet_tag }}
+{{ 'onida-pdp-vtable.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'onida-pdp-vtable.js' | asset_url }}" defer></script>
+<script src="{{ 'onida-pdp.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign pdp_layout = section.settings.pdp_layout | default: 'swatches'
+  assign show_pn = false
+  if section.settings.show_prev_next or section.settings.show_prev_next_mobile
+    assign show_pn = true
+  endif
+  assign sku = current_variant.sku
+  assign direct_category_key = product.metafields.custom.catalog_category_key.value
+  assign direct_category_record = shop.metaobjects.catalog_category[direct_category_key]
+  assign primary_collection = product.metafields.onida.primary_collection.value
+  if primary_collection == blank
+    assign primary_collection = collection
+  endif
+  if primary_collection == blank
+    assign catalog_type_key = product.metafields.custom.catalog_type_key.value
+    assign primary_collection = collections[catalog_type_key]
+    if primary_collection == blank and direct_category_record != blank
+      for type_candidate in direct_category_record.type_collections.value
+        assign candidate_key = type_candidate.title | handleize
+        if type_candidate.handle contains catalog_type_key or candidate_key == catalog_type_key
+          assign primary_collection = type_candidate
+          break
+        endif
+      endfor
+    endif
+  endif
+  if primary_collection == blank
+    assign primary_collection = product.collections.first
+  endif
+
+  assign category = primary_collection.metafields.custom.parent_collection.value
+  assign category_record = primary_collection.metafields.custom.catalog_category.value
+  if category_record == blank
+    assign category_record = direct_category_record
+  endif
+  if category_record == blank
+    assign category_key = primary_collection.metafields.custom.catalog_category_key.value
+    if category_key != blank
+      assign category_record = shop.metaobjects.catalog_category[category_key]
+    endif
+  endif
+  assign category_title = category.title | default: category_record.name | default: category_record.title
+  assign category_url = category.url
+  if category_url == blank and category_record != blank
+    assign category_url = '/pages/' | append: category_record.system.handle
+  endif
+
+  assign series = product.metafields.onida.series.value
+  assign series_name = series.name | default: series.title
+  assign series_collection = series.collection.value
+  if series_name == blank
+    assign series_key = product.metafields.custom.catalog_series_key.value
+    assign series_name = series_key | replace: '-', ' ' | capitalize
+    assign series_collection = collections[series_key]
+    if series_collection == blank and direct_category_record != blank and series_key != blank
+      for series_candidate in direct_category_record.series_collections.value
+        assign candidate_key = series_candidate.title | handleize
+        if series_candidate.handle contains series_key or candidate_key == series_key
+          assign series_collection = series_candidate
+          break
+        endif
+      endfor
+    endif
+  endif
+  assign finish_name = product.metafields.onida.finish_name.value
+  assign finish_option = blank
+  for option in product.options_with_values
+    if option.name == 'Finish'
+      assign finish_option = option
+      assign finish_name = option.selected_value | default: finish_name
+      break
+    endif
+  endfor
+
+  assign previous_product = collection.previous_product
+  assign next_product = collection.next_product
+  assign product_position = 0
+  assign product_total = primary_collection.products_count
+  if show_pn and primary_collection != blank and product_total > 1 and previous_product == blank and next_product == blank
+    assign first_product = primary_collection.products.first
+    assign last_product = blank
+    assign found_current = false
+    for candidate in primary_collection.products limit: 250
+      assign last_product = candidate
+      if found_current and next_product == blank
+        assign next_product = candidate
+      endif
+      if candidate.id == product.id
+        assign found_current = true
+        assign product_position = forloop.index
+      elsif found_current == false
+        assign previous_product = candidate
+      endif
+    endfor
+    if previous_product == blank
+      assign previous_product = last_product
+    endif
+    if next_product == blank
+      assign next_product = first_product
+    endif
+  endif
+  if collection != blank and product_position == 0
+    for candidate in collection.products limit: 250
+      if candidate.id == product.id
+        assign product_position = forloop.index
+        break
+      endif
+    endfor
+  endif
+-%}
+
+<section
+  class="onida-pdp-main{% unless section.settings.show_breadcrumbs_mobile %} is-mobile-breadcrumb-hidden{% endunless %}{% if pdp_layout != 'swatches' %} onida-pdp-main--wide-info{% endif %}{% unless section.settings.show_prev_next_mobile %} is-pn-hidden-mobile{% endunless %}"
+  data-onida-pdp
+  data-section-id="{{ section.id }}"
+  style="--gallery-d:{{ section.settings.gallery_height_desktop }}px;--gallery-m:{{ section.settings.gallery_height_mobile }}px;--thumb:{{ section.settings.thumb_size }}px;--title-d:{{ section.settings.title_size_d }}px;--title-m:{{ section.settings.title_size_m }}px;--pdp-pt:{{ section.settings.padding_top_desktop }}px;--pdp-pb:{{ section.settings.padding_bottom_desktop }}px;--pdp-pt-m:{{ section.settings.padding_top_mobile }}px;--pdp-pb-m:{{ section.settings.padding_bottom_mobile }}px;--pdp-navy:{{ section.settings.navy }};--pdp-paper:{{ section.settings.paper }};--pdp-card:{{ section.settings.card }};--pdp-line:{{ section.settings.line }};--pdp-muted:{{ section.settings.muted }};--zoom:{{ section.settings.zoom_level }}%;"
+>
+  <script type="application/json" data-enquiry-product>{"id":{{ product.id | json }},"variantId":{{ current_variant.id | json }},"handle":{{ product.handle | json }},"title":{{ product.title | json }},"sku":{{ sku | json }},"image":{{ product.featured_image | image_url: width: 240 | json }},"url":{{ product.url | json }},"finish":{{ finish_name | json }},"price":{{ current_variant.price | json }},"currency":{{ cart.currency.iso_code | json }},"qty":1}</script>
+  {% unless product.has_only_default_variant %}<script type="application/json" data-pdp-variant-json>{"variants":[{% for item in product.variants %}{"id":{{ item.id | json }},"options":{{ item.options | json }},"price":{{ item.price | json }},"sku":{{ item.sku | json }},"available":{{ item.available | json }},"url":{{ item.url | json }},"image":{% if item.featured_media != blank %}{{ item.featured_media.preview_image | image_url: width: 1600 | json }}{% else %}null{% endif %}}{% unless forloop.last %},{% endunless %}{% endfor %}]}</script>{% endunless %}
+  <div class="onida-pdp-main__inner">
+    <div class="onida-pdp-main__top">
+      {% render 'onida-breadcrumb', category_title: category_title, category_url: category_url, primary_collection: primary_collection, sku: sku %}
+      {% if show_pn and primary_collection != blank and product_total > 1 and previous_product != blank and next_product != blank %}
+        <nav class="onida-pdp-nav{% unless section.settings.show_prev_next %} is-hidden-desktop{% endunless %}{% unless section.settings.show_prev_next_mobile %} is-hidden-mobile{% endunless %}" aria-label="Previous and next products">
+          <a href="{{ previous_product.url }}" aria-label="Previous product">{% render 'onida-icon', name: 'arrow-left' %}<span>{{ previous_product.selected_or_first_available_variant.sku | default: 'Previous' }}</span></a>
+          {% if product_position > 0 %}<span>{{ product_position }} of {{ product_total }}</span>{% endif %}
+          <a href="{{ next_product.url }}" aria-label="Next product"><span>{{ next_product.selected_or_first_available_variant.sku | default: 'Next' }}</span>{% render 'onida-icon', name: 'arrow-right' %}</a>
+        </nav>
+      {% endif %}
+    </div>
+
+    <div class="onida-pdp-main__grid">
+      {% render 'onida-media-gallery', product: product, enable_zoom: section.settings.enable_zoom %}
+      <div class="onida-pdp-info{% if section.settings.info_sticky %} is-sticky{% endif %}">
+        {% for block in section.blocks %}
+          {% case block.type %}
+            {% when 'meta' %}
+              {% if sku != blank or section.settings.show_mrp %}
+                <div class="onida-pdp-meta" {{ block.shopify_attributes }}>
+                  {% if sku != blank %}<div><span>CAT. NO. <span data-pdp-sku>{{ sku }}</span></span><button type="button" data-copy-sku="{{ sku | escape }}" aria-label="Copy catalogue number">{% render 'onida-icon', name: 'copy' %}<span>Copy</span></button></div>{% endif %}
+                  {% if section.settings.show_mrp and current_variant.price > 0 and section.settings.price_position != 'above_actions' and pdp_layout != 'table' %}<p>{{ section.settings.mrp_label }} <strong data-pdp-price>₹{{ current_variant.price | money_without_currency }}</strong></p>{% endif %}
+                </div>
+              {% endif %}
+            {% when 'title' %}
+              <h1 class="onida-pdp-title" data-reveal {{ block.shopify_attributes }}>{{ product.title }}</h1>
+            {% when 'finish' %}
+              {% liquid
+                assign hide_picker = false
+                if pdp_layout == 'table'
+                  assign hide_picker = true
+                endif
+                render 'onida-pdp-options', product: product, block: block, finish_name: finish_name, finish_option: finish_option, is_hidden: hide_picker
+              %}
+              {% if pdp_layout != 'swatches' %}{% render 'onida-pdp-variant-table', product: product, section: section, current_variant: current_variant, finish_name: finish_name, mode: pdp_layout %}{% endif %}
+            {% when 'actions' %}
+              <div class="onida-pdp-actions" data-pdp-cta {{ block.shopify_attributes }}>
+                {% if section.settings.show_mrp and current_variant.price > 0 and section.settings.price_position == 'above_actions' and pdp_layout != 'table' %}
+                  <div class="onida-pdp-price">
+                    <span class="onida-pdp-price__label">{{ section.settings.mrp_label }}</span>
+                    <strong class="onida-pdp-price__value" data-pdp-price>₹{{ current_variant.price | money_without_currency }}</strong>
+                    {% if section.settings.price_note != blank %}<p class="onida-pdp-price__note">{{ section.settings.price_note }}</p>{% endif %}
+                  </div>
+                {% endif %}
+                {% unless pdp_layout == 'table' %}<div>
+                  {% if pdp_layout == 'swatches' %}
+                    <button class="onida-btn onida-btn--primary" type="button" data-enquiry-add>{% render 'onida-icon', name: 'enquiry' %}<span data-enquiry-label>Add to enquiry list</span></button>
+                  {% else %}
+                    <button class="onida-btn onida-btn--primary" type="button" data-enquiry-open data-enquiry-topic="Enquiry list">{% render 'onida-icon', name: 'enquiry' %}<span>View enquiry list</span><span data-vt-total></span></button>
+                  {% endif %}
+                  <button class="onida-btn onida-btn--outline" type="button" data-enquiry-direct data-enquiry-topic="Single product enquiry">Enquire now</button>
+                </div>{% endunless %}
+                {% if settings.catalogue_file != blank %}<a class="onida-pdp-direct" href="{{ settings.catalogue_file }}" target="_blank" rel="noopener" data-catalogue-gate>Download catalogue <span aria-hidden="true">→</span></a>{% else %}<button class="onida-pdp-direct" type="button" data-enquiry-direct data-enquiry-topic="Catalogue request">Download Catalogue <span aria-hidden="true">→</span></button>{% endif %}
+              </div>
+            {% when 'highlights' %}
+              {% assign h1 = product.metafields.onida[block.settings.key_1].value %}{% assign h2 = product.metafields.onida[block.settings.key_2].value %}{% assign h3 = product.metafields.onida[block.settings.key_3].value %}{% assign h4 = product.metafields.onida[block.settings.key_4].value %}
+              {% assign h1_label = block.settings.label_1 %}{% assign h2_label = block.settings.label_2 %}{% assign h3_label = block.settings.label_3 %}{% assign h4_label = block.settings.label_4 %}
+              {%- comment -%}Finish and material already show in the variant table (chips or columns), so the highlights skip them there and use their fallbacks.{%- endcomment -%}
+              {%- if pdp_layout != 'swatches' -%}
+                {%- if block.settings.key_1 == 'body_material' or block.settings.key_1 == 'finish_name' -%}{%- assign h1 = '' -%}{%- endif -%}
+                {%- if block.settings.key_2 == 'body_material' or block.settings.key_2 == 'finish_name' -%}{%- assign h2 = '' -%}{%- endif -%}
+                {%- if block.settings.key_3 == 'body_material' or block.settings.key_3 == 'finish_name' -%}{%- assign h3 = '' -%}{%- endif -%}
+                {%- if block.settings.key_4 == 'body_material' or block.settings.key_4 == 'finish_name' -%}{%- assign h4 = '' -%}{%- endif -%}
+              {%- endif -%}
+              {%- if h1 == blank -%}
+                {%- capture product_type -%}{%- render 'onida-pdp-product-type', product: product, primary_collection: primary_collection -%}{%- endcapture -%}
+                {%- assign product_type = product_type | strip | split: '|~|' -%}
+                {%- assign h1_label = product_type[0] -%}
+                {%- assign h1 = product_type[1] -%}
+              {%- endif -%}
+              {% if h2 == blank %}{% assign h2 = series_name %}{% assign h2_label = 'Series' %}{% endif %}
+              {% if h3 == blank %}{% assign h3 = category_title %}{% assign h3_label = 'Category' %}{% endif %}
+              {% if h4 == blank %}{% assign h4 = product.vendor %}{% assign h4_label = 'Brand' %}{% endif %}
+              {% if h1 != blank or h2 != blank or h3 != blank or h4 != blank %}
+                <dl class="onida-pdp-highlights" {{ block.shopify_attributes }}>
+                  {% if h1 != blank %}<div><dt>{{ h1_label }}</dt><dd>{{ h1 }}</dd></div>{% endif %}
+                  {% if h2 != blank %}<div><dt>{{ h2_label }}</dt><dd>{{ h2 }}</dd></div>{% endif %}
+                  {% if h3 != blank %}<div><dt>{{ h3_label }}</dt><dd>{{ h3 }}</dd></div>{% endif %}
+                  {% if h4 != blank %}<div><dt>{{ h4_label }}</dt><dd>{{ h4 }}</dd></div>{% endif %}
+                </dl>
+              {% endif %}
+            {% when 'help' %}
+              {%- capture help_phone -%}{% render 'onida-main-phone' %}{%- endcapture -%}
+              {%- capture help_wa -%}{% render 'onida-wa-number' %}{%- endcapture -%}
+              {% if help_phone != blank or help_wa != blank or settings.dealer_page_url != blank %}
+                <div class="onida-pdp-help" {{ block.shopify_attributes }}><span>Need help choosing?</span>
+                  {% if help_phone != blank %}<a href="tel:{{ help_phone | remove: ' ' | remove: '-' }}">{% render 'onida-icon', name: 'phone' %} Call sales</a>{% endif %}
+                  {% if help_wa != blank %}<a href="https://wa.me/{{ help_wa }}?text={{ 'Enquiry: ' | append: product.title | append: ' (Cat. No. ' | append: sku | append: ')' | url_encode }}">{% render 'onida-icon', name: 'whatsapp' %} WhatsApp</a>{% endif %}
+                  <a href="{% if settings.dealer_page_url != blank %}{{ settings.dealer_page_url }}{% else %}#onida-dealers{% endif %}">{% render 'onida-icon', name: 'location' %} Find a dealer</a>
+                </div>
+              {% endif %}
+            {% when 'custom_text' %}
+              {% if block.settings.text != blank %}<div class="onida-pdp-custom rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>{% endif %}
+          {% endcase %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  {% if section.settings.sticky_bar and pdp_layout != 'table' %}
+    <div class="onida-pdp-sticky" data-pdp-sticky aria-hidden="true">
+      <div class="onida-pdp-sticky__inner">
+        {% if product.featured_image != blank %}{{ product.featured_image | image_url: width: 104 | image_tag: loading: 'lazy', alt: '' }}{% endif %}
+        <div class="onida-pdp-sticky__text"><strong>{{ product.title }}</strong><span>{% if finish_name != blank %}{{ finish_name }} · {% endif %}{% if sku != blank %}Cat. No. {{ sku }}{% endif %}</span></div>
+        <a class="onida-btn onida-btn--outline" href="#onida-pdp-details">Specs</a>
+        {% if pdp_layout == 'swatches' %}<button class="onida-btn onida-btn--primary" type="button" data-enquiry-add>Add to enquiry list</button>{% elsif product.variants.size > 1 %}<a class="onida-btn onida-btn--primary" href="#VariantTable-{{ section.id }}">Choose variants</a>{% else %}<button class="onida-btn onida-btn--primary" type="button" data-vt-proxy>Add to enquiry list</button>{% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":{{ product.title | json }},"url":{{ canonical_url | json }},"image":{{ product.featured_image | image_url: width: 1200 | json }},"sku":{{ sku | json }},"brand":{"@type":"Brand","name":"OnidaIbibo"}{% if section.settings.show_mrp and current_variant.price > 0 %},"offers":{"@type":"Offer","priceCurrency":"INR","price":{{ current_variant.price | money_without_currency | remove: ',' | json }},"availability":"https://schema.org/InStock","url":{{ canonical_url | json }}}{% endif %}}</script>
+</section>
+
+{% schema %}
+{
+  "name": "OnidaIbibo PDP — Main",
+  "settings": [
+    {"type":"header","content":"Layout"},
+    {"type":"select","id":"pdp_layout","label":"Product layout","options":[{"value":"swatches","label":"Finish swatches (current)"},{"value":"table","label":"Variant table"},{"value":"hybrid","label":"Swatches with variant table"}],"default":"swatches","info":"Variant table lists every variant with its Cat. No., options and MRP, each with its own add and quantity control."},
+    {"type":"range","id":"gallery_height_desktop","label":"Gallery height — desktop","min":480,"max":860,"step":20,"unit":"px","default":680},
+    {"type":"range","id":"gallery_height_mobile","label":"Gallery height — mobile","min":320,"max":600,"step":20,"unit":"px","default":420},
+    {"type":"checkbox","id":"enable_zoom","label":"Enable desktop zoom","default":true},
+    {"type":"range","id":"zoom_level","label":"Zoom level","min":140,"max":300,"step":10,"unit":"%","default":220},
+    {"type":"range","id":"thumb_size","label":"Thumbnail size","min":56,"max":96,"step":4,"unit":"px","default":76},
+    {"type":"checkbox","id":"info_sticky","label":"Sticky product information","default":true},
+    {"type":"checkbox","id":"show_prev_next","label":"Show previous / next — desktop","default":true},
+    {"type":"checkbox","id":"show_prev_next_mobile","label":"Show previous / next — mobile","default":true},
+    {"type":"checkbox","id":"show_breadcrumbs_mobile","label":"Show breadcrumbs on mobile","default":false},
+    {"type":"checkbox","id":"show_mrp","label":"Show MRP","default":true},
+    {"type":"text","id":"mrp_label","label":"Price label","default":"MRP"},
+    {"type":"select","id":"price_position","label":"Price position","options":[{"value":"meta","label":"Top, next to the catalogue number"},{"value":"above_actions","label":"Above the enquiry buttons, larger"}],"default":"meta"},
+    {"type":"text","id":"price_note","label":"Note under the price","info":"Shown only when the price is above the enquiry buttons. Leave empty to hide.","default":"Trade and project pricing on request"},
+    {"type":"checkbox","id":"sticky_bar","label":"Show sticky enquiry bar","default":true},
+    {"type":"range","id":"title_size_d","label":"Title size — desktop","min":28,"max":64,"step":2,"unit":"px","default":40},
+    {"type":"range","id":"title_size_m","label":"Title size — mobile","min":24,"max":42,"step":2,"unit":"px","default":28},
+    {"type":"range","id":"padding_top_desktop","label":"Top padding — desktop","min":0,"max":80,"step":4,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_desktop","label":"Bottom padding — desktop","min":20,"max":120,"step":4,"unit":"px","default":56},
+    {"type":"range","id":"padding_top_mobile","label":"Top padding — mobile","min":0,"max":48,"step":4,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"Bottom padding — mobile","min":16,"max":80,"step":4,"unit":"px","default":36},
+    {"type":"color","id":"navy","label":"Navy","default":"#09304C"},{"type":"color","id":"paper","label":"Paper","default":"#F7F5F0"},{"type":"color","id":"card","label":"Media background","default":"#EFECE6"},{"type":"color","id":"line","label":"Line","default":"#E3DDD2"},{"type":"color","id":"muted","label":"Muted text","default":"#6B7F8E"}
+  ],
+  "blocks": [
+    {"type":"meta","name":"Catalogue number and MRP","limit":1,"settings":[]},
+    {"type":"title","name":"Product title","limit":1,"settings":[]},
+    {"type":"finish","name":"Finishes","limit":1,"settings":[]},
+    {"type":"actions","name":"Enquiry actions","limit":1,"settings":[]},
+    {"type":"highlights","name":"Technical highlights","limit":1,"settings":[
+      {"type":"text","id":"key_1","label":"Metafield key 1","default":"operation"},{"type":"text","id":"label_1","label":"Label 1","default":"Operation"},
+      {"type":"text","id":"key_2","label":"Metafield key 2","default":"cartridge"},{"type":"text","id":"label_2","label":"Label 2","default":"Cartridge"},
+      {"type":"text","id":"key_3","label":"Metafield key 3","default":"body_material"},{"type":"text","id":"label_3","label":"Label 3","default":"Body material"},
+      {"type":"text","id":"key_4","label":"Metafield key 4","default":"mounting"},{"type":"text","id":"label_4","label":"Label 4","default":"Mounting"}
+    ]},
+    {"type":"help","name":"Sales help","limit":1,"settings":[]},
+    {"type":"custom_text","name":"Custom text","settings":[{"type":"richtext","id":"text","label":"Text"}]}
+  ],
+  "presets": [{"name":"OnidaIbibo PDP — Main","blocks":[{"type":"meta"},{"type":"title"},{"type":"finish"},{"type":"actions"},{"type":"highlights"},{"type":"help"}]}]
+}
+{% endschema %}
+

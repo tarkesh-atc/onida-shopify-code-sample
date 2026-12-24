@@ -1,9 +1,0 @@
-<button
-  class="{{ class | default: 'onida-btn onida-btn--primary' }}"
-  type="button"
-  data-enquiry-add
-  data-enquiry-open
-  {% if topic != blank %}data-enquiry-topic="{{ topic | escape }}"{% endif %}
->
-  {{ label | default: 'Send enquiry' }}{% if arrow %} <span aria-hidden="true">→</span>{% endif %}
-</button>

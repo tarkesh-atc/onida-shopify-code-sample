@@ -1,0 +1,317 @@
+{{ 'onida-hero.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'onida-hero.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign s = section.settings
+  assign menu = s.menu
+  if menu == blank or menu.links.size == 0
+    assign menu = linklists['catalogue-home-categories']
+  endif
+  assign use_menu = false
+  assign source = section.blocks
+  if section.blocks.size == 0 and menu != blank and menu.links.size > 0
+    assign use_menu = true
+    assign source = menu.links
+  endif
+  assign n = source.size | at_most: 12
+  assign slot = s.label_spacing
+  assign glow_op = s.glow_intensity | times: 0.023 | at_most: 1
+  assign wheel_off = s.wheel_top | minus: 470
+  assign auto_list = ''
+  for item in source limit: 12
+    assign c0 = blank
+    if use_menu
+      if item.type == 'collection_link'
+        assign c0 = item.object
+      endif
+    else
+      assign c0 = item.settings.collection
+    endif
+    assign auto = ''
+    if c0 != blank
+      capture auto
+        render 'onida-cat-img', collection: c0, width: 1800
+      endcapture
+      assign auto = auto | strip
+    endif
+    assign auto_list = auto_list | append: auto | append: '~'
+  endfor
+  assign autos = auto_list | split: '~'
+  capture arrow
+    echo '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+  endcapture
+  assign total_pad = n | prepend: '0' | slice: -2, 2
+  assign first_url = '#'
+  assign row_class = ''
+  if n > 6
+    assign row_class = ' oh-d__row--scroll'
+  endif
+-%}
+
+{%- capture d_bg -%}{%- endcapture -%}
+{%- capture m_bg -%}{%- endcapture -%}
+{%- capture d_copy -%}{%- endcapture -%}
+{%- capture d_cards -%}{%- endcapture -%}
+{%- capture m_eyebrows -%}{%- endcapture -%}
+{%- capture m_titles -%}{%- endcapture -%}
+{%- capture m_ctalabels -%}{%- endcapture -%}
+{%- capture m_labels -%}{%- endcapture -%}
+{%- capture m_previews -%}{%- endcapture -%}
+
+{%- for item in source limit: 12 -%}
+  {%- liquid
+    assign idx = forloop.index0
+    assign bs = blank
+    assign col = blank
+    if use_menu
+      if item.type == 'collection_link'
+        assign col = item.object
+      endif
+      assign name = item.title
+      assign short = name | split: ' & ' | first
+      assign dtitle = name
+      assign mtitle = name
+      if name.size > 20
+        assign mtitle = short
+      endif
+      assign olabel = short
+      assign blabel = 'Shop ' | append: short
+      assign url = item.url
+      assign eyebrow = s.eyebrow
+      assign contrast = 'dark'
+    else
+      assign bs = item.settings
+      assign col = bs.collection
+      assign name = bs.name | default: col.title
+      assign dtitle = bs.desktop_title | default: name
+      assign mtitle = bs.mobile_title | default: name
+      assign olabel = bs.orbit_label
+      if olabel == blank
+        assign olabel = name | split: ' ' | first
+      endif
+      assign blabel = bs.button_label
+      if blabel == blank
+        assign blabel = 'Shop ' | append: olabel
+      endif
+      assign url = bs.link_override | default: col.url | default: '#'
+      assign eyebrow = bs.eyebrow
+      assign contrast = bs.mobile_contrast | default: 'dark'
+    endif
+    if forloop.first
+      assign first_url = url
+    endif
+    assign defer = true
+    if forloop.first
+      assign defer = false
+    endif
+    assign cnt = bs.count
+    if cnt == blank and col != blank
+      assign cnt = col.products_count
+    endif
+    assign cnt_s = cnt | append: '' | strip
+    assign show_cnt = true
+    if cnt_s == '' or cnt_s == '0' or cnt_s == '-'
+      assign show_cnt = false
+    endif
+    assign cnt_n = cnt_s | plus: 0
+    assign cnt_fmt = cnt_s
+    if cnt_n >= 1000
+      assign th = cnt_n | divided_by: 1000
+      assign rm = cnt_n | modulo: 1000 | prepend: '000' | slice: -3, 3
+      assign cnt_fmt = th | append: ',' | append: rm
+    endif
+    assign d_clean = dtitle | strip_html | escape
+    assign d_lines = d_clean | newline_to_br | split: '<br />'
+    assign tflat = dtitle | strip_newlines
+    assign tlen = tflat | size
+  -%}
+
+  {%- capture title_html -%}
+    {%- assign wi = 0 -%}
+    {%- for line in d_lines -%}
+      {%- assign words = line | strip | split: ' ' -%}
+      {%- for w in words -%}
+        {%- if w != blank -%}<span class="oh-d__w"><span style="--i:{{ wi }}">{{ w }}</span></span>{%- assign wi = wi | plus: 1 -%}{%- endif -%}
+      {%- endfor -%}
+      {%- unless forloop.last -%}<span class="oh-d__br"></span>{%- endunless -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+
+  {%- capture chips -%}
+    {%- if use_menu -%}
+      {%- for ch in item.links limit: 6 -%}<a class="oh-d__chip" href="{{ ch.url }}">{{ ch.title | escape }}</a>{%- endfor -%}
+    {%- else -%}
+      {%- assign ci = 0 -%}
+      {%- assign tl = bs.type_links | newline_to_br | split: '<br />' -%}
+      {%- for line in tl -%}
+        {%- if ci < 6 -%}
+          {%- assign parts = line | strip | split: '|' -%}
+          {%- if parts.size > 1 -%}
+            {%- assign cl = parts.first | strip -%}
+            {%- assign cu = parts.last | strip -%}
+            {%- if cl != blank and cu != blank -%}
+              <a class="oh-d__chip" href="{{ cu }}">{{ cl | escape }}</a>
+              {%- assign ci = ci | plus: 1 -%}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endcapture -%}
+
+  {%- capture im_d -%}{%- render 'onida-hero-image', block: item, slot: 'desktop_bg', auto: autos[idx], name: name, first: forloop.first, defer: defer -%}{%- endcapture -%}
+  {%- capture im_m -%}{%- render 'onida-hero-image', block: item, slot: 'mobile_bg', auto: autos[idx], name: name, first: forloop.first, defer: defer -%}{%- endcapture -%}
+  {%- capture im_c -%}{%- render 'onida-hero-image', block: item, slot: 'card', auto: autos[idx], name: name, first: false, defer: false -%}{%- endcapture -%}
+  {%- capture im_p -%}{%- render 'onida-hero-image', block: item, slot: 'preview', auto: autos[idx], name: name, first: false, defer: false -%}{%- endcapture -%}
+
+  {%- capture d_bg -%}{{ d_bg }}<div class="oh-d__bg" data-i="{{ idx }}" aria-hidden="true">{{ im_d }}</div>{%- endcapture -%}
+  {%- capture m_bg -%}{{ m_bg }}<div class="oh-m__bg" data-i="{{ idx }}" data-url="{{ url }}" data-name="{{ name | escape }}" data-contrast="{{ contrast }}" aria-hidden="true">{{ im_m }}</div>{%- endcapture -%}
+
+  {%- capture d_copy -%}{{ d_copy }}
+    <div class="oh-d__slide" data-i="{{ idx }}">
+      <h2 class="oh-d__title{% if tlen <= 16 %} oh-d__title--short{% endif %}" aria-label="{{ tflat | escape }}">{{ title_html }}</h2>
+      {%- if chips != blank -%}<div class="oh-d__chips">{{ chips }}</div>{%- endif -%}
+      <a class="oh-d__cta" href="{{ url }}"><span>{{ blabel | escape }}</span>{{ arrow }}</a>
+    </div>
+  {%- endcapture -%}
+
+  {%- capture d_cards -%}{{ d_cards }}<a class="oh-d__card" role="tab" href="{{ url }}" data-i="{{ idx }}" data-name="{{ name | escape }}" aria-selected="false" draggable="false" {{ item.shopify_attributes }}><span class="oh-d__prog"></span><span class="oh-d__card-img">{{ im_c }}</span><span class="oh-d__card-label">{{ olabel | escape }}</span></a>{%- endcapture -%}
+
+  {%- capture m_eyebrows -%}{{ m_eyebrows }}<span data-i="{{ idx }}">{{ eyebrow | escape }}</span>{%- endcapture -%}
+  {%- capture m_titles -%}{{ m_titles }}<span class="oh-m__title" data-i="{{ idx }}">{{ mtitle | escape }}</span>{%- endcapture -%}
+  {%- capture m_ctalabels -%}{{ m_ctalabels }}<span data-i="{{ idx }}">{{ blabel | escape }}</span>{%- endcapture -%}
+  {%- capture m_labels -%}{{ m_labels }}<a class="oh-m__label" role="tab" href="{{ url }}" data-i="{{ idx }}" data-name="{{ name | escape }}" aria-selected="false" draggable="false" {{ item.shopify_attributes }}><b>{{ olabel | escape }}</b>{% if show_cnt %}<small>{{ cnt_fmt | escape }}</small>{% endif %}</a>{%- endcapture -%}
+  {%- capture m_previews -%}{{ m_previews }}<span class="oh-m__pv" data-i="{{ idx }}">{{ im_p }}</span>{%- endcapture -%}
+{%- endfor -%}
+
+{%- if s.custom_css != blank -%}
+  {% style %}#shopify-section-{{ section.id }} { {{ s.custom_css }} }{% endstyle %}
+{%- endif -%}
+
+<section class="onida-hero" aria-label="{{ s.aria_label | escape }}">
+  {%- if n > 0 -%}
+  <onida-hero
+    data-count="{{ n }}"
+    data-slot="{{ slot }}"
+    data-interval="{{ s.interval }}"
+    data-autorotate="{{ s.autorotate }}"
+    data-glow-warm="{{ s.glow_warm }}"
+    data-glow-cool="{{ s.glow_cool }}"
+    {% if s.fill_viewport %}data-fill{% endif %}
+    style="--mobile-h:{{ s.mobile_height }}px;--wheel-d:{{ s.wheel_diameter }}px;--wheel-off:{{ wheel_off }}px;--img-d:{{ s.image_diameter }}px;--img-shift:{{ s.image_shift }}px;--label-r:{{ s.label_radius }}px;--ring-inset:{{ s.inner_ring_inset }}px;--interval:{{ s.interval }}s;--glow-op:{{ glow_op }};"
+  >
+    <div class="oh-d">
+      <div class="oh-d__para" data-par>{{ d_bg }}<div class="oh-d__scrim-x"></div><div class="oh-d__scrim-y"></div></div>
+      <div class="oh-d__copy">{{ d_copy }}</div>
+      <div class="oh-d__arrows">
+        <button type="button" class="oh-d__arrow" data-prev-btn aria-label="Previous category"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+        <button type="button" class="oh-d__arrow" data-next-btn aria-label="Next category"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="oh-d__dock">
+        <div class="oh-d__row{{ row_class }}" role="tablist" aria-label="{{ s.nav_label | escape }}" data-row>{{ d_cards }}</div>
+      </div>
+    </div>
+
+    <div class="oh-m">
+      {{ m_bg }}
+      <div class="oh-m__scrim"></div>
+      {%- if s.glow_enabled -%}<span class="oh-m__glow oh-m__glow--a" data-orb-a aria-hidden="true"></span><span class="oh-m__glow oh-m__glow--b" data-orb-b aria-hidden="true"></span>{%- endif -%}
+      <div class="oh-m__card" data-contrast="dark">
+        <div class="oh-m__meta">
+          <span class="oh-m__eyebrows">{{ m_eyebrows }}</span>
+          <span class="oh-m__num"><b data-num>01</b><span>/ {{ total_pad }}</span></span>
+        </div>
+        <div class="oh-m__titles">{{ m_titles }}</div>
+        <div class="oh-m__track" aria-hidden="true"><span class="oh-m__fill"></span></div>
+      </div>
+      <div class="oh-m__halo" aria-hidden="true"></div>
+      <a class="oh-m__cta" href="{{ first_url }}" data-cta><span class="oh-m__ctalabels">{{ m_ctalabels }}</span><i>{{ arrow }}</i></a>
+      <div class="oh-m__wheel" role="tablist" aria-label="{{ s.nav_label | escape }}" data-wheel>
+        <div class="oh-m__wedge" aria-hidden="true"></div>
+        <div class="oh-m__ring" aria-hidden="true"></div>
+        <div class="oh-m__rotor" data-rotor aria-hidden="true"></div>
+        {{ m_labels }}
+        <a class="oh-m__img" href="{{ first_url }}" data-imglink aria-label="Shop this category" draggable="false">{{ m_previews }}</a>
+      </div>
+      <span class="oh-m__dot" aria-hidden="true"></span>
+    </div>
+    <div class="oh-live" aria-live="polite" data-live></div>
+  </onida-hero>
+  <script>
+    (function(){
+      var g=document.querySelector('.shopify-section-group-header-group'),h=g||document.querySelector('header');
+      function s(){var v=g?g.offsetHeight:(h?h.offsetHeight:0);document.documentElement.style.setProperty('--onida-header-h',v+'px')}
+      s();
+      if(window.ResizeObserver&&h)new ResizeObserver(s).observe(h);
+      addEventListener('resize',s);
+    })();
+  </script>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "OnidaIbibo hero",
+  "tag": "div",
+  "class": "section-onida-hero",
+  "max_blocks": 12,
+  "settings": [
+    { "type": "header", "content": "Categories" },
+    { "type": "link_list", "id": "menu", "label": "Category menu (only used when there are no Category card blocks)", "info": "Add Category card blocks to control each card yourself. With no blocks, each top-level link becomes a card and its sub-links become the quick links. Defaults to the catalogue-home-categories menu." },
+    { "type": "text", "id": "eyebrow", "label": "Mobile eyebrow (menu mode)", "default": "OnidaIbibo · Since 1988" },
+    { "type": "text", "id": "aria_label", "label": "Accessibility label", "default": "Featured product categories" },
+    { "type": "text", "id": "nav_label", "label": "Navigation label", "default": "Browse product categories" },
+    { "type": "header", "content": "Desktop" },
+    { "type": "header", "content": "Mobile" },
+    { "type": "range", "id": "mobile_height", "min": 480, "max": 900, "step": 10, "unit": "px", "label": "Hero height", "info": "Used only when Fill first viewport is off.", "default": 640 },
+    { "type": "checkbox", "id": "fill_viewport", "label": "Fill first viewport below header", "default": true },
+    { "type": "range", "id": "wheel_diameter", "min": 330, "max": 530, "step": 2, "unit": "px", "label": "Wheel diameter", "default": 440 },
+    { "type": "range", "id": "wheel_top", "min": 340, "max": 540, "step": 2, "unit": "px", "label": "Wheel vertical position", "info": "470 centres the wheel on the bottom edge. Lower values move it up.", "default": 470 },
+    { "type": "range", "id": "image_shift", "min": -100, "max": 100, "step": 2, "unit": "px", "label": "Image circle vertical adjustment", "default": 0 },
+    { "type": "header", "content": "Orbit geometry" },
+    { "type": "range", "id": "label_radius", "min": 100, "max": 300, "step": 2, "unit": "px", "label": "Orbit label radius", "default": 158 },
+    { "type": "range", "id": "label_spacing", "min": 40, "max": 80, "step": 5, "unit": "°", "label": "Orbit label spacing", "default": 60 },
+    { "type": "range", "id": "image_diameter", "min": 100, "max": 300, "step": 2, "unit": "px", "label": "Image circle size", "default": 176 },
+    { "type": "range", "id": "inner_ring_inset", "min": 0, "max": 120, "step": 2, "unit": "px", "label": "Inner guide ring inset", "default": 38 },
+    { "type": "header", "content": "Image glow" },
+    { "type": "checkbox", "id": "glow_enabled", "label": "Show animated colour glow", "default": true },
+    { "type": "range", "id": "glow_intensity", "min": 0, "max": 100, "step": 1, "unit": "%", "label": "Glow intensity", "default": 24 },
+    { "type": "color", "id": "glow_cool", "label": "Cool glow", "default": "#3C94C2" },
+    { "type": "color", "id": "glow_warm", "label": "Warm glow", "default": "#D3937A" },
+    { "type": "header", "content": "Motion" },
+    { "type": "checkbox", "id": "autorotate", "label": "Rotate categories automatically", "default": true },
+    { "type": "range", "id": "interval", "min": 2, "max": 15, "step": 0.5, "unit": "s", "label": "Rotation interval", "default": 5 },
+    { "type": "textarea", "id": "custom_css", "label": "Custom CSS", "info": "Scoped to this section." }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category card",
+      "limit": 12,
+      "settings": [
+        { "type": "text", "id": "name", "label": "Category name", "default": "Faucets & Mixers" },
+        { "type": "textarea", "id": "desktop_title", "label": "Desktop title", "info": "Line breaks are kept.", "default": "Faucets &\nmixers." },
+        { "type": "text", "id": "mobile_title", "label": "Mobile title", "info": "Keep it short: it must fit on one line.", "default": "Faucets" },
+        { "type": "select", "id": "mobile_contrast", "label": "Mobile title contrast", "info": "Choose light glass with dark text when the image behind the title is mostly white.", "options": [ { "value": "dark", "label": "Dark glass / light text" }, { "value": "light", "label": "Light glass / dark text" } ], "default": "dark" },
+        { "type": "text", "id": "orbit_label", "label": "Orbit label", "default": "Faucets" },
+        { "type": "text", "id": "count", "label": "Item count", "info": "Leave blank to use the collection's product count. Use 0 or - to hide." },
+        { "type": "text", "id": "eyebrow", "label": "Mobile eyebrow", "default": "OnidaIbibo · Since 1988" },
+        { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop Faucets" },
+        { "type": "collection", "id": "collection", "label": "Category link", "info": "Also the image fallback: any image slot left empty below uses this collection's own image." },
+        { "type": "url", "id": "link_override", "label": "Link override (optional)" },
+        { "type": "textarea", "id": "type_links", "label": "Desktop type links", "info": "One per line in Label|URL format. Up to 6 are shown." },
+        { "type": "image_picker", "id": "preview_image", "label": "Preview image" },
+        { "type": "image_picker", "id": "desktop_bg", "label": "Desktop background image" },
+        { "type": "image_picker", "id": "mobile_bg", "label": "Mobile background image" },
+        { "type": "image_picker", "id": "card_image", "label": "Navigation card image" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "OnidaIbibo hero"
+    }
+  ]
+}
+{% endschema %}
+

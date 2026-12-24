@@ -1,0 +1,208 @@
+{{ 'onida-shop.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'onida-shop.js' | asset_url }}" defer></script>
+
+{%- capture resolver_output -%}{%- render 'onida-shop-resolve', collection: collection -%}{%- endcapture -%}
+{%- liquid
+  assign resolved = resolver_output | strip | split: '|~|'
+  assign category_handles = resolved[0]
+  assign current_category_handle = resolved[1]
+  assign parent_category_handle = resolved[2]
+  assign category_collection_handles = resolved[3]
+  assign resolver_source = resolved[4]
+  assign kind = resolved[5]
+  assign hub_handle = resolved[6]
+  assign parent = collections[parent_category_handle]
+  assign product_hub_collection = collections[hub_handle]
+  if product_hub_collection == blank
+    assign product_hub_collection = section.settings.product_hub_collection
+  endif
+  assign has_rail = false
+  if kind != 'none' and category_handles != blank
+    assign has_rail = true
+  endif
+  assign rail_mode = 'category'
+  if kind == 'sub'
+    assign rail_mode = 'collection'
+  endif
+  assign all_active = false
+  if kind == 'root'
+    assign all_active = true
+  endif
+  assign show_cards = false
+  if kind == 'root' or kind == 'category'
+    assign show_cards = true
+  endif
+  assign display_title = collection.metafields.custom.short_title.value
+  if display_title == blank
+    assign display_title = collection.title
+    if display_title contains ' – '
+      assign display_title = display_title | split: ' – ' | last
+    elsif display_title contains ' - '
+      assign display_title = display_title | split: ' - ' | last
+    endif
+  endif
+  assign active_count = 0
+  for filter in collection.filters
+    assign active_count = active_count | plus: filter.active_values.size
+    if filter.type == 'price_range' and filter.min_value.value != nil or filter.max_value.value != nil
+      assign active_count = active_count | plus: 1
+    endif
+  endfor
+  assign search_placeholder = section.settings.search_placeholder | default: 'Search name, Cat. No. or series'
+  if search_placeholder == 'Search products and collections'
+    assign search_placeholder = 'Search name, Cat. No. or series'
+  endif
+  assign card_handle_array = category_collection_handles | split: ','
+  assign products_per_page = section.settings.columns_d | times: section.settings.rows_d
+  assign cards_only = false
+  if show_cards and card_handle_array.size > 0
+    assign cards_only = true
+  endif
+  assign show_all_cats = false
+  if section.settings.show_all_categories and kind != 'root' and product_hub_collection != blank
+    assign show_all_cats = true
+  endif
+  assign search_scope = collection.handle
+  if cards_only
+    assign search_scope = 'all-products'
+  endif
+-%}
+{% style %}
+  #shopify-section-{{ section.id }} { --shop-max:{{ section.settings.max_width }}px;--shop-rail-expanded:{{ section.settings.rail_width_expanded }}px;--shop-rail-collapsed:{{ section.settings.rail_width_collapsed }}px;--shop-rail-mobile:{{ section.settings.rail_width_mobile }}px;--shop-main-pad:{{ section.settings.main_padding_d }}px;--shop-grid-min:{{ section.settings.grid_min_d }}px;--shop-desktop-cols:{{ section.settings.columns_d }};--shop-card-ratio-d:{{ section.settings.card_ratio_desktop }};--shop-card-ratio-m:{{ section.settings.card_ratio_mobile }}; }
+  @media(max-width:989px){#shopify-section-{{ section.id }}{--shop-main-pad:{{ section.settings.main_padding_m }}px;--shop-mobile-cols:{{ section.settings.columns_m }};}}
+{% endstyle %}
+
+<section class="onida-shop onida-shop--collection{% unless has_rail %} has-no-rail{% endunless %}{% if cards_only %} is-cards-only{% endif %}{% if section.settings.hide_rail_desktop %} rail-off-d{% endif %}{% if section.settings.hide_rail_mobile %} rail-off-m{% endif %}" data-onida-shop data-section-id="{{ section.id }}" data-template="collection" data-collection-handle="{{ collection.handle }}" data-category-collections="{{ category_collection_handles }}" data-collection-url="{{ collection.url }}" data-breakpoint="990" data-rail-default="{{ section.settings.desktop_default_state }}" data-mobile-rail-default="{{ section.settings.mobile_default_state }}" data-motion="{{ section.settings.motion_level }}" data-search-min="2" data-search-debounce="200" data-global-search="true" data-pagination="{{ section.settings.pagination_type }}" data-instant-nav="true">
+  {% if request.design_mode %}
+    <aside class="onida-shop-debug" data-shop-debug>
+      <button type="button" data-debug-dismiss aria-label="Dismiss data source information">×</button>
+      <p><strong>Source used:</strong> {{ resolver_source }}</p>
+      <p><strong>Parent:</strong> {% if parent != blank %}{{ parent.title }}{% else %}none{% endif %}</p>
+    </aside>
+  {% endif %}
+  <div class="onida-shop__shell">
+    {% if has_rail %}{% render 'onida-shop-rail', section: section, collection: collection, mode: rail_mode, category_handles: category_handles, collection_handles: category_collection_handles, parent_handle: parent_category_handle, current_handle: current_category_handle, all_active: all_active, product_hub_collection: product_hub_collection, product_hub_label: section.settings.product_hub_label %}{% endif %}
+    <main class="onida-shop__main" data-shop-main>
+      {%- if section.settings.show_banner and collection.image != blank -%}
+        <div class="onida-coll-banner"><img src="{{ collection.image | image_url: width: 1600 }}" srcset="{{ collection.image | image_url: width: 800 }} 800w, {{ collection.image | image_url: width: 1600 }} 1600w, {{ collection.image | image_url: width: 2400 }} 2400w" sizes="(max-width: 989px) 100vw, 1500px" width="{{ collection.image.width }}" height="{{ collection.image.height }}" alt="{{ collection.image.alt | default: display_title | escape }}" loading="eager" fetchpriority="high" decoding="async"></div>
+      {%- endif -%}
+      <header class="onida-shop-collection-head">
+        {% if show_all_cats %}<a class="onida-shop-allcats" href="{{ product_hub_collection.url }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>{{ section.settings.all_categories_label | default: 'All Categories' }}</a>{% endif %}
+        <nav class="onida-shop-breadcrumb" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">Home</a><span>/</span>{% if kind != 'root' and product_hub_collection != blank %}<a href="{{ product_hub_collection.url }}">{{ product_hub_collection.title }}</a><span>/</span>{% endif %}{% if kind == 'sub' and parent != blank %}<a href="{{ parent.url }}">{{ parent.title }}</a><span>/</span>{% endif %}<span>{{ display_title }}</span></nav>
+        {% if kind == 'sub' and parent != blank %}<a class="onida-shop-eyebrow" href="{{ parent.url }}">{{ parent.title }}</a>{% endif %}
+        <div><h1>{{ display_title }}</h1>{% if section.settings.show_count %}<p><span data-result-count>{{ collection.products_count }}</span> products</p>{% endif %}</div>
+      </header>
+
+      <div class="onida-shop-toolbar{% if section.settings.sticky_toolbar %} is-sticky{% endif %}" data-shop-toolbar>
+        <button class="onida-shop-rail-reopen" type="button" data-rail-reopen aria-expanded="false" aria-label="Show collection rail" hidden>☰</button>
+        {% render 'onida-shop-search-box', section: section, placeholder: search_placeholder, scope: search_scope %}
+        <form class="onida-shop-controls" action="{{ collection.url }}" method="get" data-filter-form>
+          <button class="onida-shop-pill onida-shop-filter-open" type="button" data-dialog-open="filters" aria-controls="ShopFilters-{{ section.id }}" aria-label="All filters"><span class="onida-shop-filter-icon" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="1.75"/><circle cx="13" cy="10" r="1.75"/><circle cx="8.5" cy="15" r="1.75"/></svg></span><span class="onida-shop-filter-label">All filters</span><b{% if active_count == 0 %} hidden{% endif %}>{{ active_count }}</b></button>
+          {% render 'onida-shop-filters-quick', collection: collection, section: section %}
+          {% render 'onida-shop-sort', collection: collection, section: section %}
+          <p class="onida-shop-toolbar__count"><span data-result-count>{{ collection.products_count }}</span> results</p>
+          {% render 'onida-shop-filters-full', collection: collection, section: section %}
+        </form>
+      </div>
+
+      <div class="onida-shop-search-results" data-search-results hidden></div>
+
+      {% if cards_only %}
+        <section class="onida-cat-cards-wrap" data-category-results aria-label="{% if kind == 'root' %}Shop by category{% else %}Shop by collection{% endif %}">
+          <div class="onida-cat-cards">
+            {% for card_handle in card_handle_array %}{% assign card_collection = collections[card_handle] %}{% if card_collection != blank %}{% render 'onida-shop-collection-card', collection: card_collection, index: forloop.index %}{% endif %}{% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+      <div data-shop-fragment>
+        {% unless cards_only %}
+        {% render 'onida-shop-active-chips', collection: collection %}
+        <div class="onida-shop-mobile-meta"><span><span data-result-count>{{ collection.products_count }}</span> results</span><span data-mobile-sort-label>{{ collection.sort_by | default: collection.default_sort_by | replace: '-', ' ' }}</span></div>
+        {% paginate collection.products by products_per_page %}
+          <div class="onida-shop-product-grid" data-product-grid>
+            {% for product in collection.products %}{% render 'onida-shop-product-card', product: product, collection: collection, section: section, index: forloop.index, search_term: '' %}{% else %}{% if active_count > 0 %}{% render 'onida-shop-empty', collection: collection, label: 'Clear search & filters' %}{% endif %}{% endfor %}
+          </div>
+          {% assign shown = paginate.current_page | times: products_per_page %}{% if shown > paginate.items %}{% assign shown = paginate.items %}{% endif %}
+          {% if paginate.pages > 1 %}
+            {% if section.settings.pagination_type == 'numbered' %}<nav class="onida-shop-pagination" aria-label="Pagination">{{ paginate | default_pagination }}</nav>
+            {% else %}<div class="onida-shop-load-more" data-load-more-wrap><p>Showing <span data-shown-count>{{ shown }}</span> of {{ paginate.items }}</p><span class="onida-shop-load-progress"><i style="width:{{ shown | times: 100.0 | divided_by: paginate.items }}%"></i></span>{% if paginate.next %}<a class="onida-shop-button onida-shop-button--outline" href="{{ paginate.next.url }}" data-load-more>Load more</a>{% endif %}<span data-infinite-sentinel></span></div>{% endif %}
+          {% endif %}
+        {% endpaginate %}
+        {% endunless %}
+      </div>
+      {% for block in section.blocks %}{% if block.type == '@app' %}{% render block %}{% endif %}{% endfor %}
+      {% render 'onida-shop-cart-pill', section: section %}
+    </main>
+  </div>
+  <div class="onida-shop-toast" role="status" aria-live="polite" data-shop-toast></div>
+  <div class="visually-hidden" aria-live="polite" aria-atomic="true" data-shop-live></div>
+</section>
+
+{% schema %}
+{
+  "name": "OnidaIbibo collection",
+  "tag": "section",
+  "class": "onida-shop-section",
+  "enabled_on": { "templates": ["collection"] },
+  "settings": [
+    { "type": "paragraph", "content": "Rail and category cards are driven by the Main menu (Theme settings > OnidaIbibo: navigation) and the Home categories menu." },
+    { "type": "header", "content": "Layout" },
+    { "type": "checkbox", "id": "show_banner", "label": "Show collection image as a banner at the top", "info": "Only shown when the collection has an image set.", "default": true },
+    { "type": "range", "id": "max_width", "min": 1100, "max": 1800, "step": 20, "unit": "px", "label": "Maximum width", "default": 1560 },
+    { "type": "range", "id": "main_padding_d", "min": 16, "max": 64, "step": 4, "unit": "px", "label": "Main padding desktop", "default": 40 },
+    { "type": "range", "id": "main_padding_m", "min": 0, "max": 24, "step": 2, "unit": "px", "label": "Main padding mobile", "default": 0 },
+    { "type": "range", "id": "grid_min_d", "min": 180, "max": 320, "step": 10, "unit": "px", "label": "Grid minimum desktop", "default": 210 },
+    { "type": "range", "id": "columns_d", "min": 2, "max": 5, "step": 1, "label": "Products per row — desktop", "default": 3 },
+    { "type": "range", "id": "rows_d", "min": 1, "max": 8, "step": 1, "label": "Rows per initial load — desktop", "default": 4 },
+    { "type": "range", "id": "columns_m", "min": 1, "max": 3, "step": 1, "label": "Columns mobile", "default": 2 },
+    { "type": "header", "content": "Left navigation panel" },
+    { "type": "checkbox", "id": "hide_rail_desktop", "label": "Hide left panel on desktop", "default": false },
+    { "type": "checkbox", "id": "hide_rail_mobile", "label": "Hide left panel on mobile", "default": false },
+    { "type": "checkbox", "id": "show_all_categories", "label": "Show 'All Categories' back button", "default": true },
+    { "type": "text", "id": "all_categories_label", "label": "All Categories button label", "default": "All Categories" },
+    { "type": "header", "content": "Rail" },
+    { "type": "range", "id": "rail_width_expanded", "min": 220, "max": 320, "step": 4, "unit": "px", "label": "Expanded width", "default": 260 },
+    { "type": "range", "id": "rail_width_collapsed", "min": 88, "max": 140, "step": 4, "unit": "px", "label": "Collapsed width", "default": 108 },
+    { "type": "range", "id": "rail_width_mobile", "min": 70, "max": 110, "step": 2, "unit": "px", "label": "Mobile width", "default": 84 },
+    { "type": "select", "id": "desktop_default_state", "label": "Desktop default", "options": [{"value":"expanded","label":"Expanded"},{"value":"collapsed","label":"Collapsed"}], "default": "expanded" },
+    { "type": "select", "id": "mobile_default_state", "label": "Mobile default", "options": [{"value":"shown","label":"Shown"},{"value":"hidden","label":"Hidden"}], "default": "shown" },
+    { "type": "checkbox", "id": "desktop_allow_collapse", "label": "Allow desktop collapse", "default": true },
+    { "type": "checkbox", "id": "mobile_allow_hide", "label": "Allow mobile hide", "default": true },
+    { "type": "checkbox", "id": "rail_show_counts", "label": "Show rail counts (counts are hidden store-wide)", "default": false },
+    { "type": "checkbox", "id": "show_rail_head", "label": "Show parent head item", "default": true },
+    { "type": "checkbox", "id": "show_product_hub", "label": "Show All products hub", "default": true },
+    { "type": "text", "id": "product_hub_label", "label": "Product hub label", "default": "All products" },
+    { "type": "collection", "id": "product_hub_collection", "label": "Product hub collection", "info": "Fallback only. Normally the first menu link with sub-links is used." },
+    { "type": "header", "content": "Toolbar and filters" },
+    { "type": "checkbox", "id": "sticky_toolbar", "label": "Sticky toolbar", "default": true },
+    { "type": "text", "id": "search_placeholder", "label": "Search placeholder", "default": "Search name, Cat. No. or series" },
+    { "type": "checkbox", "id": "show_count", "label": "Show product count (counts are hidden store-wide)", "default": false },
+    { "type": "checkbox", "id": "mobile_quick_filters", "label": "Mobile quick-filter row", "default": true },
+    { "type": "range", "id": "mobile_series_count", "min": 2, "max": 12, "step": 1, "label": "Mobile values per quick filter", "default": 8 },
+    { "type": "textarea", "id": "price_presets", "label": "Price presets (label|min|max)", "default": "Under ₹1,000|0|1000\n₹1,000–₹3,000|1000|3000\n₹3,000+|3000|" },
+    { "type": "checkbox", "id": "show_price_inputs", "label": "Show custom price inputs", "default": true },
+    { "type": "header", "content": "Product card" },
+    { "type": "select", "id": "card_ratio_desktop", "label": "Image ratio — desktop", "options": [{"value":"1 / 1","label":"Square (1:1)"},{"value":"4 / 5","label":"Portrait (4:5)"},{"value":"3 / 4","label":"Tall portrait (3:4)"},{"value":"4 / 3","label":"Landscape (4:3)"}], "default": "4 / 5" },
+    { "type": "select", "id": "card_ratio_mobile", "label": "Image ratio — mobile", "options": [{"value":"1 / 1","label":"Square (1:1)"},{"value":"4 / 5","label":"Portrait (4:5)"},{"value":"3 / 4","label":"Tall portrait (3:4)"},{"value":"4 / 3","label":"Landscape (4:3)"}], "default": "1 / 1" },
+    { "type": "checkbox", "id": "show_badge", "label": "Show series badge (disabled in theme)", "default": false },
+    { "type": "checkbox", "id": "show_sold_out", "label": "Show sold-out badge", "default": true },
+    { "type": "checkbox", "id": "show_sku", "label": "Show Cat. No.", "default": true },
+    { "type": "text", "id": "sku_label", "label": "SKU label", "default": "Cat. No." },
+    { "type": "checkbox", "id": "show_compare_at", "label": "Show compare-at price", "default": true },
+    { "type": "checkbox", "id": "show_swatches", "label": "Show finish swatches", "default": true },
+    { "type": "text", "id": "swatch_option_names", "label": "Swatch option names", "default": "Finish, Colour, Color" },
+    { "type": "range", "id": "max_swatches", "min": 1, "max": 8, "step": 1, "label": "Maximum swatches", "default": 4 },
+    { "type": "checkbox", "id": "show_quick_add", "label": "Show quick add", "default": true },
+    { "type": "header", "content": "Motion and advanced" },
+    { "type": "select", "id": "motion_level", "label": "Motion level", "options": [{"value":"full","label":"Full"},{"value":"subtle","label":"Subtle"},{"value":"off","label":"Off"}], "default": "full" },
+    { "type": "select", "id": "pagination_type", "label": "Pagination", "options": [{"value":"load_more","label":"Load more"},{"value":"infinite","label":"Infinite scroll"},{"value":"numbered","label":"Numbered pages"}], "default": "load_more" },
+    { "type": "checkbox", "id": "enable_cart_pill", "label": "Enable cart pill", "default": true }
+  ],
+  "blocks": [
+    { "type": "quick_filter", "name": "Quick filter", "limit": 6, "settings": [{"type":"text","id":"param_name","label":"Filter parameter","default":"filter.v.availability"},{"type":"text","id":"label","label":"Label override"},{"type":"select","id":"display_type","label":"Display","options":[{"value":"dropdown","label":"Dropdown"},{"value":"toggle","label":"Toggle"}],"default":"dropdown"}] },
+    { "type": "@app" }
+  ],
+  "presets": [{ "name": "OnidaIbibo collection", "blocks": [{"type":"quick_filter","settings":{"param_name":"filter.p.m.custom.series","label":"Series"}},{"type":"quick_filter","settings":{"param_name":"filter.v.availability","label":"In stock","display_type":"toggle"}}] }]
+}
+{% endschema %}

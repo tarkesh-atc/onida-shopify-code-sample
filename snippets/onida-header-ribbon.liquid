@@ -1,0 +1,32 @@
+{% doc %}
+  Thin ribbon above the header with essential links ("Ribbon link" blocks).
+
+  @param {section} section - The header section.
+{% enddoc %}
+{%- assign has_right = false -%}
+{%- for block in section.blocks -%}
+  {%- if block.type == 'ribbon_link' and block.settings.position == 'right' -%}{%- assign has_right = true -%}{%- endif -%}
+{%- endfor -%}
+<div class="site-ribbon{% unless section.settings.ribbon_show_mobile %} site-ribbon--desktop-only{% endunless %}">
+  <nav class="site-ribbon__inner page-width" aria-label="{{ 'header.quick_links' | t }}">
+    <ul class="site-ribbon__links">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'ribbon_link' and block.settings.position != 'right' -%}
+          <li {{ block.shopify_attributes }}>{% render 'onida-header-ribbon-link', block: block %}</li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+    <div class="site-ribbon__end">
+      {%- if section.settings.ribbon_text != blank -%}<span class="site-ribbon__text">{{ section.settings.ribbon_text }}</span>{%- endif -%}
+      {%- if has_right -%}
+        <ul class="site-ribbon__links">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'ribbon_link' and block.settings.position == 'right' -%}
+              <li {{ block.shopify_attributes }}>{% render 'onida-header-ribbon-link', block: block %}</li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  </nav>
+</div>

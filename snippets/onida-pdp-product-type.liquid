@@ -1,0 +1,68 @@
+{% doc %}
+  Resolves the "Product type" highlight of the product page. Output: label|~|value.
+
+  A specific catalogue collection (the one the visitor came from, or the product's main one) shows its own title.
+  From a broad listing (All products, New products, featured edits, search, no collection) it lists, as links, every
+  collection in the Products menu (Theme settings > navigation) that the product belongs to, in menu order.
+
+  @param {product} product - The product being viewed.
+  @param {collection} [primary_collection] - The product's main collection, or the one the visitor came from.
+{% enddoc %}
+{%- liquid
+  assign broad_handles = 'all-products-range,all,new-products,pvd-finishes' | split: ','
+  assign is_broad = false
+  if primary_collection == blank or primary_collection.metafields.custom.catalog_v2.value != true
+    assign is_broad = true
+  elsif broad_handles contains primary_collection.handle or primary_collection.handle contains 'featured-'
+    assign is_broad = true
+  endif
+
+  assign label = 'Product type'
+  assign value = primary_collection.title
+
+  if is_broad
+    assign value = product.type
+    assign product_handles = product.collections | map: 'handle'
+
+    assign products_link = ''
+    for link in settings.nav_menu.links
+      if link.links.size > 0
+        assign products_link = link
+        break
+      endif
+    endfor
+
+    assign links = ''
+    assign seen = ','
+    assign count = 0
+    for category in products_link.links
+      assign key = ',' | append: category.object.handle | append: ','
+      if category.type == 'collection_link' and product_handles contains category.object.handle
+        unless seen contains key
+          assign seen = seen | append: category.object.handle | append: ','
+          assign count = count | plus: 1
+          assign links = links | append: ', <a href="' | append: category.object.url | append: '">' | append: category.title | append: '</a>'
+        endunless
+      endif
+      for sub in category.links
+        assign key = ',' | append: sub.object.handle | append: ','
+        if sub.type == 'collection_link' and product_handles contains sub.object.handle
+          unless seen contains key
+            assign seen = seen | append: sub.object.handle | append: ','
+            assign count = count | plus: 1
+            assign links = links | append: ', <a href="' | append: sub.object.url | append: '">' | append: sub.title | append: '</a>'
+          endunless
+        endif
+      endfor
+    endfor
+
+    if count > 0
+      assign value = links | remove_first: ', '
+      assign label = 'Collections'
+      if count == 1
+        assign label = 'Collection'
+      endif
+    endif
+  endif
+-%}
+{{- label -}}|~|{{- value -}}

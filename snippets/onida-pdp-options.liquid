@@ -1,0 +1,48 @@
+{% doc %}
+  Product options: radio groups for products with variants, or links to the same product in its other finishes.
+  assets/onida-pdp.js keeps the selection, price, image and URL in step.
+
+  @param {product} product - The product being viewed.
+  @param {block} block - The theme block, for its editor attributes.
+  @param {string} [finish_name] - Finish of the current product or variant.
+  @param [finish_option] - The product's Finish option.
+  @param {boolean} [is_hidden] - Hides the radio groups when the variant table replaces them.
+{% enddoc %}
+{% assign sibling_finishes = product.metafields.onida.finish_siblings.value %}
+{% assign finish_count = sibling_finishes.count | default: finish_option.values.size %}
+{% if product.has_only_default_variant == false %}
+  <div class="onida-pdp-variants" data-pdp-variants {{ block.shopify_attributes }}{% if is_hidden %} hidden{% endif %}>
+    {% for option in product.options_with_values %}
+      {% assign option_name = option.name | downcase %}
+      {% assign option_is_swatch = false %}
+      {% if option_name contains 'color' or option_name contains 'colour' or option_name contains 'finish' %}{% assign option_is_swatch = true %}{% endif %}
+      <fieldset data-pdp-option data-option-index="{{ option.position | minus: 1 }}">
+        <legend>{{ option.name }} · <strong data-option-selection>{{ option.selected_value }}</strong></legend>
+        <div{% if option_is_swatch %} class="is-swatches"{% endif %}>
+          {% for value in option.values %}
+            <label{% if value.selected %} class="is-selected"{% endif %}>
+              <input type="radio" name="pdp-option-{{ option.position }}" value="{{ value | escape }}"{% if value.selected %} checked{% endif %}{% unless value.available %} disabled{% endunless %} data-pdp-option-value>
+              {% if option_is_swatch %}<i style="--swatch:{{ value.swatch.color | default: '#C9CED3' }}"></i>{% endif %}
+              <span>{{ value }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    {% endfor %}
+  </div>
+{% elsif finish_count > 1 %}
+  <div class="onida-pdp-finishes" {{ block.shopify_attributes }}>
+    <p>Available in{% if finish_name != blank %} · <strong>{{ finish_name }}</strong>{% endif %}</p>
+    <div>
+      {% if sibling_finishes != blank %}
+        {% for sibling in sibling_finishes %}
+          {% assign sibling_finish = sibling.metafields.onida.finish_name.value | default: sibling.title %}
+          {% assign sibling_swatch = sibling.metafields.onida.finish_swatch.value | default: '#C9CED3' %}
+          <a href="{{ sibling.url }}"{% if sibling.id == product.id %} class="is-active" aria-current="page"{% endif %}><i style="--swatch:{{ sibling_swatch }}"></i>{{ sibling_finish }}</a>
+        {% endfor %}
+      {% elsif finish_option != blank %}
+        {% for value in finish_option.values %}<a href="{{ value.variant.url }}"{% if value.selected %} class="is-active" aria-current="true"{% endif %}><i></i>{{ value }}</a>{% endfor %}
+      {% endif %}
+    </div>
+  </div>
+{% endif %}

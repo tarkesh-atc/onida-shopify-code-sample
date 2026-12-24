@@ -1,0 +1,384 @@
+{{ 'component-header.css' | asset_url | stylesheet_tag }}
+{{ 'onida-mega-menu.css' | asset_url | stylesheet_tag }}
+{{ 'onida-header-search-bar.css' | asset_url | stylesheet_tag }}
+{{ 'onida-header-ribbon.css' | asset_url | stylesheet_tag }}
+{{ 'onida-catalogue-panel.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'onida-catalogue-panel.js' | asset_url }}" defer></script>
+<script src="{{ 'onida-header-search-bar.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign is_homepage = false
+  if request.page_type == 'index'
+    assign is_homepage = true
+  endif
+  assign header_background = settings.color_primary_background
+  assign header_text = settings.color_primary_text
+  assign header_accent = settings.color_primary_accent
+  if section.settings.color_palette == 'secondary'
+    assign header_background = settings.color_secondary_background
+    assign header_text = settings.color_secondary_text
+    assign header_accent = settings.color_secondary_accent
+  elsif section.settings.color_palette == 'neutral'
+    assign header_background = settings.color_neutral_background
+    assign header_text = settings.color_neutral_text
+    assign header_accent = settings.color_neutral_accent
+  endif
+  assign category_menu = linklists['shop-categories']
+  assign nav_menu = settings.nav_menu
+  if nav_menu == blank
+    assign nav_menu = section.settings.menu
+  endif
+  assign mega_accent = settings.mega_accent | default: '#D9CEB4'
+  assign mega_glass = settings.mega_glass | default: 94 | at_least: 92
+  assign mega_alpha = mega_glass | divided_by: 100.0
+  assign ribbon_on = false
+  if section.settings.show_ribbon
+    for block in section.blocks
+      if block.type == 'ribbon_link'
+        assign ribbon_on = true
+      endif
+    endfor
+    if section.settings.ribbon_text != blank
+      assign ribbon_on = true
+    endif
+  endif
+  assign header_total_desktop = section.settings.height_desktop
+  assign header_total_mobile = section.settings.height_mobile
+  if ribbon_on
+    assign header_total_desktop = header_total_desktop | plus: 38
+    if section.settings.ribbon_show_mobile
+      assign header_total_mobile = header_total_mobile | plus: 34
+    endif
+  endif
+-%}
+
+{% style %}
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .16s; }
+  theme-drawer.site-header { view-transition-name: site-header; }
+  ::view-transition-group(site-header) { animation: none; }
+  ::view-transition-old(site-header) { display: none; }
+  ::view-transition-new(site-header) { animation: none; }
+{% endstyle %}
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/cart*","/checkout*","/account*","/customer*","/orders*","/*?*add*","/*section_id*"]}},{"not":{"selector_matches":"[rel~=nofollow],[data-no-prerender],[download],[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
+{% style %}
+  :root {
+    --onida-header-height-mobile: {{ header_total_mobile }}px;
+    --onida-header-height-desktop: {{ header_total_desktop }}px;
+  }
+
+  #shopify-section-{{ section.id }}:has(.site-header--sticky) {
+    height: {{ header_total_mobile }}px;
+  }
+
+  @media (min-width: 1024px) {
+    #shopify-section-{{ section.id }}:has(.site-header--sticky) {
+      height: {{ header_total_desktop }}px;
+    }
+  }
+{% endstyle %}
+
+<theme-drawer
+  class="site-header site-header--layout-{{ section.settings.desktop_layout | default: 'logo_left' }} site-header--mlogo-{{ section.settings.mobile_logo_position | default: 'center' }}{% if section.settings.sticky_header %} site-header--sticky{% endif %}{% if is_homepage %} site-header--home site-header--logo-{{ section.settings.home_logo_treatment }}{% endif %}"
+  style="--header-bg: {{ header_background }}; --header-text: {{ header_text }}; --header-accent: {{ header_accent }}; --header-height-desktop: {{ section.settings.height_desktop }}px; --header-height-mobile: {{ section.settings.height_mobile }}px; --header-glass-opacity: {{ section.settings.glass_opacity }}%; --header-glass-blur: {{ section.settings.glass_blur }}px; --logo-width-desktop: {{ section.settings.logo_width_desktop }}px; --logo-width-mobile: {{ section.settings.logo_width_mobile }}px; --mega-accent: {{ mega_accent }}; --mega-bg: rgba(12,44,68,{{ mega_alpha }});"
+  data-hide-on-scroll="{{ section.settings.hide_on_scroll }}"
+>
+  {%- if ribbon_on -%}{% render 'onida-header-ribbon', section: section %}{%- endif -%}
+  <div class="site-header__inner page-width">
+    <button class="icon-button site-header__menu-button" type="button" data-drawer-open aria-label="{{ 'header.open_menu' | t }}">
+      {% render 'icon', name: 'menu' %}
+    </button>
+
+    <a class="site-header__logo" href="{{ routes.root_url }}" aria-label="{{ shop.name }}">
+      {% if settings.logo != blank %}
+        {% render 'responsive-image', image: settings.logo, width: 640, sizes: '(min-width: 990px) 220px, 140px', loading: 'eager' %}
+      {% else %}
+        <img class="site-header__fallback-logo" src="{{ 'onida-wordmark.png' | asset_url }}" width="748" height="294" alt="{{ shop.name | escape }}">
+      {% endif %}
+    </a>
+
+    <nav class="site-header__nav" aria-label="{{ 'header.primary_navigation' | t }}">
+      {%- if nav_menu != blank and nav_menu.links.size > 0 -%}
+        {%- assign mega_done = false -%}
+        {%- for link in nav_menu.links -%}
+          {%- if link.links.size > 0 and mega_done == false -%}
+            {%- assign mega_done = true -%}
+            <a class="site-header__mega-trigger" href="{{ link.url }}" data-mega-trigger aria-expanded="false" aria-controls="OnidaMega" aria-haspopup="true">{{ link.title }}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></a>
+          {%- else -%}
+            <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- else -%}
+        {% for link in category_menu.links %}{% if link.type == 'page_link' %}<a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>{% endif %}{% endfor %}<a href="{{ routes.collections_url }}">Collections</a>
+      {%- endif -%}
+    </nav>
+
+    <div class="site-header__actions">
+      {% if section.settings.show_search %}
+        {% render 'onida-header-search-bar', section: section %}
+      {% endif %}
+      {%- liquid
+        capture call_number
+          render 'onida-main-phone'
+        endcapture
+        assign call_number = call_number | remove: ' ' | remove: '-' | remove: '(' | remove: ')'
+      -%}
+      {% if section.settings.show_call %}
+        {% if call_number != blank %}
+          <a class="icon-button site-header__call" href="tel:{{ call_number }}" aria-label="{{ section.settings.call_label | default: 'Call us' | escape }}" title="{{ section.settings.call_label | default: 'Call us' | escape }}">{% render 'onida-icon', name: 'phone' %}</a>
+        {% else %}
+          <a class="icon-button site-header__call" href="{{ pages.contact.url | default: '/pages/contact' }}" aria-label="{{ section.settings.call_label | default: 'Call us' | escape }}">{% render 'onida-icon', name: 'phone' %}</a>
+        {% endif %}
+      {% endif %}
+      {% if settings.disable_cart %}
+        <a class="icon-button site-header__enquiry" href="{{ routes.cart_url }}" data-enquiry-open aria-label="Open enquiry list">
+          {% render 'onida-icon', name: 'enquiry' %}<span class="site-header__enquiry-count" data-enquiry-count></span>
+        </a>
+      {% else %}
+        <a class="icon-button site-header__cart" href="{{ routes.cart_url }}" aria-label="{{ 'general.cart' | t }}">
+          {% render 'icon', name: 'cart' %}
+          {% if cart.item_count > 0 %}<span class="site-header__count">{{ cart.item_count }}</span>{% endif %}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="onida-mega" id="OnidaMega" role="dialog" aria-label="{{ 'header.primary_navigation' | t }}" data-mega{% if template.name == 'product' %} data-here-sub="{{ product.metafields.custom.sub_category.value | escape }}" data-here-colls="{{ product.collections | map: 'handle' | join: ',' | escape }}"{% endif %} data-src="{{ routes.root_url }}?section_id=onida-mega-menu" hidden></div>
+
+  <dialog class="mobile-drawer" aria-label="{{ 'header.mobile_navigation' | t }}">
+    <div class="mobile-drawer__header">
+      <a class="mobile-drawer__logo" href="{{ routes.root_url }}" aria-label="{{ shop.name }}">
+        {% if settings.logo != blank %}
+          {% render 'responsive-image', image: settings.logo, width: 320, sizes: '120px', loading: 'eager' %}
+        {% else %}
+          <img src="{{ 'onida-wordmark.png' | asset_url }}" width="748" height="294" alt="{{ shop.name | escape }}">
+        {% endif %}
+      </a>
+      <button class="icon-button" type="button" data-drawer-close aria-label="{{ 'header.close_menu' | t }}">{% render 'icon', name: 'close' %}</button>
+    </div>
+    <nav class="mobile-drawer__nav mega-m" data-mega-mobile>
+      <div class="mega-m__l0" data-m-level="0">
+        <div class="mega-m__links">
+          {%- if nav_menu != blank and nav_menu.links.size > 0 -%}
+            {%- assign mega_done = false -%}
+            {%- for link in nav_menu.links -%}
+              {%- if link.links.size > 0 and mega_done == false -%}
+                {%- assign mega_done = true -%}
+                <button type="button" class="is-mega" data-m-open-products>{{ link.title }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+              {%- else -%}
+                <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- else -%}
+            {% for link in category_menu.links %}{% if link.type == 'page_link' %}<a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>{% endif %}{% endfor %}<a href="{{ routes.collections_url }}">Collections</a>
+          {%- endif -%}
+        </div>
+        <div class="mega-m__foot">
+          <a class="mega-m__cta" href="{{ settings.drawer_cta_url | default: routes.cart_url }}"{% if settings.drawer_cta_url == blank %} data-enquiry-open{% endif %}>{{ settings.drawer_cta_label | default: 'Request a quote' }}</a>
+        </div>
+      </div>
+      <div data-mega-mobile-host></div>
+    </nav>
+  </dialog>
+</theme-drawer>
+<div class="onida-mega-scrim" data-mega-scrim hidden></div>
+<script src="{{ 'onida-mega-menu.js' | asset_url }}" defer></script>
+{% render 'onida-catalogue-panel', section: section %}
+
+{% if section.settings.show_search %}
+  {{ 'onida-shop.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'onida-shop.js' | asset_url }}" defer></script>
+  {%- liquid
+    assign search_collection = section.settings.search_collection
+    if search_collection == blank
+      assign search_collection = collections['all-products-range']
+    endif
+    if search_collection == blank
+      assign search_collection = collections['all-products']
+    endif
+    if search_collection == blank
+      assign search_collection = collections['all']
+    endif
+    assign search_collection_url = search_collection.url | default: routes.all_products_collection_url
+    assign initial_product_limit = section.settings.search_initial_products | default: 12
+  -%}
+  <onida-header-search>
+    <dialog id="HeaderSearch-{{ section.id }}" class="onida-header-search-dialog" aria-labelledby="HeaderSearchTitle-{{ section.id }}">
+      <section
+        class="onida-shop onida-header-search"
+        data-onida-shop
+        data-section-id="header-search-{{ section.id }}"
+        data-template="header-search"
+        data-collection-handle=""
+        data-category-collections=""
+        data-collection-url="{{ search_collection_url }}"
+        data-search-min="2"
+        data-search-debounce="200"
+        data-global-search="true"
+        style="--search-cols-desktop: {{ section.settings.search_columns_desktop | default: 5 }}; --search-cols-tablet: {{ section.settings.search_columns_desktop | default: 5 | at_most: 3 }}; --search-cols-mobile: {{ section.settings.search_columns_mobile | default: 2 }};"
+      >
+        <header class="onida-header-search__head">
+          <div>
+            <p>PRODUCT FINDER</p>
+            <h1 id="HeaderSearchTitle-{{ section.id }}">Search all products</h1>
+          </div>
+          <button class="onida-header-search__close" type="button" data-header-search-close aria-label="Close search">{% render 'icon', name: 'close' %}</button>
+        </header>
+
+        <div class="onida-header-search__toolbar">
+          {% render 'onida-shop-search-box', section: section, placeholder: section.settings.search_placeholder, scope: 'all-products' %}
+          {%- assign kw_blocks = section.blocks | where: 'type', 'search_keyword' -%}
+          {%- if kw_blocks.size > 0 and section.settings.show_popular_searches -%}
+            <div class="onida-header-search__popular">
+              <span class="onida-header-search__popular-label">{{ section.settings.popular_searches_label }}</span>
+              {%- for block in kw_blocks -%}<button type="button" data-search-keyword="{{ block.settings.keyword | escape }}">{{ block.settings.keyword }}</button>{%- endfor -%}
+            </div>
+          {%- endif -%}
+        </div>
+
+        <div class="onida-header-search__scroll">
+          <div class="onida-header-search__default" data-shop-fragment>
+            <div class="onida-header-search__result-head">
+              <div>
+                <p>EXPLORE THE RANGE</p>
+                <h2>All products</h2>
+              </div>
+              {% if search_collection != blank %}<span>{{ search_collection.all_products_count }} products</span>{% endif %}
+            </div>
+            <div class="onida-shop-product-grid" data-product-grid>
+              {% if search_collection != blank %}
+                {% for product in search_collection.products limit: initial_product_limit %}
+                  {% assign search_card_index = forloop.index | plus: 3 %}
+                  {% render 'onida-shop-product-card', product: product, collection: search_collection, section: section, index: search_card_index, search_term: '' %}
+                {% endfor %}
+              {% endif %}
+            </div>
+            <div class="onida-header-search__all-link">
+              <a class="onida-shop-button" href="{{ search_collection_url }}">View all products <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+          <div class="onida-shop-search-results onida-header-search__results" data-search-results hidden></div>
+        </div>
+        <p class="visually-hidden" aria-live="polite" data-shop-live></p>
+        <div class="onida-shop-toast" role="status" aria-live="polite" data-shop-toast></div>
+      </section>
+    </dialog>
+  </onida-header-search>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:sections.header.name",
+  "class": "section-header",
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "Fallback menu", "info": "Used only if Theme settings > OnidaIbibo: navigation is empty." },
+    { "type": "select", "id": "color_palette", "label": "t:common.color_palette", "options": [
+      { "value": "primary", "label": "t:common.primary" },
+      { "value": "secondary", "label": "t:common.secondary" },
+      { "value": "neutral", "label": "t:common.neutral" }
+    ], "default": "primary" },
+    { "type": "checkbox", "id": "sticky_header", "label": "t:sections.header.settings.sticky", "default": true },
+    { "type": "header", "content": "Layout" },
+    { "type": "select", "id": "desktop_layout", "label": "Desktop layout", "options": [
+      { "value": "logo_left", "label": "Logo left, links centre, icons right" },
+      { "value": "logo_center", "label": "Links left, logo centre, icons right" },
+      { "value": "links_left", "label": "Logo and links left, icons right" },
+      { "value": "links_right", "label": "Logo left, links and icons right" }
+    ], "default": "logo_left" },
+    { "type": "select", "id": "mobile_logo_position", "label": "Mobile logo position", "options": [
+      { "value": "center", "label": "Centre" },
+      { "value": "left", "label": "Left, next to the menu button" }
+    ], "default": "center" },
+    { "type": "header", "content": "Top ribbon" },
+    { "type": "checkbox", "id": "show_ribbon", "label": "Show top ribbon", "default": true },
+    { "type": "checkbox", "id": "ribbon_show_mobile", "label": "Show ribbon on mobile", "default": false },
+    { "type": "text", "id": "ribbon_text", "label": "Ribbon text (right side)", "default": "Bath fittings since 1988" },
+    { "type": "header", "content": "Catalogue panel" },
+    { "type": "paragraph", "content": "Add each catalogue as a Catalogue file block in this section. Upload PDFs in Content > Files, then paste the file link. Every Download catalogue button on the site opens this panel." },
+    { "type": "text", "id": "catalogue_panel_eyebrow", "label": "Small label", "default": "Downloads" },
+    { "type": "text", "id": "catalogue_panel_title", "label": "Heading", "default": "Catalogues" },
+    { "type": "text", "id": "catalogue_panel_intro", "label": "Intro", "default": "Browse our latest product catalogues. Open any file in a new tab or download it." },
+    { "type": "text", "id": "catalogue_download_all_label", "label": "Download all button", "default": "Download all" },
+    { "type": "text", "id": "catalogue_panel_note", "label": "Note under the button", "default": "Files download one after another." },
+    { "type": "paragraph", "content": "Add, edit, reorder or remove the ribbon's links as Ribbon link blocks in this section." },
+    { "type": "checkbox", "id": "hide_on_scroll", "label": "t:sections.header.settings.hide_on_scroll", "info": "t:sections.header.settings.hide_on_scroll_info", "default": true },
+    { "type": "range", "id": "glass_opacity", "min": 40, "max": 95, "step": 5, "unit": "%", "label": "t:sections.header.settings.glass_opacity", "default": 70 },
+    { "type": "range", "id": "glass_blur", "min": 0, "max": 30, "step": 2, "unit": "px", "label": "t:sections.header.settings.glass_blur", "default": 18 },
+    { "type": "select", "id": "home_logo_treatment", "label": "t:sections.header.settings.home_logo_treatment", "options": [
+      { "value": "invert", "label": "t:sections.header.settings.logo_light" },
+      { "value": "badge", "label": "t:sections.header.settings.logo_badge" },
+      { "value": "original", "label": "t:sections.header.settings.logo_original" }
+    ], "default": "invert" },
+    { "type": "checkbox", "id": "show_search", "label": "t:sections.header.settings.search", "default": true },
+    { "type": "header", "content": "Search bar" },
+    { "type": "text", "id": "search_bar_prefix", "label": "Text before keyword", "default": "Search for" },
+    { "type": "range", "id": "search_rotate_seconds", "min": 0.5, "max": 5, "step": 0.5, "unit": "s", "label": "Pause after each keyword is typed", "default": 1.5 },
+    { "type": "checkbox", "id": "show_popular_searches", "label": "Show keywords as popular searches in the search panel", "default": true },
+    { "type": "text", "id": "popular_searches_label", "label": "Popular searches label", "default": "Popular searches" },
+    { "type": "paragraph", "content": "Add, edit, reorder or remove the typed keywords as Search keyword blocks in this section." },
+    { "type": "header", "content": "Search overlay" },
+    { "type": "collection", "id": "search_collection", "label": "All-products collection", "info": "Defaults to the new all-products collection." },
+    { "type": "text", "id": "search_placeholder", "label": "Search placeholder", "default": "Search name, Cat. No. or series" },
+    { "type": "range", "id": "search_initial_products", "min": 4, "max": 30, "step": 1, "label": "Products before searching", "info": "Use a multiple of the desktop column count for full rows.", "default": 20 },
+    { "type": "range", "id": "search_columns_desktop", "min": 3, "max": 6, "step": 1, "label": "Product columns on desktop", "default": 5 },
+    { "type": "select", "id": "search_columns_mobile", "label": "Product columns on mobile", "options": [{ "value": "1", "label": "1" }, { "value": "2", "label": "2" }], "default": "2" },
+    { "type": "checkbox", "id": "show_badge", "label": "Show series badge", "default": true },
+    { "type": "checkbox", "id": "show_sold_out", "label": "Show sold-out badge", "default": true },
+    { "type": "checkbox", "id": "show_sku", "label": "Show Cat. No.", "default": true },
+    { "type": "text", "id": "sku_label", "label": "SKU label", "default": "Cat. No." },
+    { "type": "checkbox", "id": "show_compare_at", "label": "Show compare-at price", "default": true },
+    { "type": "checkbox", "id": "show_swatches", "label": "Show finish swatches", "default": true },
+    { "type": "text", "id": "swatch_option_names", "label": "Swatch option names", "default": "Finish, Colour, Color" },
+    { "type": "range", "id": "max_swatches", "min": 1, "max": 8, "step": 1, "label": "Maximum swatches", "default": 4 },
+    { "type": "checkbox", "id": "show_quick_add", "label": "Show add-to-list button", "default": true },
+    { "type": "checkbox", "id": "show_call", "label": "Show call icon", "default": true },
+    { "type": "text", "id": "call_label", "label": "Call icon label (screen readers)", "default": "Call us" },
+    { "type": "header", "content": "t:common.desktop" },
+    { "type": "range", "id": "height_desktop", "min": 64, "max": 120, "step": 4, "unit": "px", "label": "t:common.height", "default": 84 },
+    { "type": "range", "id": "logo_width_desktop", "min": 80, "max": 280, "step": 8, "unit": "px", "label": "t:sections.header.settings.logo_width", "default": 112 },
+    { "type": "header", "content": "t:common.mobile" },
+    { "type": "range", "id": "height_mobile", "min": 56, "max": 88, "step": 4, "unit": "px", "label": "t:common.height", "default": 72 },
+    { "type": "range", "id": "logo_width_mobile", "min": 72, "max": 200, "step": 8, "unit": "px", "label": "t:sections.header.settings.logo_width", "default": 96 }
+  ],
+  "blocks": [
+    { "type": "search_keyword", "name": "Search keyword", "limit": 20, "settings": [
+      { "type": "text", "id": "keyword", "label": "Keyword", "default": "Health Faucet" }
+    ] },
+    { "type": "ribbon_link", "name": "Ribbon link", "limit": 8, "settings": [
+      { "type": "text", "id": "label", "label": "Label", "default": "Contact us" },
+      { "type": "select", "id": "action", "label": "When clicked", "options": [
+        { "value": "link", "label": "Open the link" },
+        { "value": "enquiry", "label": "Open the enquiry list" },
+        { "value": "catalogues", "label": "Open the catalogue panel" }
+      ], "default": "link" },
+      { "type": "url", "id": "url", "label": "Link" },
+      { "type": "checkbox", "id": "new_tab", "label": "Open in a new tab", "default": false },
+      { "type": "select", "id": "icon", "label": "Icon", "options": [
+        { "value": "none", "label": "None" },
+        { "value": "location", "label": "Location pin" },
+        { "value": "phone", "label": "Phone" },
+        { "value": "whatsapp", "label": "WhatsApp" },
+        { "value": "mail", "label": "Email" },
+        { "value": "enquiry", "label": "Enquiry" },
+        { "value": "document", "label": "Document" },
+        { "value": "download", "label": "Download" },
+        { "value": "shield", "label": "Warranty shield" },
+        { "value": "wrench", "label": "Service" },
+        { "value": "building", "label": "Showroom" },
+        { "value": "clock", "label": "Clock" }
+      ], "default": "none" },
+      { "type": "select", "id": "position", "label": "Position", "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ], "default": "left" }
+    ] },
+    { "type": "catalogue_file", "name": "Catalogue file", "limit": 12, "settings": [
+      { "type": "text", "id": "name", "label": "File name shown", "default": "Product catalogue" },
+      { "type": "url", "id": "url", "label": "File link", "info": "Content > Files > Copy link. Google Drive links also work, but download straight from Shopify Files is faster." },
+      { "type": "text", "id": "note", "label": "Details", "info": "For example: 2026 · PDF, 20 MB" },
+      { "type": "image_picker", "id": "cover", "label": "Cover image (optional)" }
+    ] }
+  ]
+}
+{% endschema %}
+

@@ -1,0 +1,46 @@
+{%- assign media_count = product.media.size -%}
+<div class="onida-gallery" data-pdp-gallery tabindex="0" aria-label="Product media gallery">
+  {% if media_count > 1 %}
+    <div class="onida-gallery__thumbs" role="tablist" aria-label="Choose product view">
+      {% for media in product.media %}
+        <button class="onida-gallery__thumb{% if forloop.first %} is-active{% endif %}" type="button" data-gallery-thumb="{{ forloop.index0 }}" aria-label="View media {{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
+          {{ media.preview_image | image_url: width: 152 | image_tag: widths: '76, 152', sizes: '76px', loading: 'lazy', alt: '' }}
+        </button>
+      {% endfor %}
+    </div>
+  {% endif %}
+  <div class="onida-gallery__stage" data-gallery-stage>
+    <div class="onida-gallery__track" data-gallery-track>
+      {% for media in product.media %}
+        <div class="onida-gallery__slide{% if forloop.first %} is-active{% endif %}" data-gallery-slide="{{ forloop.index0 }}" data-alt="{{ media.alt | escape }}">
+          {% if media.media_type == 'image' %}
+            {% if forloop.first %}{% assign gallery_loading = 'eager' %}{% assign gallery_priority = 'high' %}{% else %}{% assign gallery_loading = 'lazy' %}{% assign gallery_priority = 'auto' %}{% endif %}
+            {{ media | image_url: width: 2000 | image_tag:
+              class: 'onida-gallery__image',
+              widths: '360, 540, 720, 900, 1200, 1600, 2000',
+              sizes: '(max-width: 749px) 100vw, 50vw',
+              loading: gallery_loading,
+              fetchpriority: gallery_priority,
+              alt: media.alt | default: product.title
+            }}
+            {% if enable_zoom %}<span class="onida-gallery__zoom" data-gallery-zoom style="background-image:url('{{ media | image_url: width: 2000 }}')"></span>{% endif %}
+          {% else %}
+            {{ media | media_tag: image_size: '1200x', controls: true }}
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="onida-gallery__slide is-active onida-gallery__empty" aria-label="No product image available"></div>
+      {% endfor %}
+    </div>
+    {% if media_count > 0 %}<span class="onida-gallery__counter" data-gallery-counter>01 / {{ media_count | prepend: '0' | slice: -2, 2 }}</span>{% endif %}
+    {% if media_count > 1 %}
+      <div class="onida-gallery__arrows">
+        <button type="button" data-gallery-prev aria-label="Previous media">{% render 'onida-icon', name: 'arrow-left' %}</button>
+        <button type="button" data-gallery-next aria-label="Next media">{% render 'onida-icon', name: 'arrow-right' %}</button>
+      </div>
+      <div class="onida-gallery__dots" aria-hidden="true">
+        {% for media in product.media %}<span class="{% if forloop.first %}is-active{% endif %}" data-gallery-dot></span>{% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>

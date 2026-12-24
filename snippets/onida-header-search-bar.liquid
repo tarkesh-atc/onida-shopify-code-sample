@@ -1,0 +1,31 @@
+{% doc %}
+  Header search bar that types out keyword suggestions. Keywords come from the
+  header section's "Search keyword" blocks. Opens the search overlay.
+
+  @param {section} section - The header section.
+{% enddoc %}
+{%- assign kw_blocks = section.blocks | where: 'type', 'search_keyword' -%}
+<a
+  class="site-header__search"
+  href="{{ routes.search_url }}"
+  data-header-search-open
+  data-search-rotate="{{ section.settings.search_rotate_seconds }}"
+  aria-haspopup="dialog"
+  aria-controls="HeaderSearch-{{ section.id }}"
+  aria-label="{{ 'general.search' | t }}"
+>
+  <span class="site-header__search-text" aria-hidden="true">
+    {%- if kw_blocks.size > 0 -%}
+      <span class="site-header__search-prefix">{{ section.settings.search_bar_prefix }}</span>
+      <span class="site-header__search-typed"><span data-search-typed>{{ kw_blocks.first.settings.keyword }}</span><span class="site-header__search-caret"></span></span>
+    {%- else -%}
+      <span class="site-header__search-prefix">{{ section.settings.search_placeholder }}</span>
+    {%- endif -%}
+  </span>
+  {%- if kw_blocks.size > 0 -%}
+    <span class="site-header__search-words" aria-hidden="true">
+      {%- for block in kw_blocks -%}<span class="site-header__search-word" {{ block.shopify_attributes }}>{{ block.settings.keyword }}</span>{%- endfor -%}
+    </span>
+  {%- endif -%}
+  <span class="site-header__search-icon">{% render 'icon', name: 'search' %}</span>
+</a>

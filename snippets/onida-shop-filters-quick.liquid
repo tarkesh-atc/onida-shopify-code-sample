@@ -1,0 +1,102 @@
+{% doc %}
+  Renders configured quick filters for desktop and mobile. The Price pill is intentionally not shown (price stays in the All filters panel).
+
+  @param {collection} collection - Current collection and filters.
+  @param {section} section - Parent section and quick_filter blocks.
+{% enddoc %}
+<div class="onida-shop-quick" data-quick-filters>
+  {% assign configured_quick_filters = section.blocks | where: 'type', 'quick_filter' %}
+  {% assign has_native_colour = false %}
+  {% for available_filter in collection.filters %}
+    {% assign available_label = available_filter.label | downcase %}
+    {% assign available_param = available_filter.param_name | downcase %}
+    {% if available_label contains 'color' or available_label contains 'colour' or available_label contains 'finish' or available_param contains 'color' or available_param contains 'colour' or available_param contains 'finish' %}{% assign has_native_colour = true %}{% endif %}
+  {% endfor %}
+  {% for block in section.blocks %}
+    {% if block.type == 'quick_filter' %}
+      {% assign quick_filter = nil %}
+      {% for filter in collection.filters %}{% if filter.param_name == block.settings.param_name %}{% assign quick_filter = filter %}{% break %}{% endif %}{% endfor %}
+      {% if quick_filter != blank and quick_filter.type != 'price_range' %}
+        {% if block.settings.display_type == 'toggle' and quick_filter.values.first != blank %}
+          {% assign quick_value = quick_filter.values.first %}<label class="onida-shop-quick__toggle{% if quick_value.active %} is-active{% endif %}" {{ block.shopify_attributes }}><input type="checkbox" name="{{ quick_value.param_name }}" value="{{ quick_value.value }}"{% if quick_value.active %} checked{% endif %}><span>{{ block.settings.label | default: quick_filter.label }}</span></label>
+        {% else %}
+          <div class="onida-shop-quick__menu" {{ block.shopify_attributes }}>
+            <button class="onida-shop-pill{% if quick_filter.active_values.size > 0 %} is-active{% endif %}" type="button" data-quick-open aria-expanded="false"><span>{{ block.settings.label | default: quick_filter.label }}{% if quick_filter.active_values.size > 0 %} · {{ quick_filter.active_values.size }}{% endif %}</span><i aria-hidden="true"></i></button>
+            <div class="onida-shop-quick__popover" hidden>
+              {% for value in quick_filter.values %}<label class="{% if value.count == 0 and value.active == false %}is-zero{% endif %}"><input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}"{% if value.active %} checked{% endif %}{% if value.count == 0 and value.active == false %} disabled{% endif %}><i></i><span>{{ value.label }}</span></label>{% endfor %}
+              <a href="{{ quick_filter.url_to_remove }}" data-shop-link>Clear filter</a>
+            </div>
+          </div>
+        {% endif %}
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+  {% if configured_quick_filters.size == 0 %}
+    {% for quick_filter in collection.filters %}
+      {% assign quick_label = quick_filter.label | downcase %}
+      {% assign quick_param = quick_filter.param_name | downcase %}
+      {% assign is_series_filter = false %}
+      {% assign is_availability_filter = false %}
+      {% if quick_label contains 'series' or quick_label contains 'product type' or quick_param contains 'series' or quick_param contains 'product_type' %}{% assign is_series_filter = true %}{% endif %}
+      {% if quick_label contains 'availability' or quick_param contains 'availability' %}{% assign is_availability_filter = true %}{% endif %}
+      {% if is_series_filter %}
+        <div class="onida-shop-quick__menu">
+          <button class="onida-shop-pill{% if quick_filter.active_values.size > 0 %} is-active{% endif %}" type="button" data-quick-open aria-expanded="false"><span>Series{% if quick_filter.active_values.size > 0 %} · {{ quick_filter.active_values.size }}{% endif %}</span><i aria-hidden="true"></i></button>
+          <div class="onida-shop-quick__popover" hidden>
+            {% for value in quick_filter.values %}<label class="{% if value.count == 0 and value.active == false %}is-zero{% endif %}"><input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}"{% if value.active %} checked{% endif %}{% if value.count == 0 and value.active == false %} disabled{% endif %}><i></i><span>{{ value.label }}</span></label>{% endfor %}
+            <a href="{{ quick_filter.url_to_remove }}" data-shop-link>Clear filter</a>
+          </div>
+        </div>
+      {% elsif is_availability_filter and quick_filter.values.first != blank %}
+        {% assign quick_value = quick_filter.values.first %}<label class="onida-shop-quick__toggle{% if quick_value.active %} is-active{% endif %}"><input type="checkbox" name="{{ quick_value.param_name }}" value="{{ quick_value.value }}"{% if quick_value.active %} checked{% endif %}><span>In stock</span></label>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+  {% unless has_native_colour %}
+    {% capture captured_colours %}
+      {% for listed_product in collection.products %}
+        {% assign metafield_colour = listed_product.metafields.onida.finish_name.value %}
+        {% if metafield_colour != blank %}{{ metafield_colour }}|||{% endif %}
+        {% for listed_option in listed_product.options_with_values %}
+          {% assign listed_name = listed_option.name | downcase %}
+          {% if listed_name contains 'color' or listed_name contains 'colour' or listed_name contains 'finish' %}
+            {% for listed_value in listed_option.values %}{{ listed_value }}|||{% endfor %}
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+    {% endcapture %}
+    {% assign local_colours = captured_colours | strip | split: '|||' | uniq %}
+    {% if captured_colours != blank %}
+      <div class="onida-shop-quick__menu">
+        <button class="onida-shop-pill" type="button" data-quick-open data-local-filter-trigger="colour" aria-expanded="false"><span>Colour</span><i aria-hidden="true"></i></button>
+        <div class="onida-shop-quick__popover" hidden>
+          {% for local_colour in local_colours %}
+            {% assign clean_colour = local_colour | strip %}
+            {% if clean_colour != blank %}<label><input type="checkbox" value="{{ clean_colour | escape }}" data-local-colour><i></i><span>{{ clean_colour }}</span></label>{% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  {% endunless %}
+</div>
+{% if section.settings.mobile_quick_filters %}
+  <div class="onida-shop-quick-mobile" data-quick-mobile>
+    {% for block in section.blocks %}
+      {% if block.type == 'quick_filter' %}
+        {% assign mobile_filter = nil %}{% for filter in collection.filters %}{% if filter.param_name == block.settings.param_name %}{% assign mobile_filter = filter %}{% break %}{% endif %}{% endfor %}
+        {% if mobile_filter != blank and mobile_filter.type != 'price_range' %}{% for value in mobile_filter.values limit: section.settings.mobile_series_count %}<label class="{% if value.active %}is-active{% endif %}"><input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}"{% if value.active %} checked{% endif %}><span>{{ value.label }}</span></label>{% endfor %}{% endif %}
+      {% endif %}
+    {% endfor %}
+    {% if configured_quick_filters.size == 0 %}
+      {% for mobile_filter in collection.filters %}
+        {% assign mobile_label = mobile_filter.label | downcase %}
+        {% assign mobile_param = mobile_filter.param_name | downcase %}
+        {% if mobile_label contains 'series' or mobile_label contains 'product type' or mobile_param contains 'series' or mobile_param contains 'product_type' %}
+          {% for value in mobile_filter.values limit: section.settings.mobile_series_count %}<label class="{% if value.active %}is-active{% endif %}"><input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}"{% if value.active %} checked{% endif %}><span>{{ value.label }}</span></label>{% endfor %}
+        {% elsif mobile_label contains 'availability' or mobile_param contains 'availability' %}
+          {% assign mobile_value = mobile_filter.values.first %}{% if mobile_value != blank %}<label class="{% if mobile_value.active %}is-active{% endif %}"><input type="checkbox" name="{{ mobile_value.param_name }}" value="{{ mobile_value.value }}"{% if mobile_value.active %} checked{% endif %}><span>In stock</span></label>{% endif %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+  </div>
+{% endif %}

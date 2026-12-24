@@ -1,0 +1,87 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "footer",
+  "name": "Footer group",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "menu_1": {
+          "type": "menu",
+          "settings": {
+            "show": false,
+            "heading": "Shop",
+            "menu": "catalogue-home-categories",
+            "columns": "2"
+          }
+        },
+        "menu_2": {
+          "type": "menu",
+          "settings": {
+            "show": false,
+            "heading": "Explore",
+            "menu": "catalogue-quick-links",
+            "columns": "1"
+          }
+        },
+        "menu_3": {
+          "type": "menu",
+          "settings": {
+            "show": false,
+            "heading": "Company",
+            "menu": "catalogue-footer-company",
+            "columns": "1"
+          }
+        }
+      },
+      "block_order": [
+        "menu_1",
+        "menu_2",
+        "menu_3"
+      ],
+      "settings": {
+        "logo_width": 168,
+        "heading": "Built around everyday water.",
+        "text": "<p>Faucets, showers and bath fittings forged in brass and finished by hand in Jalandhar since 1988.</p>",
+        "cta_label": "Send an enquiry",
+        "cta_prompt": "How can we help you?",
+        "catalogue_label": "Download catalogue",
+        "catalogue_url": "",
+        "animate": true,
+        "show_fade": true,
+        "show_whatsapp": true,
+        "whatsapp_label": "Chat on WhatsApp",
+        "write_label": "Write",
+        "email_note": "Quotes, catalogues and trade enquiries",
+        "directions_label": "Get directions",
+        "instagram": "",
+        "facebook": "",
+        "youtube": "",
+        "linkedin": "",
+        "show_policies": true,
+        "legal_text": "",
+        "top_label": "Back to the surface"
+      }
+    },
+    "enquiry": {
+      "type": "onida-enquiry-drawer",
+      "settings": {
+        "page_mode": false,
+        "response_text": "Our team replies within one working day."
+      }
+    }
+  },
+  "order": [
+    "footer",
+    "enquiry"
+  ]
+}
+

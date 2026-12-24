@@ -1,0 +1,15 @@
+{% doc %}
+  One link in the header ribbon.
+
+  @param {block} block - A "ribbon_link" block.
+{% enddoc %}
+{%- capture ribbon_icon -%}{%- if block.settings.icon != 'none' -%}{% render 'onida-icon', name: block.settings.icon %}{%- endif -%}{%- endcapture -%}
+{%- if block.settings.action == 'enquiry' -%}
+  <a class="site-ribbon__link" href="{{ routes.cart_url }}" data-enquiry-open>{{ ribbon_icon }}<span>{{ block.settings.label }}</span></a>
+{%- elsif block.settings.action == 'catalogues' -%}
+  <a class="site-ribbon__link" href="{{ block.settings.url | default: '#catalogues' }}" data-catalogue-gate>{{ ribbon_icon }}<span>{{ block.settings.label }}</span></a>
+{%- elsif block.settings.url != blank -%}
+  <a class="site-ribbon__link" href="{{ block.settings.url }}"{% if block.settings.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ ribbon_icon }}<span>{{ block.settings.label }}</span></a>
+{%- else -%}
+  <span class="site-ribbon__link">{{ ribbon_icon }}<span>{{ block.settings.label }}</span></span>
+{%- endif -%}

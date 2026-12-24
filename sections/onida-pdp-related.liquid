@@ -1,0 +1,100 @@
+{%- liquid
+  assign direct_category_key = product.metafields.custom.catalog_category_key.value
+  assign direct_category_record = shop.metaobjects.catalog_category[direct_category_key]
+  assign primary_collection = product.metafields.onida.primary_collection.value | default: collection
+  if primary_collection == blank
+    assign catalog_type_key = product.metafields.custom.catalog_type_key.value
+    assign primary_collection = collections[catalog_type_key]
+    if primary_collection == blank and direct_category_record != blank
+      for type_candidate in direct_category_record.type_collections.value
+        assign candidate_key = type_candidate.title | handleize
+        if type_candidate.handle contains catalog_type_key or candidate_key == catalog_type_key
+          assign primary_collection = type_candidate
+          break
+        endif
+      endfor
+    endif
+  endif
+  if primary_collection == blank
+    assign primary_collection = product.collections.first
+  endif
+  assign series = product.metafields.onida.series.value
+  assign series_name = series.name | default: series.title
+  assign series_collection = series.collection.value
+  if series_name == blank
+    assign series_key = product.metafields.custom.catalog_series_key.value
+    assign series_name = series_key | replace: '-', ' ' | capitalize
+    assign series_collection = collections[series_key]
+    if series_collection == blank and direct_category_record != blank and series_key != blank
+      for series_candidate in direct_category_record.series_collections.value
+        assign candidate_key = series_candidate.title | handleize
+        if series_candidate.handle contains series_key or candidate_key == series_key
+          assign series_collection = series_candidate
+          break
+        endif
+      endfor
+    endif
+  endif
+  assign source_products = blank
+  assign link_collection = blank
+  if section.settings.source == 'series'
+    assign source_products = series_collection.products
+    assign link_collection = series_collection
+  elsif section.settings.source == 'similar'
+    assign source_products = primary_collection.products
+    assign link_collection = primary_collection
+  elsif section.settings.source == 'metafield'
+    assign source_products = product.metafields.onida[section.settings.metafield_key].value
+  elsif section.settings.source == 'recommendations' and recommendations.performed
+    assign source_products = recommendations.products
+  endif
+  assign rendered_count = 0
+  assign heading = section.settings.title | replace: '[series]', series_name | replace: '[type]', primary_collection.title | replace: '[type_count]', primary_collection.products_count
+  assign eyebrow = section.settings.eyebrow | replace: '[series]', series_name | replace: '[type]', primary_collection.title
+  assign link_text = section.settings.link_text | replace: '[series]', series_name | replace: '[type]', primary_collection.title | replace: '[type_count]', '' | strip
+-%}
+{% capture cards %}
+    {% if source_products != blank %}
+      {% for card_product in source_products limit: 24 %}
+        {% assign include_card = true %}
+        {% if card_product.id == product.id %}{% assign include_card = false %}{% endif %}
+        {% if section.settings.source == 'similar' and series_name != blank %}
+          {% assign card_series = card_product.metafields.onida.series.value.name | default: card_product.metafields.custom.catalog_series_key.value %}
+          {% if card_series == series_name or card_series == series_key %}{% assign include_card = false %}{% endif %}
+        {% endif %}
+        {% if include_card and rendered_count < section.settings.limit %}
+          {% assign rendered_count = rendered_count | plus: 1 %}
+          {% assign card_tag = card_product.metafields.onida.series.value.name | default: card_product.metafields.custom.catalog_series_key.value %}
+          {% render 'onida-related-card', card_product: card_product, tag: card_tag, show_price: section.settings.show_price %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+{% endcapture %}
+{% assign pending_recommendations = false %}
+{% if section.settings.source == 'recommendations' and recommendations.performed == false %}{% assign pending_recommendations = true %}{% endif %}
+{% if rendered_count > 0 or pending_recommendations %}
+<section class="onida-pdp-related{% if pending_recommendations %} is-pending{% endif %}" data-pdp-related{% if section.settings.source == 'recommendations' %} data-recommendations-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ section.settings.limit }}&intent=related"{% endif %} style="--related-pt:{{ section.settings.padding_top_desktop }}px;--related-pb:{{ section.settings.padding_bottom_desktop }}px;--related-pt-m:{{ section.settings.padding_top_mobile }}px;--related-pb-m:{{ section.settings.padding_bottom_mobile }}px;--card-h:{{ section.settings.image_height }}px;">
+    <div class="onida-pdp-related__inner">
+      {% if rendered_count > 0 %}
+        <header><div>{% if eyebrow != blank %}<p class="onida-eyebrow">{{ eyebrow }}</p>{% endif %}<h2>{{ heading }}</h2></div>{% if link_collection != blank and link_text != blank %}<a href="{{ link_collection.url }}">{{ link_text }} {% render 'onida-icon', name: 'arrow-right' %}</a>{% endif %}</header>
+        <div class="onida-pdp-related__rail">{{ cards }}</div>
+      {% endif %}
+    </div>
+</section>
+{% endif %}
+{% schema %}
+{
+  "name":"OnidaIbibo PDP — Related",
+  "settings":[
+    {"type":"select","id":"source","label":"Product source","options":[{"value":"series","label":"Same series"},{"value":"similar","label":"Same type"},{"value":"metafield","label":"Product metafield"},{"value":"recommendations","label":"Shopify recommendations"}],"default":"series"},
+    {"type":"text","id":"metafield_key","label":"Product-list metafield key","default":"compatible_spares"},
+    {"type":"range","id":"limit","label":"Products","min":4,"max":12,"step":1,"default":4},
+    {"type":"text","id":"eyebrow","label":"Eyebrow","default":"[series] series"},{"type":"text","id":"title","label":"Heading","default":"More from the [series] series"},{"type":"text","id":"link_text","label":"View-all label","default":"All [series]"},
+    {"type":"checkbox","id":"show_price","label":"Show price","default":false},{"type":"range","id":"image_height","label":"Card image height","min":200,"max":380,"step":10,"unit":"px","default":260},
+    {"type":"range","id":"padding_top_desktop","label":"Top padding — desktop","min":40,"max":160,"step":10,"unit":"px","default":90},{"type":"range","id":"padding_bottom_desktop","label":"Bottom padding — desktop","min":40,"max":160,"step":10,"unit":"px","default":90},
+    {"type":"range","id":"padding_top_mobile","label":"Top padding — mobile","min":24,"max":100,"step":4,"unit":"px","default":56},{"type":"range","id":"padding_bottom_mobile","label":"Bottom padding — mobile","min":24,"max":100,"step":4,"unit":"px","default":56}
+  ],
+  "presets":[{"name":"OnidaIbibo PDP — Related"}]
+}
+{% endschema %}
+

@@ -1,0 +1,141 @@
+{{ 'onida-shop.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'onida-shop.js' | asset_url }}" defer></script>
+
+{%- capture resolver_output -%}{%- render 'onida-shop-resolve', collection: collection -%}{%- endcapture -%}
+{%- liquid
+  assign resolved = resolver_output | strip | split: '|~|'
+  assign category_handles = resolved[0]
+  assign category_handle_array = category_handles | split: ','
+  assign resolver_source = resolved[4]
+  assign all_collection_handles = ''
+  assign all_collection_tokens = ','
+  assign category_count = 0
+  assign collection_count = 0
+  assign product_count = 0
+  assign first_collection = nil
+
+  for category_handle in category_handle_array
+    assign category_record = shop.metaobjects.catalog_category[category_handle]
+    assign category_collections = category_record.type_collections.value
+    if category_record != blank and category_collections != blank
+      assign category_count = category_count | plus: 1
+      for listed_collection in category_collections
+        capture collection_token
+          echo ',' | append: listed_collection.handle | append: ','
+        endcapture
+        unless all_collection_tokens contains collection_token
+          if all_collection_handles != blank
+            assign all_collection_handles = all_collection_handles | append: ','
+          endif
+          assign all_collection_handles = all_collection_handles | append: listed_collection.handle
+          assign all_collection_tokens = all_collection_tokens | append: listed_collection.handle | append: ','
+          assign collection_count = collection_count | plus: 1
+          assign product_count = product_count | plus: listed_collection.products_count
+          if first_collection == blank
+            assign first_collection = listed_collection
+          endif
+        endunless
+      endfor
+    endif
+  endfor
+
+  assign all_collection_handle_array = all_collection_handles | split: ','
+  assign search_placeholder = section.settings.search_placeholder | default: 'Search name, Cat. No. or series'
+-%}
+
+{% style %}
+  #shopify-section-{{ section.id }} {--shop-max:{{ section.settings.max_width }}px;--shop-rail-expanded:{{ section.settings.rail_width_expanded }}px;--shop-rail-collapsed:{{ section.settings.rail_width_collapsed }}px;--shop-rail-mobile:{{ section.settings.rail_width_mobile }}px;--shop-main-pad:{{ section.settings.main_padding_d }}px;--shop-grid-min:{{ section.settings.grid_min_d }}px;--shop-banner-height:{{ section.settings.banner_height_d }}px;--shop-banner-radius:{{ section.settings.banner_radius_d }}px;}
+  @media(max-width:989px){#shopify-section-{{ section.id }}{--shop-main-pad:{{ section.settings.main_padding_m }}px;--shop-mobile-cols:{{ section.settings.columns_m }};--shop-banner-height:{{ section.settings.banner_height_m }}px;--shop-banner-radius:{{ section.settings.banner_radius_m }}px;}}
+{% endstyle %}
+
+<section class="onida-shop onida-shop--category onida-shop--all-collections" data-onida-shop data-section-id="{{ section.id }}" data-template="category" data-collection-handle="" data-category-collections="{{ all_collection_handles }}" data-collection-url="{{ routes.collections_url }}" data-breakpoint="990" data-rail-default="{{ section.settings.desktop_default_state }}" data-mobile-rail-default="{{ section.settings.mobile_default_state }}" data-motion="{{ section.settings.motion_level }}" data-search-min="2" data-search-debounce="200" data-global-search="true" data-instant-nav="true">
+  {% if request.design_mode %}
+    <aside class="onida-shop-debug" data-shop-debug>
+      <button type="button" data-debug-dismiss aria-label="Dismiss data source information">×</button>
+      <p><strong>Source used:</strong> {{ resolver_source }}</p>
+      <p><strong>Master view:</strong> {{ collection_count }} unique type collections across {{ category_count }} Catalog categories.</p>
+    </aside>
+  {% endif %}
+  <div class="onida-shop__shell">
+    {% render 'onida-shop-rail', section: section, collection: collection, mode: 'category', category_handles: category_handles, collection_handles: all_collection_handles, parent_handle: '', current_handle: '', all_active: true, product_hub_collection: nil, product_hub_label: '' %}
+    <main class="onida-shop__main" data-shop-main>
+      <nav class="onida-shop-breadcrumb" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">Home</a><span>/</span><span>All series</span></nav>
+      {% if section.settings.show_banner %}
+        <header class="onida-shop-banner">
+          {% render 'onida-shop-image', collection: first_collection, image: section.settings.banner_image, class: 'onida-shop-banner__image', sizes: '(max-width: 989px) 100vw, 1200px', loading: 'eager', fetchpriority: 'high' %}
+          <span class="onida-shop-banner__overlay" style="opacity:{{ section.settings.banner_overlay | divided_by: 100.0 }}"></span>
+          <div><h1>{{ section.settings.heading | default: 'All series' }}</h1><p>{{ product_count }} products · {{ collection_count }} collections · {{ category_count }} categories</p></div>
+        </header>
+      {% endif %}
+
+      <div class="onida-shop-toolbar{% if section.settings.sticky_toolbar %} is-sticky{% endif %}" data-shop-toolbar>
+        <button class="onida-shop-rail-reopen" type="button" data-rail-reopen aria-expanded="false" aria-label="Show category rail" hidden>☰</button>
+        {% render 'onida-shop-search-box', section: section, placeholder: search_placeholder, scope: 'all-collections' %}
+        {% if section.settings.show_count %}<p class="onida-shop-toolbar__count"><span data-category-count>{{ collection_count }}</span> collections</p>{% endif %}
+        <div class="onida-shop-category-sort" role="group" aria-label="Sort collections"><button class="is-active" type="button" data-category-sort="count">Most products</button><button type="button" data-category-sort="alpha">A–Z</button><button class="onida-shop-category-sort__mobile" type="button" data-category-sort-toggle aria-label="Sort collections A to Z"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M6 3v14M3.5 5.5 6 3l2.5 2.5M14 17V3M11.5 14.5 14 17l2.5-2.5"/></svg></button></div>
+      </div>
+
+      <div class="onida-shop-search-results" data-search-results hidden></div>
+      <div class="onida-shop-category-results" data-category-results>
+        <div class="onida-shop-category-grid" data-category-grid>
+          {% assign card_index = 0 %}
+          {% for collection_handle in all_collection_handle_array %}
+            {% assign card_collection = collections[collection_handle] %}
+            {% if card_collection != blank %}
+              {% assign card_index = card_index | plus: 1 %}
+              {% render 'onida-shop-collection-card', collection: card_collection, index: card_index %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      {% render 'onida-shop-cart-pill', section: section %}
+    </main>
+  </div>
+  <div class="onida-shop-toast" role="status" aria-live="polite" data-shop-toast></div>
+  <div class="visually-hidden" aria-live="polite" aria-atomic="true" data-shop-live></div>
+</section>
+
+{% schema %}
+{
+  "name": "OnidaIbibo collections",
+  "tag": "section",
+  "class": "onida-shop-section",
+  "settings": [
+    {"type":"header","content":"Layout"},
+    {"type":"text","id":"heading","label":"Heading","default":"All series"},
+    {"type":"range","id":"max_width","min":1100,"max":1800,"step":20,"unit":"px","label":"Maximum width","default":1560},
+    {"type":"range","id":"main_padding_d","min":16,"max":64,"step":4,"unit":"px","label":"Main padding desktop","default":40},
+    {"type":"range","id":"main_padding_m","min":0,"max":24,"step":2,"unit":"px","label":"Main padding mobile","default":0},
+    {"type":"range","id":"grid_min_d","min":200,"max":360,"step":10,"unit":"px","label":"Card minimum desktop","default":240},
+    {"type":"range","id":"columns_m","min":1,"max":3,"step":1,"label":"Columns mobile","default":2},
+    {"type":"header","content":"Rail"},
+    {"type":"range","id":"rail_width_expanded","min":220,"max":320,"step":4,"unit":"px","label":"Expanded width","default":260},
+    {"type":"range","id":"rail_width_collapsed","min":88,"max":140,"step":4,"unit":"px","label":"Collapsed width","default":108},
+    {"type":"range","id":"rail_width_mobile","min":70,"max":110,"step":2,"unit":"px","label":"Mobile width","default":84},
+    {"type":"select","id":"desktop_default_state","label":"Desktop default","options":[{"value":"expanded","label":"Expanded"},{"value":"collapsed","label":"Collapsed"}],"default":"expanded"},
+    {"type":"select","id":"mobile_default_state","label":"Mobile default","options":[{"value":"shown","label":"Shown"},{"value":"hidden","label":"Hidden"}],"default":"shown"},
+    {"type":"checkbox","id":"desktop_allow_collapse","label":"Allow desktop collapse","default":true},
+    {"type":"checkbox","id":"mobile_allow_hide","label":"Allow mobile hide","default":true},
+    {"type":"checkbox","id":"rail_show_counts","label":"Show rail counts","default":true},
+    {"type":"checkbox","id":"show_rail_tail","label":"Show custom rail tail","default":false},
+    {"type":"text","id":"rail_tail_label","label":"Tail label","default":"All series"},
+    {"type":"url","id":"rail_tail_link","label":"Tail link"},
+    {"type":"text","id":"rail_tail_count","label":"Tail count text"},
+    {"type":"header","content":"Banner"},
+    {"type":"checkbox","id":"show_banner","label":"Show banner","default":true},
+    {"type":"image_picker","id":"banner_image","label":"Banner image override"},
+    {"type":"range","id":"banner_height_d","min":160,"max":360,"step":10,"unit":"px","label":"Height desktop","default":220},
+    {"type":"range","id":"banner_height_m","min":100,"max":220,"step":4,"unit":"px","label":"Height mobile","default":132},
+    {"type":"range","id":"banner_radius_d","min":0,"max":24,"step":2,"unit":"px","label":"Radius desktop","default":12},
+    {"type":"range","id":"banner_radius_m","min":0,"max":20,"step":2,"unit":"px","label":"Radius mobile","default":10},
+    {"type":"range","id":"banner_overlay","min":20,"max":100,"step":5,"unit":"%","label":"Overlay strength","default":90},
+    {"type":"header","content":"Toolbar"},
+    {"type":"checkbox","id":"sticky_toolbar","label":"Sticky toolbar","default":true},
+    {"type":"text","id":"search_placeholder","label":"Search placeholder","default":"Search name, Cat. No. or series"},
+    {"type":"checkbox","id":"show_count","label":"Show collection count","default":true},
+    {"type":"header","content":"Motion and advanced"},
+    {"type":"select","id":"motion_level","label":"Motion level","options":[{"value":"full","label":"Full"},{"value":"subtle","label":"Subtle"},{"value":"off","label":"Off"}],"default":"full"},
+    {"type":"checkbox","id":"enable_cart_pill","label":"Enable enquiry-list pill","default":true}
+  ]
+}
+{% endschema %}

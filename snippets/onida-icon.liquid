@@ -1,0 +1,41 @@
+{%- comment -%}Small, stroke-based icons used by the OnidaIbibo PDP and enquiry flow.{%- endcomment -%}
+<svg class="onida-icon onida-icon--{{ name }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  {%- case name -%}
+    {%- when 'arrow-left' -%}<path d="m15 18-6-6 6-6"/><path d="M9 12h10"/>
+    {%- when 'arrow-right' -%}<path d="m9 6 6 6-6 6"/><path d="M5 12h10"/>
+    {%- when 'copy' -%}<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
+    {%- when 'download' -%}<path d="M12 3v12m0 0 5-5m-5 5-5-5"/><path d="M4 19h16"/>
+    {%- when 'document' -%}<path d="M6 2h8l4 4v16H6z"/><path d="M14 2v5h5M9 12h6M9 16h6"/>
+    {%- when 'enquiry' -%}<path d="M5 4h14v16H5z"/><path d="M8 2v4M16 2v4M8 10h8M8 14h6"/>
+    {%- when 'location' -%}<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>
+    {%- when 'phone' -%}<path d="M7 3 4 5c0 8 7 15 15 15l2-3-5-3-2 2c-3-1-5-3-6-6l2-2z"/>
+    {%- when 'whatsapp' -%}<path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5Z"/><path d="M9 8c.5 3 2 4.5 5 5"/>
+    {%- when 'zoom' -%}<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6"/>
+    {%- when 'close' -%}<path d="m5 5 14 14M19 5 5 19"/>
+    {%- when 'check' -%}<path d="m5 12 4 4L19 6"/>
+    {%- when 'plus' -%}<path d="M12 5v14M5 12h14"/>
+    {%- when 'drop' -%}<path d="M12 3s6 6.7 6 11a6 6 0 0 1-12 0c0-4.3 6-11 6-11Z"/>
+    {%- when 'ring' -%}<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>
+    {%- when 'shield' -%}<path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m8.5 12 2.2 2.2 4.8-5"/>
+    {%- when 'mail' -%}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>
+    {%- when 'clock' -%}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+    {%- when 'factory' -%}<path d="M3 21V11l5 3v-3l5 3v-3l5 3V3h3v18Z"/><path d="M7 17.5h2M11.5 17.5h2M16 17.5h2"/>
+    {%- when 'truck' -%}<path d="M3 6h11v10H3zM14 9h4l3 3.5V16h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>
+    {%- when 'receipt' -%}<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>
+    {%- when 'users' -%}<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.3M18 14.4c1.8.9 3 3 3 5.6"/>
+    {%- when 'box' -%}<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>
+    {%- when 'wrench' -%}<path d="M15 3.5a5 5 0 0 0-4.6 6.9L3.8 17a2.2 2.2 0 0 0 3.2 3.2l6.6-6.6A5 5 0 0 0 20.5 9l-3.2 1.1-2.4-2.4L16 4.5Z"/>
+    {%- when 'faucet' -%}<path d="M5 6h6M8 6v3"/><path d="M3 9h10a5 5 0 0 1 5 5v1h-3.5v-1a1.5 1.5 0 0 0-1.5-1.5H3z"/><path d="M16.3 18.5v.5M16.3 21v.5"/>
+    {%- when 'award' -%}<circle cx="12" cy="9" r="5.5"/><path d="m8.6 13.4-1.6 7.1 5-2.6 5 2.6-1.6-7.1"/>
+    {%- when 'arrow-up-right' -%}<path d="M7 17 17 7M9 7h8v8"/>
+    {%- when 'map' -%}<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>
+    {%- when 'building' -%}<path d="M4 21V5l8-2v18M12 9h8v12M3 21h18"/><path d="M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/>
+    {%- when 'arrow-up' -%}<path d="M12 19V5M6 11l6-6 6 6"/>
+    {%- when 'instagram' -%}<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6"/>
+    {%- when 'facebook' -%}<path d="M14 21v-8h3l.5-3.5H14V7.6c0-1 .4-1.6 1.7-1.6H18V3a19 19 0 0 0-2.8-.2C12.6 2.8 11 4.3 11 7.1v2.4H8V13h3v8"/>
+    {%- when 'youtube' -%}<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9 5 3-5 3z"/>
+    {%- when 'linkedin' -%}<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V17M8 7.5v.01M12 17v-6.5M12 13.5c0-1.8 1-3 2.5-3s2.5 1 2.5 3V17"/>
+    {%- else -%}<path d="m9 5 7 7-7 7"/>
+  {%- endcase -%}
+</svg>
+

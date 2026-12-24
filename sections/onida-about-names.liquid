@@ -1,0 +1,51 @@
+{% render 'onida-about-motion' %}
+<section class="oa oa-fit{% if section.settings.background == 'warm' %} oa--warm{% endif %}" aria-labelledby="oa-names-{{ section.id }}">
+  <div class="oa-wrap oa-pad">
+    <header class="oa-head">
+      {%- if section.settings.eyebrow != blank -%}<p class="oa-kicker" data-oa-in>{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+      <h2 class="oa-h2" id="oa-names-{{ section.id }}" data-oa-in style="--d: .06s">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.intro != blank -%}<p class="oa-lede" data-oa-in style="--d: .12s">{{ section.settings.intro | escape }}</p>{%- endif -%}
+    </header>
+    <ul class="oa-ntiles" role="list" data-oa-stagger>
+      {%- for block in section.blocks -%}
+        <li class="oa-ntile{% if block.settings.logo != blank %} has-logo{% endif %}" {{ block.shopify_attributes }}>
+          {%- if block.settings.logo != blank -%}
+            {{ block.settings.logo | image_url: width: 400 | image_tag: loading: 'lazy', widths: '200, 400', sizes: '200px', alt: block.settings.name }}
+          {%- else -%}
+            <span class="oa-ntile__name">{{ block.settings.name | escape }}</span>
+          {%- endif -%}
+          {%- if block.settings.detail != blank -%}<span class="oa-ntile__detail">{{ block.settings.detail | escape }}</span>{%- endif -%}
+        </li>
+      {%- endfor -%}
+      {%- if section.settings.more_label != blank -%}
+        <li class="oa-ntile oa-ntile--more"><span class="oa-ntile__name">{{ section.settings.more_label | escape }}</span></li>
+      {%- endif -%}
+    </ul>
+    {%- if section.settings.note != blank -%}<p class="oa-note" data-oa-in>{{ section.settings.note | escape }}</p>{%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "About: names",
+  "tag": "div",
+  "class": "oa-section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Trusted by" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Specified in India's leading projects" },
+    { "type": "textarea", "id": "intro", "label": "Intro" },
+    { "type": "text", "id": "more_label", "label": "Last tile text", "info": "A quiet closing tile after the names. Leave empty to hide.", "default": "And many more projects" },
+    { "type": "text", "id": "note", "label": "Small note under the tiles" },
+    { "type": "select", "id": "background", "label": "Background", "default": "paper", "options": [{ "value": "paper", "label": "Paper" }, { "value": "warm", "label": "Warm" }] }
+  ],
+  "blocks": [
+    { "type": "name", "name": "Name", "limit": 32, "settings": [
+      { "type": "text", "id": "name", "label": "Name", "default": "Developer name" },
+      { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Shown in grey, in colour on hover. Use only with the company's permission. Without a logo, the name is shown." },
+      { "type": "text", "id": "detail", "label": "Shown on hover", "info": "Optional, e.g. a city or project name." }
+    ] }
+  ],
+  "presets": [{ "name": "About: names" }]
+}
+{% endschema %}
+

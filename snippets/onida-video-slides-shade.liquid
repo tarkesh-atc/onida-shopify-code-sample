@@ -1,0 +1,34 @@
+{%- comment -%}
+  Builds the overlay background for one device.
+  Params: color, strength (0-90), style (side | even | bottom), align (left | center | right)
+{%- endcomment -%}
+{%- liquid
+  if strength == 0
+    echo 'none'
+  else
+    assign a_full = strength | divided_by: 100.0
+    assign a_mid = strength | times: 0.55 | divided_by: 100.0
+    assign a_low = strength | times: 0.08 | divided_by: 100.0
+    assign a_bot = strength | plus: 28 | at_most: 95 | divided_by: 100.0
+    assign c_full = color | color_modify: 'alpha', a_full
+    assign c_mid = color | color_modify: 'alpha', a_mid
+    assign c_low = color | color_modify: 'alpha', a_low
+    assign c_bot = color | color_modify: 'alpha', a_bot
+    if style == 'even'
+      echo 'linear-gradient(' | append: c_full | append: ',' | append: c_full | append: ')'
+    elsif style == 'bottom'
+      echo 'linear-gradient(0deg,' | append: c_bot | append: ' 0%,' | append: c_mid | append: ' 45%,' | append: c_low | append: ' 100%)'
+    else
+      if align == 'center'
+        echo 'radial-gradient(ellipse at center,' | append: c_mid | append: ' 0%,' | append: c_full | append: ' 100%)'
+      else
+        if align == 'right'
+          assign dir = '270deg'
+        else
+          assign dir = '90deg'
+        endif
+        echo 'linear-gradient(' | append: dir | append: ',' | append: c_bot | append: ' 0%,' | append: c_mid | append: ' 52%,' | append: c_low | append: ' 100%),linear-gradient(0deg,' | append: c_mid | append: ' 0%,transparent 38%)'
+      endif
+    endif
+  endif
+-%}
