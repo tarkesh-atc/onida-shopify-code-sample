@@ -5,10 +5,16 @@
 .onida-policy-page {
   background: #f7f5f0;
 }
+/* Shopify adds its own policy.css after the theme's styles, so these need the extra class to win. */
+.template-policy .shopify-policy__container {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.template-policy .shopify-policy__title {
+  text-align: left;
+}
 .shopify-policy__container {
-  max-width: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
   color: #0f2440;
   font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-weight: 300;
@@ -22,7 +28,6 @@
     radial-gradient(60% 120% at 85% 0%, rgba(60, 110, 170, 0.35), rgba(60, 110, 170, 0) 70%),
     linear-gradient(180deg, #0f2440, #132c4d);
   color: #f7f5f0;
-  text-align: left !important;
   overflow: hidden;
 }
 .shopify-policy__title:before {

@@ -1191,14 +1191,14 @@ summary:focus-visible {
   }
 }
 .onida-gallery__image {
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  max-width: none !important;
-  max-height: 100% !important;
-  object-fit: contain !important;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: 100%;
+  object-fit: contain;
 }
 .onida-gallery__thumb,
 .onida-gallery__stage,
@@ -1209,7 +1209,7 @@ summary:focus-visible {
 .onida-pdp-sticky img,
 .onida-related-card__media,
 .onida-related-card__media img {
-  background-color: #fff !important;
+  background-color: #fff;
 }
 .onida-gallery__zoom {
   background-color: #fff;
@@ -1297,7 +1297,7 @@ summary:focus-visible {
     flex-basis: 62%;
   }
   .onida-gallery__stage {
-    background: #fff !important;
+    background: #fff;
   }
 }
 
@@ -1542,16 +1542,16 @@ summary:focus-visible {
 
 /* Gallery and finish swatches */
 .onida-gallery__stage {
-  background: #fff !important;
+  background: #fff;
 }
 .onida-gallery__image {
-  object-fit: contain !important;
+  object-fit: contain;
   padding: clamp(18px, 4%, 44px);
   box-sizing: border-box;
   background: #fff;
 }
 .onida-gallery__thumb img {
-  object-fit: contain !important;
+  object-fit: contain;
   padding: 5px;
   box-sizing: border-box;
   background: #fff;
@@ -1564,46 +1564,46 @@ summary:focus-visible {
   background: var(--swatch, #cfc7b8);
   box-shadow:
     inset 0 0 0 1px rgba(0, 0, 0, 0.16),
-    inset 0 1px 1px rgba(255, 255, 255, 0.55) !important;
+    inset 0 1px 1px rgba(255, 255, 255, 0.55);
 }
 .onida-pdp-variants .is-swatches label:has(input[value*='chrome' i]) i {
-  background: linear-gradient(135deg, #fff, #cdd2d7 32%, #868d95 52%, #eceff1 72%, #aab0b6) !important;
+  background: linear-gradient(135deg, #fff, #cdd2d7 32%, #868d95 52%, #eceff1 72%, #aab0b6);
 }
 .onida-pdp-variants .is-swatches label:has(input[value*='steel' i]) i {
-  background: linear-gradient(135deg, #f0f2f3, #b4b9be 45%, #8a9096 58%, #d6dadd) !important;
+  background: linear-gradient(135deg, #f0f2f3, #b4b9be 45%, #8a9096 58%, #d6dadd);
 }
 .onida-pdp-variants .is-swatches label:has(input[value*='nickel' i]) i {
-  background: linear-gradient(135deg, #e3e5e7, #b8bcc0 50%, #979ca1) !important;
+  background: linear-gradient(135deg, #e3e5e7, #b8bcc0 50%, #979ca1);
 }
 .onida-pdp-variants .is-swatches label:has(input[value*='brass' i]) i {
-  background: linear-gradient(135deg, #efd78f, #c9a24a 45%, #8d6e22 60%, #e0c26f) !important;
+  background: linear-gradient(135deg, #efd78f, #c9a24a 45%, #8d6e22 60%, #e0c26f);
 }
 .onida-pdp-variants .is-swatches label:has(input[value*='copper' i]) i {
-  background: linear-gradient(135deg, #f0b595, #c3703f 45%, #8d4a25 60%, #dd9a73) !important;
+  background: linear-gradient(135deg, #f0b595, #c3703f 45%, #8d4a25 60%, #dd9a73);
 }
 .onida-pdp-variants .is-swatches label:has(input[value*='matt' i]) i {
-  background: linear-gradient(135deg, #dcdcd8, #c5c5c1) !important;
+  background: linear-gradient(135deg, #dcdcd8, #c5c5c1);
 }
 .onida-pdp-variants .is-swatches label:has(input[value*='gold' i]) i {
-  background: linear-gradient(135deg, #fbe9ad, #d8b340 38%, #a57c1a 58%, #f2d77f) !important;
+  background: linear-gradient(135deg, #fbe9ad, #d8b340 38%, #a57c1a 58%, #f2d77f);
 }
 .onida-pdp-variants .is-swatches label:has(input[value*='rose' i]) i {
-  background: linear-gradient(135deg, #f8d9cc, #d99a85 38%, #a9674f 58%, #efbfae) !important;
+  background: linear-gradient(135deg, #f8d9cc, #d99a85 38%, #a9674f 58%, #efbfae);
 }
 .onida-pdp-variants .is-swatches label:has(input[value*='bronze' i]) i {
-  background: linear-gradient(135deg, #917058, #6c5241 55%, #4f382a) !important;
+  background: linear-gradient(135deg, #917058, #6c5241 55%, #4f382a);
 }
 .onida-pdp-variants .is-swatches label:has(input[value*='black' i]) i {
-  background: linear-gradient(135deg, #46474a, #232426 55%, #141516) !important;
+  background: linear-gradient(135deg, #46474a, #232426 55%, #141516);
 }
 .onida-pdp-variants .is-swatches label:has(input[value*='black' i][value*='chrome' i]) i {
-  background: linear-gradient(135deg, #767b83, #2d3035 42%, #0f1011 60%, #555a62) !important;
+  background: linear-gradient(135deg, #767b83, #2d3035 42%, #0f1011 60%, #555a62);
 }
 .onida-pdp-variants .is-swatches label:has(input[value*='gold' i][value*='matt' i]) i {
-  background: linear-gradient(135deg, #c9b07e, #b39761 50%, #9a8049) !important;
+  background: linear-gradient(135deg, #c9b07e, #b39761 50%, #9a8049);
 }
 .onida-pdp-variants .is-swatches label:has(input[value*='rose' i][value*='matt' i]) i {
-  background: linear-gradient(135deg, #d3ab9c, #b2887a 50%, #97705f) !important;
+  background: linear-gradient(135deg, #d3ab9c, #b2887a 50%, #97705f);
 }
 
 /* ===== Product page: 'Similar products' cards keep a proper card width, even when there is only one ===== */

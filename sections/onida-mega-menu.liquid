@@ -210,7 +210,7 @@
       {%- if settings.mega_search_desktop -%}<div class="msr msr--d" data-msearch-results="d" hidden></div><script type="application/json" data-mega-index>{{ msi }}</script>{%- endif -%}
       <section class="omega__view" data-view="cat">
         <div class="omega__pick" data-stage="pick">
-          <ul class="omega__rows"{% if mcs.size > 0 %} style="grid-template-columns:repeat({{ mcs.size }},minmax(0,1fr))!important"{% endif %}>{{ rows }}</ul>
+          <ul class="omega__rows"{% if mcs.size > 0 %} style="grid-template-columns:repeat({{ mcs.size }},minmax(0,1fr))"{% endif %}>{{ rows }}</ul>
         </div>
         <div class="omega__browse" data-stage="browse" hidden>
           <div class="omega__bbar"><button type="button" class="omega__back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Back</button></div>

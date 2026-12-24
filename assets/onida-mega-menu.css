@@ -32,8 +32,9 @@
 .site-header__mega-trigger[aria-expanded='true'] svg {
   transform: rotate(180deg);
 }
-.site-header.is-mega-open {
-  transform: none !important;
+.site-header.is-mega-open,
+.site-header.is-mega-open:focus-within {
+  transform: none;
 }
 .onida-mega-scrim {
   position: fixed;
@@ -568,9 +569,11 @@
   height: 46px;
   border-radius: 999px;
   background: #f4f1ea;
-  color: #09304c !important;
   font-size: 14px;
   transition: background 0.25s;
+}
+.omega__hcol .omega__cta {
+  color: #09304c;
 }
 .omega__cta:hover {
   background: var(--mega-accent);
@@ -581,8 +584,8 @@
 
 /* mobile drawer */
 .mega-m {
-  padding: 0 !important;
-  display: block !important;
+  padding: 0;
+  display: block;
   position: relative;
   height: calc(100dvh - var(--header-height-mobile));
   overflow: hidden;
@@ -822,7 +825,6 @@
   max-height: 140px;
   border-radius: 8px;
   overflow: hidden;
-  background: rgba(10, 53, 82, 0.08);
 }
 .mobile-drawer__nav.mega-m .omm__hero img {
   position: absolute;
@@ -830,9 +832,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-.mobile-drawer__nav.mega-m .omm__hero .omega__ini {
-  color: rgba(10, 53, 82, 0.2);
 }
 .mobile-drawer__nav.mega-m .omm__scroll h3 {
   margin: 14px 0 6px;
@@ -910,7 +909,7 @@
 }
 @media (min-width: 1024px) {
   .mega-m {
-    display: none !important;
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -930,39 +929,39 @@
 .omega__hero,
 .omega__subimg,
 .omm__hero {
-  background: #fff !important;
+  background: #fff;
 }
 .omega__subimg img {
-  object-fit: contain !important;
+  object-fit: contain;
   padding: 20px 20px 64px;
   box-sizing: border-box;
   background: #fff;
 }
 .omega__hero > img {
-  object-fit: contain !important;
+  object-fit: contain;
   padding: 20px;
   box-sizing: border-box;
   background: #fff;
 }
 .omega__ini {
-  color: #0a35522e !important;
+  color: #0a35522e;
 }
 .omega__subimg span {
-  background: linear-gradient(180deg, #081a2600, #081a2699) !important;
+  background: linear-gradient(180deg, #081a2600, #081a2699);
   color: #fff;
 }
 .onida-mega-scrim {
-  background: #040c149e !important;
+  background: #040c149e;
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 
 /* ===== Category page: no hover preview, categories as a wide list ===== */
 .omega__pick {
-  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-columns: minmax(0, 1fr);
 }
 .omega__rows {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 /* ===== Close button: balanced spacing from the top and right edges ===== */
@@ -1042,7 +1041,7 @@
 /* ===== Sub-category hero: main image + two product previews ===== */
 .omega__tri,
 .omega__subimg.omega__tri {
-  background: #d8d8d8 !important;
+  background: #d8d8d8;
 }
 .omega__tri {
   position: absolute;
@@ -1078,13 +1077,13 @@
   left: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain !important;
-  padding: 14px !important;
+  object-fit: contain;
+  padding: 14px;
   box-sizing: border-box;
   background: #fff;
 }
 .omega__hero .omega__tri > div:first-child img {
-  padding: 20px !important;
+  padding: 20px;
 }
 .omega__subimg.omega__tri {
   z-index: 2;
@@ -1120,15 +1119,15 @@
 
 /* ===== Sub-collection list: vertical scroll (never sideways) with a fade at the bottom ===== */
 .omega__subs {
-  display: grid !important;
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-count: auto !important;
-  column-width: auto !important;
+  column-count: auto;
+  column-width: auto;
   column-gap: 32px;
   align-content: start;
-  overflow-x: hidden !important;
+  overflow-x: hidden;
   overflow-y: auto;
-  padding-bottom: 84px !important;
+  padding-bottom: 84px;
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 72px), transparent);
   mask-image: linear-gradient(180deg, #000 calc(100% - 72px), transparent);
 }
@@ -1173,14 +1172,14 @@
   --color-border: rgba(244, 241, 234, 0.14);
   --color-brass: #d9ceb4;
   --mega-accent: #d9ceb4;
-  max-height: none !important;
+  max-height: none;
   max-width: min(90vw, 392px);
-  height: 100vh !important;
-  height: 100dvh !important;
-  margin: 0 !important;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
   inset: 0 auto 0 0;
   overflow: hidden;
-  background: rgba(12, 44, 68, 0.9) !important;
+  background: rgba(12, 44, 68, 0.9);
   -webkit-backdrop-filter: blur(26px) saturate(140%);
   backdrop-filter: blur(26px) saturate(140%);
   color: #f4f1ea;
@@ -1193,7 +1192,7 @@
   flex-direction: column;
 }
 .mobile-drawer::backdrop {
-  background: rgba(4, 12, 20, 0.62) !important;
+  background: rgba(4, 12, 20, 0.62);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
@@ -1210,7 +1209,7 @@
 .mobile-drawer__nav.mega-m {
   flex: 1;
   min-height: 0;
-  height: auto !important;
+  height: auto;
 }
 .mobile-drawer__nav.mega-m .omm__lvl {
   background: transparent;
@@ -1243,9 +1242,6 @@
 .mobile-drawer__nav.mega-m .omm__rtab[aria-selected='true'] {
   color: #f4f1ea;
   background: rgba(255, 255, 255, 0.07);
-}
-.mobile-drawer__nav.mega-m .omm__hero .omega__ini {
-  color: #0a355233;
 }
 .mobile-drawer__nav.mega-m .omm__scroll h3 {
   color: #d9ceb4;
@@ -1410,7 +1406,7 @@
 }
 .is-msearching > .omega__view,
 .is-msearching > .omm__view {
-  display: none !important;
+  display: none;
 }
 .msr--d {
   height: 100%;
@@ -1437,11 +1433,13 @@
   padding: 10px 16px;
   border: 1px solid rgba(244, 241, 234, 0.14);
   border-radius: 12px;
-  color: #f4f1ea !important;
   text-decoration: none;
   transition:
     background 0.2s,
     border-color 0.2s;
+}
+.msr .msr__item {
+  color: #f4f1ea;
 }
 .msr__item:hover,
 .msr__item.is-active,
@@ -1535,7 +1533,7 @@ a.omm__row {
 }
 /* safety: once the open animation has had time to run, never leave menu items invisible */
 .onida-mega.is-settled * {
-  animation-fill-mode: none !important;
+  animation-fill-mode: none;
 }
 
 /* ===== Mega menu "you are here": the collection being viewed, its category row and rail tab ===== */

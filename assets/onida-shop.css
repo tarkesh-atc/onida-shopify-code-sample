@@ -1277,7 +1277,7 @@
   overflow: hidden;
 }
 .hide-desktop {
-  display: none !important;
+  display: none;
 }
 @keyframes plpInA {
   from {
@@ -1674,10 +1674,10 @@
     font-size: 20px;
   }
   .hide-desktop {
-    display: initial !important;
+    display: initial;
   }
   .hide-mobile {
-    display: none !important;
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1787,8 +1787,8 @@
 }
 .onida-shop-search input:focus,
 .onida-shop-search input:focus-visible {
-  outline: 0 !important;
-  box-shadow: none !important;
+  outline: 0;
+  box-shadow: none;
 }
 .onida-shop-product-card__visual {
   position: relative;
@@ -2024,7 +2024,7 @@
     border-radius: 50%;
   }
   .onida-shop-category-sort > button[data-category-sort] {
-    display: none !important;
+    display: none;
   }
   .onida-shop-category-sort .onida-shop-category-sort__mobile {
     display: grid;
@@ -2245,16 +2245,16 @@
   }
 }
 
-.onida-shop-chip,
+.onida-shop .onida-shop-chip,
 .onida-shop-chip span,
 .onida-shop-chip b {
-  color: #fff !important;
+  color: #fff;
 }
-.onida-shop-chip {
-  background: #0c2c44 !important;
+.onida-shop .onida-shop-chip {
+  background: #0c2c44;
 }
-.onida-shop-chip:hover {
-  background: #143f5f !important;
+.onida-shop .onida-shop-chip:hover {
+  background: #143f5f;
 }
 .onida-shop-clear {
   color: #0c2c44;
@@ -2412,9 +2412,9 @@
 
 /* ===== Rail: full height, sticky from the top of the viewport (header is not sticky) ===== */
 .onida-shop-rail {
-  top: 0 !important;
-  height: 100vh !important;
-  height: 100dvh !important;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
   box-sizing: border-box;
 }
 .onida-shop__shell {
@@ -2439,14 +2439,14 @@ body {
 
 /* ===== Product card: no category badge on the image ===== */
 .onida-shop-product-card__badge {
-  display: none !important;
+  display: none;
 }
 
 /* ===== Hide the left rail from section settings (desktop / mobile separately) ===== */
 @media (min-width: 990px) {
   .onida-shop.rail-off-d .onida-shop-rail,
   .onida-shop.rail-off-d [data-rail-reopen] {
-    display: none !important;
+    display: none;
   }
   .onida-shop.rail-off-d .onida-shop__shell {
     display: block;
@@ -2455,7 +2455,7 @@ body {
 @media (max-width: 989px) {
   .onida-shop.rail-off-m .onida-shop-rail,
   .onida-shop.rail-off-m [data-rail-reopen] {
-    display: none !important;
+    display: none;
   }
   .onida-shop.rail-off-m .onida-shop__shell {
     display: block;
@@ -2501,7 +2501,7 @@ body {
 .onida-shop.is-cards-only [data-shop-toolbar],
 .onida-shop.is-cards-only [data-search-results],
 .onida-shop.is-cards-only .onida-shop-mobile-meta {
-  display: none !important;
+  display: none;
 }
 .onida-cat-cards-wrap {
   padding: 0;
@@ -2582,9 +2582,9 @@ html body .onida-shop-allcats {
 }
 /* search bar stays on category / collection-card pages; filters and sort do not */
 html body .onida-shop.is-cards-only .onida-shop-toolbar {
-  display: block !important;
-  position: static !important;
-  margin-top: 0 !important;
+  display: block;
+  position: static;
+  margin-top: 0;
   padding: 4px var(--shop-main-pad, 40px) 20px;
   background: none;
   border: 0;
@@ -2596,7 +2596,7 @@ html body .onida-shop.is-cards-only .onida-shop-toolbar .onida-shop-search {
 }
 html body .onida-shop.is-cards-only .onida-shop-controls,
 html body .onida-shop.is-cards-only .onida-shop-rail-reopen {
-  display: none !important;
+  display: none;
 }
 html body .onida-shop.is-cards-only [data-search-results]:not([hidden]) {
   display: block !important;
@@ -2628,5 +2628,5 @@ html body .onida-shop.is-cards-only [data-search-results]:not([hidden]) {
 .onida-shop-quick__popover small,
 .onida-shop-filter-sheet small,
 .onida-shop-sort-sheet small {
-  display: none !important;
+  display: none;
 }

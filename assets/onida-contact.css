@@ -549,9 +549,11 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 32px;
-  margin-top: clamp(48px, 6vw, 88px) !important;
-  padding-top: 32px !important;
   border-top: 1px solid var(--oc-line);
+}
+.oc .oc-points {
+  margin-top: clamp(48px, 6vw, 88px);
+  padding-top: 32px;
 }
 .oc-points li {
   display: grid;

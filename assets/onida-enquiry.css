@@ -173,9 +173,11 @@
 }
 .onida-enquiry-item__price {
   margin-top: 3px;
-  color: #09304c !important;
-  font-size: 12px !important;
   font-variant-numeric: tabular-nums;
+}
+.onida-enquiry-item .onida-enquiry-item__price {
+  color: #09304c;
+  font-size: 12px;
 }
 .onida-enquiry-item__remove {
   display: grid;
