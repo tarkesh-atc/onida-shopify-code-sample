@@ -2630,6 +2630,3 @@ html body .onida-shop.is-cards-only [data-search-results]:not([hidden]) {
 .onida-shop-sort-sheet small {
   display: none !important;
 }
-.onida-shop-mobile-meta {
-  justify-content: flex-end;
-}
